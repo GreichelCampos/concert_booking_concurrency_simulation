@@ -5,4 +5,5 @@ module cr.ac.una.concurrentconcertbookingsystem {
 
     opens cr.ac.una.concurrentconcertbookingsystem to javafx.fxml;
     exports cr.ac.una.concurrentconcertbookingsystem;
+    requires MaterialFX;
 }
