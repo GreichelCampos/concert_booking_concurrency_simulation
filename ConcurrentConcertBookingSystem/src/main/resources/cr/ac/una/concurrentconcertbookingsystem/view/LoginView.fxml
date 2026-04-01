@@ -1,14 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.net.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="AnchorPane" prefHeight="400.0" prefWidth="600.0" styleClass="mainFxmlClass" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.LoginController">
-    <stylesheets>
-        <URL value="@/cr/ac/una/concurrentconcertbookingsystem/view/Style.css"/>
-    </stylesheets>
+<AnchorPane id="AnchorPane" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.LoginController">
+
+    <children>
+        <ImageView fitHeight="720.0" fitWidth="1280.0" pickOnBounds="true" preserveRatio="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <image>
+                <Image url="@../resources/login.png" />
+            </image>
+        </ImageView>
+
+        <VBox alignment="CENTER" spacing="24.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+
+            <children>
+                <Region prefHeight="336.0" prefWidth="1280.0" />
+
+                <Button fx:id="startButton" mnemonicParsing="false" onAction="#handleStart" prefHeight="50.0" prefWidth="314.0" style="-fx-background-color: #9b59b6;                                -fx-text-fill: white;                                -fx-font-size: 18px;                                -fx-font-weight: bold;                                -fx-background-radius: 28;                                -fx-cursor: hand;" text="Iniciar compra" />
+
+                <Button fx:id="exitButton" mnemonicParsing="false" onAction="#handleExit" prefHeight="58.0" prefWidth="306.0" style="-fx-background-color: rgba(255,255,255,0.75);                                -fx-text-fill: #8a57a8;                                -fx-font-size: 18px;                                -fx-font-weight: bold;                                -fx-background-radius: 28;                                -fx-border-color: #c6a8d9;                                -fx-border-width: 2;                                -fx-border-radius: 28;                                -fx-cursor: hand;" text="Salir" />
+            </children>
+        </VBox>
+    </children>
 </AnchorPane>

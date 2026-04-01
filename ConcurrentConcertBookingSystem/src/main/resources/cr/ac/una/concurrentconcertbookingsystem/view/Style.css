@@ -308,3 +308,18 @@
     -fx-background-color: #f2f5fb;
     -fx-background-radius: 10px;
 }
+
+.combo-box,
+.text-field {
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-padding: 8px 12px 8px 12px;
+    -fx-background-color: white;
+    -fx-border-color: #d6c79f;
+    -fx-border-width: 1px;
+}
+
+.combo-box:focused,
+.text-field:focused {
+    -fx-border-color: #9b59b6;
+}

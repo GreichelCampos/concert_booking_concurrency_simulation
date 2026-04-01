@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane id="AnchorPane" prefHeight="605.0" prefWidth="770.0" stylesheets="@Style.css"
+            xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.ReservationController">
+
+    <children>
+        <VBox spacing="20.0" styleClass="content-area"
+              AnchorPane.topAnchor="25.0"
+              AnchorPane.bottomAnchor="25.0"
+              AnchorPane.leftAnchor="30.0"
+              AnchorPane.rightAnchor="30.0">
+
+            <children>
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="content-title" text="Gestión de Reservas" />
+                        <Label styleClass="content-subtitle"
+                               text="Administra reservas, compras y cancelaciones de asientos." />
+                    </children>
+                </VBox>
+
+                <VBox spacing="20.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+                    <children>
+
+                        <HBox spacing="20.0">
+                            <children>
+                                <Label fx:id="userLabel" styleClass="card-description" text="Usuario: Massiel" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="eventStatusLabel" styleClass="status-label" text="Evento: ACTIVO" />
+                            </children>
+                        </HBox>
+
+                        <Separator />
+
+                        <VBox spacing="8.0">
+                            <children>
+                                <Label styleClass="card-title" text="Zona" />
+                                <ComboBox fx:id="zoneComboBox"
+                                          maxWidth="1.7976931348623157E308"
+                                          promptText="Seleccione una zona" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="8.0">
+                            <children>
+                                <Label styleClass="card-title" text="Asientos seleccionados" />
+                                <TextField fx:id="selectedSeatsField"
+                                           editable="false"
+                                           maxWidth="1.7976931348623157E308"
+                                           promptText="No hay asientos seleccionados" />
+                            </children>
+                        </VBox>
+
+                        <VBox spacing="8.0">
+                            <children>
+                                <Label styleClass="card-title" text="Estado de la reserva" />
+                                <Label fx:id="reservationStatusLabel" styleClass="status-label" text="Sin reserva activa" />
+                            </children>
+                        </VBox>
+
+                        <FlowPane hgap="15.0" vgap="15.0" prefWrapLength="600.0">
+                            <children>
+                                <Button fx:id="selectSeatsButton"
+                                        onAction="#handleSelectSeats"
+                                        prefWidth="170.0"
+                                        styleClass="hero-button"
+                                        text="Seleccionar asientos" />
+
+                                <Button fx:id="reserveButton"
+                                        onAction="#handleReserve"
+                                        prefWidth="120.0"
+                                        styleClass="hero-button"
+                                        text="Reservar" />
+
+                                <Button fx:id="buyButton"
+                                        onAction="#handleBuy"
+                                        prefWidth="120.0"
+                                        styleClass="hero-button"
+                                        text="Comprar" />
+
+                                <Button fx:id="cancelReservationButton"
+                                        onAction="#handleCancelReservation"
+                                        prefWidth="180.0"
+                                        styleClass="hero-button"
+                                        text="Cancelar reserva" />
+                            </children>
+                        </FlowPane>
+
+                        <HBox>
+                            <children>
+                                <Button fx:id="backButton"
+                                        onAction="#handleBack"
+                                        prefWidth="120.0"
+                                        styleClass="hero-button"
+                                        text="Volver" />
+                            </children>
+                        </HBox>
+
+                        <Separator />
+
+                        <VBox spacing="8.0" VBox.vgrow="ALWAYS">
+                            <children>
+                                <Label styleClass="card-title" text="Mensaje del sistema" />
+                                <Label fx:id="systemMessageLabel"
+                                       maxWidth="1.7976931348623157E308"
+                                       styleClass="card-description"
+                                       text="Listo."
+                                       wrapText="true" />
+                            </children>
+                        </VBox>
+
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>
