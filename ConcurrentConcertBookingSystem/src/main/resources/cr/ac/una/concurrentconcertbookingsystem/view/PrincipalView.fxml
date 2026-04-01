@@ -89,7 +89,7 @@
 
                                         <Label styleClass="hero-subtitle" text="Accede a las zonas del concierto y selecciona el área ideal para tu evento." wrapText="true" />
 
-                                        <Button fx:id="btnHeroReservar" mnemonicParsing="false" onAction="#onActionBtnReservarEvento" prefHeight="38.0" prefWidth="160.0" styleClass="hero-button" text="Ir a reservar" />
+                                        <Button mnemonicParsing="false" prefHeight="38.0" prefWidth="160.0" styleClass="hero-button" text="Ir a reservar" />
                                     </children>
                                 </VBox>
                                 <VBox prefHeight="150.0" prefWidth="250.0" spacing="10.0" styleClass="info-card">

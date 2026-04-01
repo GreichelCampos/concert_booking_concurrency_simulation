@@ -1,9 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
+import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
@@ -14,9 +11,9 @@ import javafx.scene.control.Button;
 /**
  * FXML Controller class
  *
- * @author USUARIO UNA PZ
+ * @author Massiel Valverde
  */
-public class LoginController implements Initializable {
+public class LoginController extends Controller implements Initializable {
 
     @FXML
     private Button startButton;
@@ -33,10 +30,15 @@ public class LoginController implements Initializable {
 
     @FXML
     private void handleStart(ActionEvent event) {
+        FlowController.getInstance().goMain();
     }
 
     @FXML
     private void handleExit(ActionEvent event) {
+    }
+
+    @Override
+    public void initialize() {
     }
     
 }

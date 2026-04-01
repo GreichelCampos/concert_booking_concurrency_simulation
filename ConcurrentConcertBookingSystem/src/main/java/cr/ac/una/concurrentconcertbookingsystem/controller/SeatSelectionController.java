@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
 import java.net.URL;
@@ -18,7 +14,7 @@ import javafx.scene.layout.GridPane;
  *
  * @author Massi
  */
-public class SeatSelectionController implements Initializable {
+public class SeatSelectionController extends Controller implements Initializable {
 
     @FXML
     private Label zoneLabel;
@@ -46,5 +42,8 @@ public class SeatSelectionController implements Initializable {
     @FXML
     private void handleClose(ActionEvent event) {
     }
-    
+
+    @Override
+    public void initialize() {
+    }    
 }

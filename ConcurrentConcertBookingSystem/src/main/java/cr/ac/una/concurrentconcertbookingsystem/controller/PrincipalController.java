@@ -62,7 +62,7 @@ public class PrincipalController extends Controller implements Initializable {
     @FXML
     private void onActionBtnReserve(ActionEvent event) {
         setActiveMenuButton(btnReserve);
-        //FlowController.getInstance().goView("ReserveEventView");
+        FlowController.getInstance().goView("ReservationView");
     }
 
     @FXML

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
 import java.net.URL;
@@ -19,7 +15,7 @@ import javafx.scene.control.TextField;
  *
  * @author Massi
  */
-public class ReservationController implements Initializable {
+public class ReservationController extends Controller implements Initializable {
 
     @FXML
     private Label userLabel;
@@ -70,6 +66,11 @@ public class ReservationController implements Initializable {
 
     @FXML
     private void handleBack(ActionEvent event) {
+    }
+
+    @Override
+    public void initialize() {
+
     }
     
 }
