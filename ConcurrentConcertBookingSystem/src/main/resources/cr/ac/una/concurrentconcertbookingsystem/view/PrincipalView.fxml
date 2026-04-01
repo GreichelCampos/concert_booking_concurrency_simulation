@@ -4,105 +4,68 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="AnchorPane"
-            prefHeight="720.0"
-            prefWidth="1200.0"
-            stylesheets="@Style.css"
-            styleClass="mainFxmlClass"
-            xmlns="http://javafx.com/javafx/25"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.PrincipalController">
+<AnchorPane id="AnchorPane" prefHeight="720.0" prefWidth="1200.0" styleClass="mainFxmlClass" stylesheets="@Style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.PrincipalController">
 
     <children>
-        <BorderPane AnchorPane.topAnchor="0.0"
-                    AnchorPane.bottomAnchor="0.0"
-                    AnchorPane.leftAnchor="0.0"
-                    AnchorPane.rightAnchor="0.0"
-                    styleClass="main-container">
+        <BorderPane styleClass="main-container" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
 
             <left>
                 <HBox BorderPane.alignment="CENTER_LEFT">
                     <children>
-                        <VBox prefWidth="260.0"
-                              spacing="18.0"
-                              styleClass="sidebar">
+                        <VBox prefWidth="260.0" spacing="18.0" styleClass="sidebar">
 
                             <padding>
-                                <Insets top="28.0" right="18.0" bottom="28.0" left="18.0"/>
+                                <Insets bottom="28.0" left="18.0" right="18.0" top="28.0" />
                             </padding>
 
                             <children>
                                 <VBox spacing="4.0">
                                     <children>
-                                        <Label text="Concert Booking"
-                                               styleClass="sidebar-title"/>
+                                        <Label styleClass="sidebar-title" text="Concert Booking" />
 
-                                        <Label text="Sistema de gestión de eventos"
-                                               styleClass="sidebar-subtitle"/>
+                                        <Label styleClass="sidebar-subtitle" text="Sistema de gestión de eventos" />
                                     </children>
                                 </VBox>
 
                                 <VBox spacing="12.0">
                                     <children>
-                                        <Button fx:id="btnPrincipalView"
-                                                maxWidth="Infinity"
-                                                mnemonicParsing="false"
-                                                onAction="onActionBtnPrincipalView"
-                                                prefHeight="44.0"
-                                                styleClass="menu-button-active"
-                                                text="Página principal"/>
+                                        <Button fx:id="btnPrincipalView" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnPrincipalView" prefHeight="44.0" styleClass="menu-button-active" text="Página principal">
+                                 <graphic>
+                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-home" />
+                                 </graphic></Button>
 
-                                        <Button fx:id="btnReservarEvento"
-                                                maxWidth="Infinity"
-                                                mnemonicParsing="false"
-                                                onAction="onActionBtnReservarEvento"
-                                                prefHeight="44.0"
-                                                styleClass="menu-button"
-                                                text="Reservar evento"/>
+                                        <Button fx:id="btnReservarEvento" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnReservarEvento" prefHeight="44.0" styleClass="menu-button" text="Reservar evento">
+                                 <graphic>
+                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-ticket" />
+                                 </graphic></Button>
 
-                                        <Button fx:id="btnBitacoraEvento"
-                                                maxWidth="Infinity"
-                                                mnemonicParsing="false"
-                                                onAction="onActionBtnBitacoraEvento"
-                                                prefHeight="44.0"
-                                                styleClass="menu-button"
-                                                text="Bitácora de evento"/>
+                                        <Button fx:id="btnBitacoraEvento" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnBitacoraEvento" prefHeight="44.0" styleClass="menu-button" text="Bitácora de evento">
+                                 <graphic>
+                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-log" />
+                                 </graphic></Button>
                                     </children>
                                 </VBox>
 
-                                <VBox VBox.vgrow="ALWAYS"/>
-
-                                <VBox spacing="8.0" styleClass="promo-card">
-                                    <children>
-                                        <Label text="Get your ticket now"
-                                               styleClass="promo-title"/>
-
-                                        <Label text="Reserva de forma rápida y visual con una experiencia moderna."
-                                               wrapText="true"
-                                               styleClass="promo-subtitle"/>
-                                    </children>
-                                </VBox>
+                                <VBox VBox.vgrow="ALWAYS" />
                             </children>
                         </VBox>
 
-                        <Separator orientation="VERTICAL" prefHeight="720.0"/>
+                        <Separator orientation="VERTICAL" prefHeight="720.0" />
                     </children>
                 </HBox>
             </left>
 
             <center>
-                <VBox spacing="24.0"
-                      styleClass="content-area"
-                      BorderPane.alignment="CENTER">
+                <VBox spacing="24.0" styleClass="content-area" BorderPane.alignment="CENTER">
 
                     <padding>
-                        <Insets top="28.0" right="30.0" bottom="28.0" left="30.0"/>
+                        <Insets bottom="28.0" left="30.0" right="30.0" top="28.0" />
                     </padding>
 
                     <children>
@@ -110,11 +73,9 @@
                             <children>
                                 <VBox spacing="6.0">
                                     <children>
-                                        <Label text="Página principal"
-                                               styleClass="content-title"/>
+                                        <Label styleClass="content-title" text="Página principal" />
 
-                                        <Label text="Consulta eventos, áreas disponibles y accesos rápidos del sistema."
-                                               styleClass="content-subtitle"/>
+                                        <Label styleClass="content-subtitle" text="Consulta eventos, áreas disponibles y accesos rápidos del sistema." />
                                     </children>
                                 </VBox>
                             </children>
@@ -122,41 +83,22 @@
 
                         <HBox spacing="20.0">
                             <children>
-                                <VBox prefHeight="150.0"
-                                      prefWidth="420.0"
-                                      spacing="12.0"
-                                      styleClass="hero-card">
+                                <VBox prefHeight="150.0" prefWidth="420.0" spacing="12.0" styleClass="hero-card">
                                     <children>
-                                        <Label text="Reserva tu entrada ahora"
-                                               styleClass="hero-title"/>
+                                        <Label styleClass="hero-title" text="Reserva tu entrada ahora" />
 
-                                        <Label text="Accede a las zonas del concierto y selecciona el área ideal para tu evento."
-                                               wrapText="true"
-                                               styleClass="hero-subtitle"/>
+                                        <Label styleClass="hero-subtitle" text="Accede a las zonas del concierto y selecciona el área ideal para tu evento." wrapText="true" />
 
-                                        <Button fx:id="btnHeroReservar"
-                                                mnemonicParsing="false"
-                                                onAction="onActionBtnReservarEvento"
-                                                prefHeight="38.0"
-                                                prefWidth="160.0"
-                                                styleClass="hero-button"
-                                                text="Ir a reservar"/>
+                                        <Button fx:id="btnHeroReservar" mnemonicParsing="false" onAction="#onActionBtnReservarEvento" prefHeight="38.0" prefWidth="160.0" styleClass="hero-button" text="Ir a reservar" />
                                     </children>
                                 </VBox>
-                                <VBox prefHeight="150.0"
-                                      prefWidth="250.0"
-                                      spacing="10.0"
-                                      styleClass="info-card">
+                                <VBox prefHeight="150.0" prefWidth="250.0" spacing="10.0" styleClass="info-card">
                                     <children>
-                                        <Label text="Estado del sistema"
-                                               styleClass="card-title"/>
+                                        <Label styleClass="card-title" text="Estado del sistema" />
 
-                                        <Label text="Conectado"
-                                               styleClass="status-label"/>
+                                        <Label styleClass="status-label" text="Conectado" />
 
-                                        <Label text="Puedes consultar eventos, realizar reservas y revisar la bitácora."
-                                               wrapText="true"
-                                               styleClass="card-description"/>
+                                        <Label styleClass="card-description" text="Puedes consultar eventos, realizar reservas y revisar la bitácora." wrapText="true" />
                                     </children>
                                 </VBox>
                             </children>
@@ -164,44 +106,29 @@
 
                         <HBox spacing="20.0" HBox.hgrow="ALWAYS">
                             <children>
-                                <VBox spacing="10.0"
-                                      styleClass="content-card"
-                                      HBox.hgrow="ALWAYS">
+                                <VBox spacing="10.0" styleClass="content-card" HBox.hgrow="ALWAYS">
                                     <children>
-                                        <Label text="Eventos disponibles"
-                                               styleClass="card-title"/>
+                                        <Label styleClass="card-title" text="Eventos disponibles" />
 
-                                        <Label text="Aquí luego puedes cargar tarjetas o una tabla con los conciertos activos."
-                                               wrapText="true"
-                                               styleClass="card-description"/>
+                                        <Label styleClass="card-description" text="Aquí luego puedes cargar tarjetas o una tabla con los conciertos activos." wrapText="true" />
                                     </children>
                                 </VBox>
 
-                                <VBox spacing="10.0"
-                                      styleClass="content-card"
-                                      HBox.hgrow="ALWAYS">
+                                <VBox spacing="10.0" styleClass="content-card" HBox.hgrow="ALWAYS">
                                     <children>
-                                        <Label text="Resumen rápido"
-                                               styleClass="card-title"/>
+                                        <Label styleClass="card-title" text="Resumen rápido" />
 
-                                        <Label text="Muestra estadísticas, reservas recientes o cantidad de asientos por zona."
-                                               wrapText="true"
-                                               styleClass="card-description"/>
+                                        <Label styleClass="card-description" text="Muestra estadísticas, reservas recientes o cantidad de asientos por zona." wrapText="true" />
                                     </children>
                                 </VBox>
                             </children>
                         </HBox>
 
-                        <VBox spacing="10.0"
-                              styleClass="content-card"
-                              VBox.vgrow="ALWAYS">
+                        <VBox spacing="10.0" styleClass="content-card" VBox.vgrow="ALWAYS">
                             <children>
-                                <Label text="Área principal de trabajo"
-                                       styleClass="card-title"/>
+                                <Label styleClass="card-title" text="Área principal de trabajo" />
 
-                                <Label text="Esta sección puede cambiar dinámicamente dependiendo de la opción seleccionada en el menú."
-                                       wrapText="true"
-                                       styleClass="card-description"/>
+                                <Label styleClass="card-description" text="Esta sección puede cambiar dinámicamente dependiendo de la opción seleccionada en el menú." wrapText="true" />
                             </children>
                         </VBox>
                     </children>

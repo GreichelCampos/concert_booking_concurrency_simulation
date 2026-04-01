@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.EventLogController">
+   <children>
+      <VBox spacing="20.0" stylesheets="@Style.css">
+      
+          <padding>
+              <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
+          </padding>
+      
+          <children>
+              <!-- Title section -->
+              <VBox spacing="6.0">
+                  <children>
+                      <Label styleClass="content-title" text="Bitácora del evento" />
+                      <Label styleClass="content-subtitle" text="Consultar el historial de acciones realizadas en el sistema." />
+                  </children>
+              </VBox>
+      
+              <!-- Table -->
+              <TableView fx:id="tbBitacora" prefHeight="500.0" prefWidth="900.0">
+                  <columns>
+                      <TableColumn fx:id="colFecha" prefWidth="180.0" text="Fecha" />
+                      <TableColumn fx:id="colHora" prefWidth="180.0" text="Hora" />
+                      <TableColumn fx:id="colAccion" prefWidth="500.0" text="Acción" />
+                  </columns>
+              </TableView>
+          </children>
+      </VBox>
+   </children>
+</AnchorPane>

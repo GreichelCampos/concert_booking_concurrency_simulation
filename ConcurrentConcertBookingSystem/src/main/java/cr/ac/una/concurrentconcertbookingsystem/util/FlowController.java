@@ -17,6 +17,7 @@ import javafx.stage.WindowEvent;
 import cr.ac.una.concurrentconcertbookingsystem.controller.Controller;
 import io.github.palexdev.materialfx.css.themes.MFXThemeManager;
 import io.github.palexdev.materialfx.css.themes.Themes;
+import javafx.scene.layout.AnchorPane;
 import javafx.stage.StageStyle;
 
 /**
@@ -61,34 +62,34 @@ public class FlowController {
         this.idioma = idioma;
     }
 
-    private FXMLLoader getLoader(String name) {
-        FXMLLoader loader = loaders.get(name);
-        if (loader == null) {
-            synchronized (FlowController.class) {
-                if (loader == null) {
-                    try {
-                        loader = new FXMLLoader(App.class.getResource("view/" + name + ".fxml"), this.idioma);
-                        loader.load();
-                        loaders.put(name, loader);
-                    } catch (Exception ex) {
-                        loader = null;
-                        //java.util.logging.Logger.getLogger(FlowController.class.getName()).log(Level.SEVERE, "Creando loader [" + name + "].", ex);
-                    }
+private FXMLLoader getLoader(String name) {
+    FXMLLoader loader = loaders.get(name);
+    if (loader == null) {
+        synchronized (FlowController.class) {
+            if (loader == null) {
+                try {
+                    loader = new FXMLLoader(App.class.getResource("view/" + name + ".fxml"), this.idioma);
+                    loader.load();
+                    loaders.put(name, loader);
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    loader = null;
                 }
             }
         }
-        return loader;
     }
+    return loader;
+}
 
-    public void goMain() {
-        try {
-            this.mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), this.idioma)));
-            MFXThemeManager.addOn(this.mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
-            this.mainStage.show();
-        } catch (IOException ex) {
-            //java.util.logging.Logger.getLogger(FlowController.class.getName()).log(Level.SEVERE, "Error inicializando la vista base.", ex);
-        }
+public void goMain() {
+    try {
+        this.mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), this.idioma)));
+        MFXThemeManager.addOn(this.mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
+        this.mainStage.show();
+    } catch (IOException ex) {
+        ex.printStackTrace();
     }
+}
 
     public void goView(String viewName) {
         goView(viewName, "Center", null);
@@ -98,34 +99,44 @@ public class FlowController {
         goView(viewName, "Center", accion);
     }
 
-    public void goView(String viewName, String location, String accion) {
-        FXMLLoader loader = getLoader(viewName);
-        Controller controller = loader.getController();
-        controller.setAction(accion);
-        controller.initialize();
-        Stage stage = controller.getStage();
-        if (stage == null) {
-            stage = this.mainStage;
-            controller.setStage(stage);
-        }
-        switch (location) {
-            case "Center":
-                VBox vBox = ((VBox) ((BorderPane) stage.getScene().getRoot()).getCenter());
-                vBox.getChildren().clear();
-                vBox.getChildren().add(loader.getRoot());
-                break;
-            case "Top":
-                break;
-            case "Bottom":
-                break;
-            case "Right":
-                break;
-            case "Left":
-                break;
-            default:
-                break;
-        }
+public void goView(String viewName, String location, String accion) {
+    FXMLLoader loader = getLoader(viewName);
+
+    if (loader == null) {
+        System.out.println("No se pudo cargar la vista: " + viewName);
+        return;
     }
+
+    Controller controller = loader.getController();
+    controller.setAction(accion);
+    controller.initialize();
+
+    Stage stage = controller.getStage();
+    if (stage == null) {
+        stage = this.mainStage;
+        controller.setStage(stage);
+    }
+
+    switch (location) {
+        case "Center":
+            AnchorPane root = (AnchorPane) stage.getScene().getRoot();
+            BorderPane borderPane = (BorderPane) root.getChildren().get(0);
+            VBox vBox = (VBox) borderPane.getCenter();
+            vBox.getChildren().clear();
+            vBox.getChildren().add(loader.getRoot());
+            break;
+        case "Top":
+            break;
+        case "Bottom":
+            break;
+        case "Right":
+            break;
+        case "Left":
+            break;
+        default:
+            break;
+    }
+}
 
     public void goViewInStage(String viewName, Stage stage) {
         FXMLLoader loader = getLoader(viewName);
@@ -141,7 +152,7 @@ public class FlowController {
         Controller controller = loader.getController();
         controller.initialize();
         Stage stage = new Stage();
-        stage.getIcons().add(new Image(getClass().getResource("/cr/ac/una/managepro/resources/LogoUNArojo.png").toExternalForm()));
+        stage.getIcons().add(new Image(getClass().getResource("/cr/ac/una/concurrentconcertbookingsystem/resources/LogoUNArojo.png").toExternalForm()));
         stage.setTitle(controller.getViewName());
         stage.setOnHidden((WindowEvent event) -> {
             controller.getStage().getScene().setRoot(new Pane());
@@ -162,7 +173,7 @@ public class FlowController {
         controller.initialize();
         Stage stage = new Stage();
         stage.initStyle(StageStyle.UNDECORATED);
-        stage.getIcons().add(new Image(getClass().getResource("/cr/ac/una/managepro/resources/LogoUNArojo.png").toExternalForm()));
+        stage.getIcons().add(new Image(getClass().getResource("/cr/ac/una/concurrentconcertbookingsystem/resources/LogoUNArojo.png").toExternalForm()));
         stage.setTitle(controller.getViewName());
         stage.setResizable(resizable);
         stage.setOnHidden((WindowEvent event) -> {
@@ -194,7 +205,7 @@ public class FlowController {
         controller.initialize();
         Stage stage = new Stage();
         stage.initStyle(StageStyle.UNDECORATED);
-        stage.getIcons().add(new Image(getClass().getResource("/cr/ac/una/managepro/resources/LogoUNArojo.png").toExternalForm()));
+        stage.getIcons().add(new Image(getClass().getResource("/cr/ac/una/concurrentconcertbookingsystem/resources/LogoUNArojo.png").toExternalForm()));
         stage.setTitle(controller.getViewName());
         stage.setResizable(resizable);
         stage.setOnHidden((WindowEvent event) -> {
