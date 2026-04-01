@@ -35,17 +35,17 @@
 
                                 <VBox spacing="12.0">
                                     <children>
-                                        <Button fx:id="btnPrincipalView" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnPrincipalView" prefHeight="44.0" styleClass="menu-button-active" text="Página principal">
+                                        <Button fx:id="btnHome" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnHome" prefHeight="44.0" styleClass="menu-button-active" text="Página principal">
                                  <graphic>
                                     <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-home" />
                                  </graphic></Button>
 
-                                        <Button fx:id="btnReservarEvento" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnReservarEvento" prefHeight="44.0" styleClass="menu-button" text="Reservar evento">
+                                        <Button fx:id="btnReserve" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnReserve" prefHeight="44.0" styleClass="menu-button" text="Reservar evento">
                                  <graphic>
                                     <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-ticket" />
                                  </graphic></Button>
 
-                                        <Button fx:id="btnBitacoraEvento" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnBitacoraEvento" prefHeight="44.0" styleClass="menu-button" text="Bitácora de evento">
+                                        <Button fx:id="btnEventLog" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnEventLog" prefHeight="44.0" styleClass="menu-button" text="Bitácora de evento">
                                  <graphic>
                                     <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-log" />
                                  </graphic></Button>

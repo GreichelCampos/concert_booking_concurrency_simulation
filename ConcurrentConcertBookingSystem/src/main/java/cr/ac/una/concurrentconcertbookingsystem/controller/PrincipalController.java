@@ -11,13 +11,12 @@ import javafx.scene.control.Button;
 public class PrincipalController extends Controller implements Initializable {
 
     @FXML
-    private Button btnPrincipalView;
+    private Button btnHome;
     @FXML
-    private Button btnReservarEvento;
-    @FXML
+    private Button btnReserve;
     private Button btnBitacoraEvento;
     @FXML
-    private Button btnHeroReservar;
+    private Button btnEventLog;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -25,7 +24,7 @@ public class PrincipalController extends Controller implements Initializable {
 
     @Override
     public void initialize() {
-        setActiveMenuButton(btnPrincipalView);
+        setActiveMenuButton(btnHome);
     }
 
     private void setActiveMenuButton(Button activeButton) {
@@ -40,9 +39,9 @@ public class PrincipalController extends Controller implements Initializable {
     }
 
     private void clearMenuButtonStyles() {
-        resetButtonStyle(btnPrincipalView);
-        resetButtonStyle(btnReservarEvento);
-        resetButtonStyle(btnBitacoraEvento);
+        resetButtonStyle(btnHome);
+        resetButtonStyle(btnReserve);
+        resetButtonStyle(btnEventLog);
     }
 
     private void resetButtonStyle(Button button) {
@@ -55,20 +54,21 @@ public class PrincipalController extends Controller implements Initializable {
     }
 
     @FXML
-    private void onActionBtnPrincipalView(ActionEvent event) {
-        setActiveMenuButton(btnPrincipalView);
+    private void onActionBtnHome(ActionEvent event) {
+        setActiveMenuButton(btnHome);
         FlowController.getInstance().goMain();
     }
 
     @FXML
-    private void onActionBtnReservarEvento(ActionEvent event) {
-        setActiveMenuButton(btnReservarEvento);
+    private void onActionBtnReserve(ActionEvent event) {
+        setActiveMenuButton(btnReserve);
         //FlowController.getInstance().goView("ReserveEventView");
     }
 
     @FXML
-    private void onActionBtnBitacoraEvento(ActionEvent event) {
+    private void onActionBtnEventLog(ActionEvent event) {
         setActiveMenuButton(btnBitacoraEvento);
         FlowController.getInstance().goView("EventLogView");
     }
+
 }
