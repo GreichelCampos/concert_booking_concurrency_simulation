@@ -1,12 +1,21 @@
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
+import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.service.ZoneFileService;
 import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
 import java.net.URL;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.ResourceBundle;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.util.Duration;
 
 public class PrincipalController extends Controller implements Initializable {
 
@@ -17,14 +26,43 @@ public class PrincipalController extends Controller implements Initializable {
     private Button btnBitacoraEvento;
     @FXML
     private Button btnEventLog;
+    @FXML
+    private Label currentDateLabel;
+    @FXML
+    private Label currentTimeLabel;
+    @FXML
+    private Label vipAvailableLabel;
+    @FXML
+    private Label vipReservedLabel;
+    @FXML
+    private Label vipSoldLabel;
+    @FXML
+    private Label preferentialAvailableLabel;
+    @FXML
+    private Label preferentialReservedLabel;
+    @FXML
+    private Label preferentialSoldLabel;
+    @FXML
+    private Label basicAvailableLabel;
+    @FXML
+    private Label basicReservedLabel;
+    @FXML
+    private Label basicSoldLabel;
+
+    private final ZoneFileService zoneFileService = new ZoneFileService();
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private Timeline clockTimeline;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        setActiveMenuButton(btnHome);
+        loadZones();
+        startClock();
     }
 
     @Override
     public void initialize() {
-        setActiveMenuButton(btnHome);
     }
 
     private void setActiveMenuButton(Button activeButton) {
@@ -53,6 +91,48 @@ public class PrincipalController extends Controller implements Initializable {
         }
     }
 
+    private void loadZones() {
+        List<Zone> zones = zoneFileService.getZones();
+
+        for (Zone zone : zones) {
+            switch (zone.getName().toUpperCase()) {
+                case "VIP":
+                    vipAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                    vipReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                    vipSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                    break;
+                case "PREFERENCIAL":
+                    preferentialAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                    preferentialReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                    preferentialSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                    break;
+                case "BASICA":
+                    basicAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                    basicReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                    basicSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private void startClock() {
+        updateDateTime();
+        if (clockTimeline != null) {
+            clockTimeline.stop();
+        }
+        clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateDateTime()));
+        clockTimeline.setCycleCount(Timeline.INDEFINITE);
+        clockTimeline.play();
+    }
+
+    private void updateDateTime() {
+        LocalDateTime now = LocalDateTime.now();
+        currentDateLabel.setText(now.format(DATE_FORMATTER));
+        currentTimeLabel.setText(now.format(TIME_FORMATTER));
+    }
+
     @FXML
     private void onActionBtnHome(ActionEvent event) {
         setActiveMenuButton(btnHome);
@@ -67,7 +147,7 @@ public class PrincipalController extends Controller implements Initializable {
 
     @FXML
     private void onActionBtnEventLog(ActionEvent event) {
-        setActiveMenuButton(btnBitacoraEvento);
+        setActiveMenuButton(btnEventLog);
         FlowController.getInstance().goView("EventLogView");
     }
 

@@ -5,34 +5,38 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
 
 <AnchorPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.EventLogController">
    <children>
-      <VBox spacing="20.0" stylesheets="@Style.css">
-      
-          <padding>
-              <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
-          </padding>
-      
-          <children>
-              <!-- Title section -->
-              <VBox spacing="6.0">
-                  <children>
-                      <Label styleClass="content-title" text="Bitácora del evento" />
-                      <Label styleClass="content-subtitle" text="Consultar el historial de acciones realizadas en el sistema." />
-                  </children>
-              </VBox>
-      
-              <!-- Table -->
-              <TableView fx:id="tbBitacora" prefHeight="500.0" prefWidth="900.0">
-                  <columns>
-                      <TableColumn fx:id="colFecha" prefWidth="180.0" text="Fecha" />
-                      <TableColumn fx:id="colHora" prefWidth="180.0" text="Hora" />
-                      <TableColumn fx:id="colAccion" prefWidth="500.0" text="Acción" />
-                  </columns>
-              </TableView>
-          </children>
+      <VBox fillWidth="true" spacing="20.0" stylesheets="@Style.css" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <padding>
+            <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
+         </padding>
+         <children>
+            <VBox spacing="6.0">
+               <children>
+                  <Label styleClass="content-title" text="Bitacora del evento" />
+                  <Label styleClass="content-subtitle" text="Consultar el historial de acciones realizadas en el sistema." />
+               </children>
+            </VBox>
+
+            <VBox maxWidth="Infinity" spacing="0.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+               <children>
+                  <TableView fx:id="tbBitacora" maxWidth="Infinity" VBox.vgrow="ALWAYS">
+                     <columns>
+                        <TableColumn fx:id="colFecha" minWidth="140.0" prefWidth="170.0" text="Fecha" />
+                        <TableColumn fx:id="colHora" minWidth="120.0" prefWidth="140.0" text="Hora" />
+                        <TableColumn fx:id="colAccion" minWidth="360.0" prefWidth="640.0" text="Accion" />
+                     </columns>
+                  </TableView>
+               </children>
+               <VBox.margin>
+                  <Insets top="6.0" />
+               </VBox.margin>
+            </VBox>
+         </children>
       </VBox>
    </children>
 </AnchorPane>

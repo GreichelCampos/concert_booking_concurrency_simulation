@@ -1,13 +1,29 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package cr.ac.una.concurrentconcertbookingsystem.model;
 
-/**
- *
- * @author USUARIO UNA PZ
- */
 public class Seat {
-    
+
+    private int row;
+    private int column;
+    private SeatStatus status;
+
+    public Seat() {
+    }
+
+    public Seat(int row, int column, SeatStatus status) {
+        this.row = row;
+        this.column = column;
+        this.status = status;
+    }
+
+    public int getRow() {
+        return row;
+    }
+
+    public int getColumn() {
+        return column;
+    }
+
+    public SeatStatus getStatus() {
+        return status;
+    }
 }

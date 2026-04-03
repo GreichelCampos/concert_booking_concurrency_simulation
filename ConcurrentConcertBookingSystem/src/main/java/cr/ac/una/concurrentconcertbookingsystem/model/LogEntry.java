@@ -1,13 +1,29 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package cr.ac.una.concurrentconcertbookingsystem.model;
 
-/**
- *
- * @author USUARIO UNA PZ
- */
 public class LogEntry {
-    
+
+    private String date;
+    private String time;
+    private String action;
+
+    public LogEntry() {
+    }
+
+    public LogEntry(String date, String time, String action) {
+        this.date = date;
+        this.time = time;
+        this.action = action;
+    }
+
+    public String getDate() {
+        return date;
+    }
+
+    public String getTime() {
+        return time;
+    }
+
+    public String getAction() {
+        return action;
+    }
 }

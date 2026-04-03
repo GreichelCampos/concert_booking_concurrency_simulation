@@ -12,16 +12,20 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="AnchorPane" prefHeight="605.0" prefWidth="770.0" stylesheets="@Style.css"
+<AnchorPane id="AnchorPane" minHeight="720.0" minWidth="900.0" prefHeight="720.0" prefWidth="1080.0" stylesheets="@Style.css"
             xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.ReservationController">
 
     <children>
-        <VBox spacing="20.0" styleClass="content-area"
-              AnchorPane.topAnchor="25.0"
-              AnchorPane.bottomAnchor="25.0"
-              AnchorPane.leftAnchor="30.0"
-              AnchorPane.rightAnchor="30.0">
+        <VBox fillWidth="true" spacing="20.0" styleClass="content-area"
+              AnchorPane.topAnchor="0.0"
+              AnchorPane.bottomAnchor="0.0"
+              AnchorPane.leftAnchor="0.0"
+              AnchorPane.rightAnchor="0.0">
+
+            <padding>
+                <javafx.geometry.Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
+            </padding>
 
             <children>
                 <VBox spacing="6.0">
@@ -32,7 +36,7 @@
                     </children>
                 </VBox>
 
-                <VBox spacing="20.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+                <VBox maxWidth="Infinity" spacing="20.0" styleClass="content-card" VBox.vgrow="ALWAYS">
                     <children>
 
                         <HBox spacing="20.0">
@@ -71,27 +75,31 @@
                             </children>
                         </VBox>
 
-                        <FlowPane hgap="15.0" vgap="15.0" prefWrapLength="600.0">
+                        <FlowPane hgap="15.0" maxWidth="Infinity" prefWrapLength="820.0" vgap="15.0">
                             <children>
                                 <Button fx:id="selectSeatsButton"
+                                        maxWidth="Infinity"
                                         onAction="#handleSelectSeats"
                                         prefWidth="170.0"
                                         styleClass="hero-button"
                                         text="Seleccionar asientos" />
 
                                 <Button fx:id="reserveButton"
+                                        maxWidth="Infinity"
                                         onAction="#handleReserve"
                                         prefWidth="120.0"
                                         styleClass="hero-button"
                                         text="Reservar" />
 
                                 <Button fx:id="buyButton"
+                                        maxWidth="Infinity"
                                         onAction="#handleBuy"
                                         prefWidth="120.0"
                                         styleClass="hero-button"
                                         text="Comprar" />
 
                                 <Button fx:id="cancelReservationButton"
+                                        maxWidth="Infinity"
                                         onAction="#handleCancelReservation"
                                         prefWidth="180.0"
                                         styleClass="hero-button"
@@ -99,9 +107,10 @@
                             </children>
                         </FlowPane>
 
-                        <HBox>
+                        <HBox maxWidth="Infinity">
                             <children>
                                 <Button fx:id="backButton"
+                                        maxWidth="Infinity"
                                         onAction="#handleBack"
                                         prefWidth="120.0"
                                         styleClass="hero-button"

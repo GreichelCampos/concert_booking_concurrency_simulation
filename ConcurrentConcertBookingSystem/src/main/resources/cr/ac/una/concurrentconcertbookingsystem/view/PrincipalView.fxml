@@ -7,52 +7,76 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="AnchorPane" prefHeight="720.0" prefWidth="1200.0" styleClass="mainFxmlClass" stylesheets="@Style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.PrincipalController">
-
+<AnchorPane id="AnchorPane" minHeight="720.0" minWidth="1100.0" prefHeight="720.0" prefWidth="1200.0" styleClass="mainFxmlClass" stylesheets="@Style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.PrincipalController">
     <children>
         <BorderPane styleClass="main-container" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-
+            <top>
+                <HBox alignment="CENTER_RIGHT" spacing="12.0" styleClass="top-shell" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets bottom="0.0" left="24.0" right="24.0" top="10.0" />
+                    </padding>
+                    <children>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <HBox alignment="CENTER_RIGHT" spacing="12.0" styleClass="top-clock">
+                            <children>
+                                <Label fx:id="currentDateLabel" styleClass="top-clock-date" text="00/00/0000" />
+                                <Label fx:id="currentTimeLabel" styleClass="top-clock-time" text="00:00:00" />
+                            </children>
+                        </HBox>
+                    </children>
+                </HBox>
+            </top>
             <left>
                 <HBox BorderPane.alignment="CENTER_LEFT">
                     <children>
-                        <VBox prefWidth="260.0" spacing="18.0" styleClass="sidebar">
-
+                        <VBox minWidth="290.0" prefWidth="320.0" spacing="20.0" styleClass="sidebar">
                             <padding>
-                                <Insets bottom="28.0" left="18.0" right="18.0" top="28.0" />
+                                <Insets bottom="28.0" left="20.0" right="20.0" top="28.0" />
                             </padding>
-
                             <children>
-                                <VBox spacing="4.0">
+                                <VBox spacing="6.0">
                                     <children>
+                                        <Label styleClass="sidebar-badge" text="Live Dashboard" />
                                         <Label styleClass="sidebar-title" text="Concert System" />
-
                                         <Label styleClass="sidebar-subtitle" text="Sistema de gestión de eventos" />
                                     </children>
                                 </VBox>
 
                                 <VBox spacing="12.0">
                                     <children>
-                                        <Button fx:id="btnHome" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnHome" prefHeight="44.0" styleClass="menu-button-active" text="Página principal">
-                                 <graphic>
-                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-home" />
-                                 </graphic></Button>
+                                        <Button fx:id="btnHome" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnHome" prefHeight="58.0" styleClass="menu-button-active" text="Página principal">
+                                            <graphic>
+                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-home" />
+                                            </graphic>
+                                        </Button>
 
-                                        <Button fx:id="btnReserve" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnReserve" prefHeight="44.0" styleClass="menu-button" text="Reservar evento">
-                                 <graphic>
-                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-ticket" />
-                                 </graphic></Button>
+                                        <Button fx:id="btnReserve" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnReserve" prefHeight="58.0" styleClass="menu-button" text="Reservar evento">
+                                            <graphic>
+                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-ticket" />
+                                            </graphic>
+                                        </Button>
 
-                                        <Button fx:id="btnEventLog" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnEventLog" prefHeight="44.0" styleClass="menu-button" text="Bitácora de evento">
-                                 <graphic>
-                                    <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-log" />
-                                 </graphic></Button>
+                                        <Button fx:id="btnEventLog" maxWidth="Infinity" mnemonicParsing="false" onAction="#onActionBtnEventLog" prefHeight="58.0" styleClass="menu-button" text="Bitácora de evento">
+                                            <graphic>
+                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true" styleClass="btn-log" />
+                                            </graphic>
+                                        </Button>
                                     </children>
                                 </VBox>
 
                                 <VBox VBox.vgrow="ALWAYS" />
+
+                                <VBox spacing="8.0" styleClass="sidebar-panel">
+                                    <children>
+                                        <Label styleClass="sidebar-panel-title" text="Estado del sistema" />
+                                        <Label styleClass="sidebar-panel-text" text="Todo listo para gestionar reservas, ventas y movimientos por zona." wrapText="true" />
+                                    </children>
+                                </VBox>
                             </children>
                         </VBox>
 
@@ -61,68 +85,78 @@
                 </HBox>
             </left>
 
-    <center>
-    <VBox spacing="24.0" styleClass="content-area" BorderPane.alignment="CENTER">
+            <center>
+                <VBox fillWidth="true" spacing="24.0" styleClass="content-area" BorderPane.alignment="CENTER">
+                    <padding>
+                        <Insets bottom="28.0" left="30.0" right="30.0" top="28.0" />
+                    </padding>
 
-        <padding>
-            <Insets bottom="28.0" left="30.0" right="30.0" top="28.0" />
-        </padding>
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="16.0">
+                            <children>
+                                <VBox spacing="6.0">
+                                    <children>
+                                        <Label styleClass="content-title" text="Página principal" />
+                                        <Label styleClass="content-subtitle" text="Consulta el estado actual de las zonas y accede rápidamente al módulo de reservas." wrapText="true" />
+                                    </children>
+                                </VBox>
+                                <Region HBox.hgrow="ALWAYS" />
+                            </children>
+                        </HBox>
 
-        <children>
-            <HBox alignment="CENTER_LEFT" spacing="12.0">
-                <children>
-                    <VBox spacing="6.0">
-                        <children>
-                            <Label styleClass="content-title" text="Página principal" />
-                            <Label styleClass="content-subtitle" text="Consulta el estado actual de las zonas y accede rápidamente al módulo de reservas." />
-                        </children>
-                    </VBox>
-                </children>
-            </HBox>
+                        <VBox maxWidth="Infinity" spacing="10.0" styleClass="hero-card">
+                            <children>
+                                <Label styleClass="hero-title" text="Panel de control en tiempo real" />
+                                <Label styleClass="hero-subtitle" text="Supervisa la ocupación por zona con una vista clara, moderna y lista para acceder al siguiente módulo." wrapText="true" />
+                            </children>
+                        </VBox>
 
-            <VBox spacing="16.0" styleClass="content-card">
-                <children>
-                    <Label styleClass="card-title" text="Estado de zonas" />
-                    <Label styleClass="card-description" text="Resumen general de asientos por zona." />
+                        <VBox maxWidth="Infinity" spacing="16.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+                            <children>
+                                <Label styleClass="card-title" text="Estado de zonas" />
+                                <Label styleClass="card-description" text="Resumen general de asientos por zona." />
 
-<HBox spacing="20.0">
-    <children>
-        <VBox spacing="12.0" styleClass="zone-card zone-vip" prefWidth="260.0" HBox.hgrow="ALWAYS">
-            <children>
-                <Label styleClass="zone-title" text="Zona VIP" />
-                <Separator />
-                <Label styleClass="zone-stat" text="Disponibles: 10" />
-                <Label styleClass="zone-stat" text="Reservados: 5" />
-                <Label styleClass="zone-stat" text="Vendidos: 8" />
-            </children>
-        </VBox>
+                                <FlowPane hgap="20.0" maxWidth="Infinity" vgap="20.0">
+                                    <children>
+                                        <VBox spacing="12.0" styleClass="zone-card zone-vip" minWidth="260.0" prefWidth="260.0">
+                                            <children>
+                                                <Label styleClass="zone-chip" text="Alta demanda" />
+                                                <Label styleClass="zone-title" text="Zona VIP" />
+                                                <Separator />
+                                                <Label fx:id="vipAvailableLabel" styleClass="zone-stat" text="Disponibles: 0" />
+                                                <Label fx:id="vipReservedLabel" styleClass="zone-stat" text="Reservados: 0" />
+                                                <Label fx:id="vipSoldLabel" styleClass="zone-stat" text="Vendidos: 0" />
+                                            </children>
+                                        </VBox>
 
-        <VBox spacing="12.0" styleClass="zone-card zone-preferential" prefWidth="260.0" HBox.hgrow="ALWAYS">
-            <children>
-                <Label styleClass="zone-title" text="Zona preferencial" />
-                <Separator />
-                <Label styleClass="zone-stat" text="Disponibles: 15" />
-                <Label styleClass="zone-stat" text="Reservados: 7" />
-                <Label styleClass="zone-stat" text="Vendidos: 20" />
-            </children>
-        </VBox>
+                                        <VBox spacing="12.0" styleClass="zone-card zone-preferential" minWidth="260.0" prefWidth="260.0">
+                                            <children>
+                                                <Label styleClass="zone-chip" text="Flujo estable" />
+                                                <Label styleClass="zone-title" text="Zona preferencial" />
+                                                <Separator />
+                                                <Label fx:id="preferentialAvailableLabel" styleClass="zone-stat" text="Disponibles: 0" />
+                                                <Label fx:id="preferentialReservedLabel" styleClass="zone-stat" text="Reservados: 0" />
+                                                <Label fx:id="preferentialSoldLabel" styleClass="zone-stat" text="Vendidos: 0" />
+                                            </children>
+                                        </VBox>
 
-        <VBox spacing="12.0" styleClass="zone-card zone-general" prefWidth="260.0" HBox.hgrow="ALWAYS">
-            <children>
-                <Label styleClass="zone-title" text="Zona general" />
-                <Separator />
-                <Label styleClass="zone-stat" text="Disponibles: 25" />
-                <Label styleClass="zone-stat" text="Reservados: 12" />
-                <Label styleClass="zone-stat" text="Vendidos: 30" />
-            </children>
-        </VBox>
-    </children>
-</HBox>
-                </children>
-            </VBox>
-        </children>
-    </VBox>
-    </center>
+                                        <VBox spacing="12.0" styleClass="zone-card zone-general" minWidth="260.0" prefWidth="260.0">
+                                            <children>
+                                                <Label styleClass="zone-chip" text="Mayor capacidad" />
+                                                <Label styleClass="zone-title" text="Zona básica" />
+                                                <Separator />
+                                                <Label fx:id="basicAvailableLabel" styleClass="zone-stat" text="Disponibles: 0" />
+                                                <Label fx:id="basicReservedLabel" styleClass="zone-stat" text="Reservados: 0" />
+                                                <Label fx:id="basicSoldLabel" styleClass="zone-stat" text="Vendidos: 0" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </FlowPane>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </center>
         </BorderPane>
     </children>
 </AnchorPane>

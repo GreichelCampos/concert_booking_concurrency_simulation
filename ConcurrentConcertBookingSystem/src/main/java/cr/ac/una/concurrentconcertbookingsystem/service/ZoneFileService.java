@@ -1,0 +1,74 @@
+package cr.ac.una.concurrentconcertbookingsystem.service;
+
+import com.google.gson.reflect.TypeToken;
+import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
+import cr.ac.una.concurrentconcertbookingsystem.model.SeatStatus;
+import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import java.lang.reflect.Type;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
+
+public class ZoneFileService {
+
+    private static final Type ZONE_TYPE = new TypeToken<Zone>() {
+    }.getType();
+    private static final Path VIP_FILE = Paths.get("vip.json");
+    private static final Path PREFERENTIAL_FILE = Paths.get("preferencial.json");
+    private static final Path BASIC_FILE = Paths.get("basica.json");
+    private final File file = new File();
+
+    public ZoneFileService() {
+        ensureFileExists();
+    }
+
+    public List<Zone> getZones() {
+        ensureFileExists();
+        return Arrays.asList(
+                readZone(VIP_FILE),
+                readZone(PREFERENTIAL_FILE),
+                readZone(BASIC_FILE)
+        );
+    }
+
+    private void ensureFileExists() {
+        ensureZoneFile(VIP_FILE, "VIP", 5, 10);
+        ensureZoneFile(PREFERENTIAL_FILE, "Preferencial", 10, 15);
+        ensureZoneFile(BASIC_FILE, "Basica", 20, 20);
+    }
+
+    private void ensureZoneFile(Path path, String zoneName, int rows, int columns) {
+        Zone defaultZone = new Zone(zoneName, createSeatMatrix(rows, columns));
+
+        if (!file.exists(path)) {
+            file.save(path, defaultZone, ZONE_TYPE);
+            return;
+        }
+
+        Zone existingZone = file.read(path, ZONE_TYPE);
+        if (existingZone == null || existingZone.getSeatMatrix() == null || existingZone.getTotalSeats() == 0) {
+            file.save(path, defaultZone, ZONE_TYPE);
+        }
+    }
+
+    private Zone readZone(Path path) {
+        Zone zone = file.read(path, ZONE_TYPE);
+        if (zone == null) {
+            throw new IllegalStateException("No se pudo leer la zona desde el archivo: " + path.getFileName());
+        }
+        return zone;
+    }
+
+    private Seat[][] createSeatMatrix(int rows, int columns) {
+        Seat[][] matrix = new Seat[rows][columns];
+
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                matrix[row][column] = new Seat(row, column, SeatStatus.AVAILABLE);
+            }
+        }
+
+        return matrix;
+    }
+}

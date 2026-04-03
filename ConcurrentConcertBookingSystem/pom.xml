@@ -32,6 +32,12 @@
             <artifactId>materialfx</artifactId>
             <version>11.16.1</version>
         </dependency>
+
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.13.2</version>
+        </dependency>
     </dependencies>
 
     <build>

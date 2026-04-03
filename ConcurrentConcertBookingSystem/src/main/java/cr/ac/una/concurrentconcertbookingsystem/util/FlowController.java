@@ -19,6 +19,8 @@ import io.github.palexdev.materialfx.css.themes.MFXThemeManager;
 import io.github.palexdev.materialfx.css.themes.Themes;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.StageStyle;
+import javafx.stage.Screen;
+import javafx.geometry.Rectangle2D;
 
 /**
  *
@@ -85,6 +87,14 @@ public void goMain() {
     try {
         this.mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), this.idioma)));
         MFXThemeManager.addOn(this.mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
+        Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
+        this.mainStage.setMinWidth(1100);
+        this.mainStage.setMinHeight(720);
+        this.mainStage.setX(visualBounds.getMinX());
+        this.mainStage.setY(visualBounds.getMinY());
+        this.mainStage.setWidth(visualBounds.getWidth());
+        this.mainStage.setHeight(visualBounds.getHeight());
+        this.mainStage.setMaximized(true);
         this.mainStage.show();
     } catch (IOException ex) {
         ex.printStackTrace();
