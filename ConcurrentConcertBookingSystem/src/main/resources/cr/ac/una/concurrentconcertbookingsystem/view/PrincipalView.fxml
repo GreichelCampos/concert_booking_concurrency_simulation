@@ -27,7 +27,7 @@
                             <children>
                                 <VBox spacing="4.0">
                                     <children>
-                                        <Label styleClass="sidebar-title" text="Concert Booking" />
+                                        <Label styleClass="sidebar-title" text="Concert System" />
 
                                         <Label styleClass="sidebar-subtitle" text="Sistema de gestión de eventos" />
                                     </children>
@@ -61,79 +61,68 @@
                 </HBox>
             </left>
 
-            <center>
-                <VBox spacing="24.0" styleClass="content-area" BorderPane.alignment="CENTER">
+    <center>
+    <VBox spacing="24.0" styleClass="content-area" BorderPane.alignment="CENTER">
 
-                    <padding>
-                        <Insets bottom="28.0" left="30.0" right="30.0" top="28.0" />
-                    </padding>
+        <padding>
+            <Insets bottom="28.0" left="30.0" right="30.0" top="28.0" />
+        </padding>
 
-                    <children>
-                        <HBox alignment="CENTER_LEFT" spacing="12.0">
-                            <children>
-                                <VBox spacing="6.0">
-                                    <children>
-                                        <Label styleClass="content-title" text="Página principal" />
+        <children>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <children>
+                    <VBox spacing="6.0">
+                        <children>
+                            <Label styleClass="content-title" text="Página principal" />
+                            <Label styleClass="content-subtitle" text="Consulta el estado actual de las zonas y accede rápidamente al módulo de reservas." />
+                        </children>
+                    </VBox>
+                </children>
+            </HBox>
 
-                                        <Label styleClass="content-subtitle" text="Consulta eventos, áreas disponibles y accesos rápidos del sistema." />
-                                    </children>
-                                </VBox>
-                            </children>
-                        </HBox>
+            <VBox spacing="16.0" styleClass="content-card">
+                <children>
+                    <Label styleClass="card-title" text="Estado de zonas" />
+                    <Label styleClass="card-description" text="Resumen general de asientos por zona." />
 
-                        <HBox spacing="20.0">
-                            <children>
-                                <VBox prefHeight="150.0" prefWidth="420.0" spacing="12.0" styleClass="hero-card">
-                                    <children>
-                                        <Label styleClass="hero-title" text="Reserva tu entrada ahora" />
+<HBox spacing="20.0">
+    <children>
+        <VBox spacing="12.0" styleClass="zone-card zone-vip" prefWidth="260.0" HBox.hgrow="ALWAYS">
+            <children>
+                <Label styleClass="zone-title" text="Zona VIP" />
+                <Separator />
+                <Label styleClass="zone-stat" text="Disponibles: 10" />
+                <Label styleClass="zone-stat" text="Reservados: 5" />
+                <Label styleClass="zone-stat" text="Vendidos: 8" />
+            </children>
+        </VBox>
 
-                                        <Label styleClass="hero-subtitle" text="Accede a las zonas del concierto y selecciona el área ideal para tu evento." wrapText="true" />
+        <VBox spacing="12.0" styleClass="zone-card zone-preferential" prefWidth="260.0" HBox.hgrow="ALWAYS">
+            <children>
+                <Label styleClass="zone-title" text="Zona preferencial" />
+                <Separator />
+                <Label styleClass="zone-stat" text="Disponibles: 15" />
+                <Label styleClass="zone-stat" text="Reservados: 7" />
+                <Label styleClass="zone-stat" text="Vendidos: 20" />
+            </children>
+        </VBox>
 
-                                        <Button mnemonicParsing="false" prefHeight="38.0" prefWidth="160.0" styleClass="hero-button" text="Ir a reservar" />
-                                    </children>
-                                </VBox>
-                                <VBox prefHeight="150.0" prefWidth="250.0" spacing="10.0" styleClass="info-card">
-                                    <children>
-                                        <Label styleClass="card-title" text="Estado del sistema" />
-
-                                        <Label styleClass="status-label" text="Conectado" />
-
-                                        <Label styleClass="card-description" text="Puedes consultar eventos, realizar reservas y revisar la bitácora." wrapText="true" />
-                                    </children>
-                                </VBox>
-                            </children>
-                        </HBox>
-
-                        <HBox spacing="20.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <VBox spacing="10.0" styleClass="content-card" HBox.hgrow="ALWAYS">
-                                    <children>
-                                        <Label styleClass="card-title" text="Eventos disponibles" />
-
-                                        <Label styleClass="card-description" text="Aquí luego puedes cargar tarjetas o una tabla con los conciertos activos." wrapText="true" />
-                                    </children>
-                                </VBox>
-
-                                <VBox spacing="10.0" styleClass="content-card" HBox.hgrow="ALWAYS">
-                                    <children>
-                                        <Label styleClass="card-title" text="Resumen rápido" />
-
-                                        <Label styleClass="card-description" text="Muestra estadísticas, reservas recientes o cantidad de asientos por zona." wrapText="true" />
-                                    </children>
-                                </VBox>
-                            </children>
-                        </HBox>
-
-                        <VBox spacing="10.0" styleClass="content-card" VBox.vgrow="ALWAYS">
-                            <children>
-                                <Label styleClass="card-title" text="Área principal de trabajo" />
-
-                                <Label styleClass="card-description" text="Esta sección puede cambiar dinámicamente dependiendo de la opción seleccionada en el menú." wrapText="true" />
-                            </children>
-                        </VBox>
-                    </children>
-                </VBox>
-            </center>
+        <VBox spacing="12.0" styleClass="zone-card zone-general" prefWidth="260.0" HBox.hgrow="ALWAYS">
+            <children>
+                <Label styleClass="zone-title" text="Zona general" />
+                <Separator />
+                <Label styleClass="zone-stat" text="Disponibles: 25" />
+                <Label styleClass="zone-stat" text="Reservados: 12" />
+                <Label styleClass="zone-stat" text="Vendidos: 30" />
+            </children>
+        </VBox>
+    </children>
+</HBox>
+                </children>
+            </VBox>
+        </children>
+    </VBox>
+    </center>
         </BorderPane>
     </children>
 </AnchorPane>

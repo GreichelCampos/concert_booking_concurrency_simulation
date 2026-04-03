@@ -205,6 +205,93 @@
     -fx-text-fill: #24324b;
 }
 
+.content-area {
+    -fx-background-color: linear-gradient(to bottom right, #f7f8fd, #eef3ff);
+}
+
+.content-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #1e2b50;
+}
+
+.content-subtitle {
+    -fx-font-size: 15px;
+    -fx-text-fill: #5f6f95;
+}
+
+.content-card {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff, #f8faff);
+    -fx-background-radius: 28px;
+    -fx-border-radius: 28px;
+    -fx-padding: 26px;
+    -fx-border-color: #e8eefb;
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(70, 88, 140, 0.14), 22, 0.18, 0, 6);
+}
+
+.card-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #21345c;
+}
+
+.card-description {
+    -fx-font-size: 14px;
+    -fx-text-fill: #667596;
+}
+
+.zone-card {
+    -fx-background-radius: 22px;
+    -fx-border-radius: 22px;
+    -fx-padding: 20px;
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(31, 42, 68, 0.14), 18, 0.18, 0, 5);
+}
+
+.zone-vip {
+    -fx-border-color: #29b765;
+    -fx-background-color: linear-gradient(to bottom right, #dcffe8, #f7fff9);
+}
+
+.zone-preferential {
+    -fx-border-color: #8a4dff;
+    -fx-background-color: linear-gradient(to bottom right, #efe3ff, #fbf7ff);
+}
+
+.zone-general {
+    -fx-border-color: #2d8cff;
+    -fx-background-color: linear-gradient(to bottom right, #dff0ff, #f7fbff);
+}
+
+.zone-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #1f2f55;
+}
+
+.zone-stat {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #24385f;
+}
+
+.zone-card .separator *.line {
+    -fx-border-width: 2px;
+}
+
+.zone-vip .separator *.line {
+    -fx-border-color: #a8e4be;
+}
+
+.zone-preferential .separator *.line {
+    -fx-border-color: #d2b8ff;
+}
+
+.zone-general .separator *.line {
+    -fx-border-color: #abd2ff;
+}
+
 .btn-home {
     -fx-image: url("/cr/ac/una/concurrentconcertbookingsystem/resources/home.png");
 }

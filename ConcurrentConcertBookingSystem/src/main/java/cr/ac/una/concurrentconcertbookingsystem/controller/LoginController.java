@@ -30,6 +30,7 @@ public class LoginController extends Controller implements Initializable {
 
     @FXML
     private void handleStart(ActionEvent event) {
+        FlowController.getInstance().limpiarLoader("PrincipalView");
         FlowController.getInstance().goMain();
     }
 
