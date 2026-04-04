@@ -560,3 +560,31 @@
 .login-secondary-button:pressed {
     -fx-background-color: rgba(244, 232, 248, 0.88);
 }
+
+.seat-available {
+   -fx-background-color: #1f2937;
+   -fx-text-fill: white;
+   -fx-border-color: #10b981;
+   -fx-border-radius: 5;
+}
+
+
+.seat-selected {
+   -fx-background-color: #10b981;
+   -fx-text-fill: black;
+}
+
+.hero-button{
+    -fx-background-color:linear-gradient(to right,#9b59b6,#7b61ff);
+    -fx-text-fill:white;
+    -fx-font-size:13px;
+    -fx-font-weight:bold;
+}
+
+.hero-button:hover{
+  -fx-background-color:linear-gradient(to right,#a66be0,#8b72ff);
+}
+
+.hero-button:pressed{
+  -fx-background-color:linear-gradient(to right,#7b61ff,#5a49d6);
+}
