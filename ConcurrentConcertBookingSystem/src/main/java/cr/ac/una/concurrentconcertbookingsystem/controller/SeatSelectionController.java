@@ -53,15 +53,6 @@ public class SeatSelectionController extends Controller implements Initializable
         selectedSeats.clear();
         getStage().close();
     }
-
-    
-    public void setData(String zone) {
-        this.zone = zone;
-        zoneLabel.setText("Zona: " + zone);
-
-        configureZone(zone);
-        generateSeats();
-    }
     
     private void configureZone(String zone) {
         switch (zone) {
@@ -129,5 +120,61 @@ public class SeatSelectionController extends Controller implements Initializable
 
     @Override
     public void initialize() {
-    }    
+    String zone = getAction();
+
+    if (zone == null || zone.isBlank()) {
+        zone = "VIP";
+    }
+
+    zoneLabel.setText("Zona: " + zone);
+
+    configureZone(zone);
+    generateSeats();
+
+    }   
+    private String getAvailableSeatStyle() {
+    return "-fx-background-color: #b7dca8;"
+            + "-fx-text-fill: #1f2a44;"
+            + "-fx-font-weight: bold;"
+            + "-fx-background-radius: 10;"
+            + "-fx-border-radius: 10;"
+            + "-fx-cursor: hand;";
+}
+
+    private String getSelectedSeatStyle() {
+        return "-fx-background-color: #ead7a0;"
+                + "-fx-text-fill: #1f2a44;"
+                + "-fx-font-weight: bold;"
+                + "-fx-background-radius: 10;"
+                + "-fx-border-radius: 10;"
+                + "-fx-cursor: hand;";
+    }
+
+    private String getReservedSeatStyle() {
+        return "-fx-background-color: #e9beb9;"
+                + "-fx-text-fill: #1f2a44;"
+                + "-fx-font-weight: bold;"
+                + "-fx-background-radius: 10;"
+                + "-fx-border-radius: 10;";
+    }
+
+    private String getSoldSeatStyle() {
+        return "-fx-background-color: #c9c9c9;"
+                + "-fx-text-fill: #1f2a44;"
+                + "-fx-font-weight: bold;"
+                + "-fx-background-radius: 10;"
+                + "-fx-border-radius: 10;";
+    }  
+    
+    private void toggleSeatSelection(Button seatButton, String seatId) {
+    if (selectedSeats.contains(seatId)) {
+        selectedSeats.remove(seatId);
+        seatButton.setStyle(getAvailableSeatStyle());
+    } else {
+        selectedSeats.add(seatId);
+        seatButton.setStyle(getSelectedSeatStyle());
+    }
+
+    selectedCountLabel.setText("Seleccionados: " + selectedSeats.size());
+}
 }
