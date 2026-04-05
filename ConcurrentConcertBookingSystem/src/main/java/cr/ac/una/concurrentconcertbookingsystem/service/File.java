@@ -12,7 +12,10 @@ import java.util.List;
 
 public class File {
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private final Gson GSON = new GsonBuilder()
+        .setPrettyPrinting()
+        .serializeNulls()
+        .create();
 
     public boolean exists(Path path) {
         return Files.exists(path);

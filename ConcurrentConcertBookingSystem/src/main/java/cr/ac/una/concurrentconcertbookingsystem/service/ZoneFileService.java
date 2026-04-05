@@ -12,17 +12,30 @@ import java.util.List;
 
 public class ZoneFileService {
 
-    private static final Type ZONE_TYPE = new TypeToken<Zone>() {
-    }.getType();
+    private static final Type ZONE_TYPE = new TypeToken<Zone>() {}.getType();
     private static final Path VIP_FILE = Paths.get("vip.json");
     private static final Path PREFERENTIAL_FILE = Paths.get("preferencial.json");
-    private static final Path BASIC_FILE = Paths.get("basica.json");
+    private static final Path BASIC_FILE = Paths.get("general.json");
+
     private final File file = new File();
 
     public ZoneFileService() {
         ensureFileExists();
     }
 
+    public void saveZone(Zone zone) {
+    Path filePath = getZoneFile(zone.getName());
+    file.save(filePath, zone, ZONE_TYPE);
+    }
+
+    private Path getZoneFile(String zoneName) {
+    return switch (zoneName.toUpperCase()) {
+        case "VIP" -> VIP_FILE;
+        case "PREFERENCIAL" -> PREFERENTIAL_FILE;
+        case "BASICA", "GENERAL" -> BASIC_FILE;
+        default -> throw new IllegalArgumentException("Zona no válida: " + zoneName);
+    };
+}
     public List<Zone> getZones() {
         ensureFileExists();
         return Arrays.asList(
@@ -35,7 +48,7 @@ public class ZoneFileService {
     private void ensureFileExists() {
         ensureZoneFile(VIP_FILE, "VIP", 5, 10);
         ensureZoneFile(PREFERENTIAL_FILE, "Preferencial", 10, 15);
-        ensureZoneFile(BASIC_FILE, "Basica", 20, 20);
+        ensureZoneFile(BASIC_FILE, "General", 20, 20);
     }
 
     private void ensureZoneFile(Path path, String zoneName, int rows, int columns) {

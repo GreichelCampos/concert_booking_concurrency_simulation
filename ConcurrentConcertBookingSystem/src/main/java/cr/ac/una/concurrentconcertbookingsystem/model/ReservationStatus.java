@@ -8,6 +8,10 @@ package cr.ac.una.concurrentconcertbookingsystem.model;
  *
  * @author USUARIO UNA PZ
  */
-public class ReservationStatus {
-    
+
+public enum ReservationStatus {
+    ACTIVE,      // Reserva activa (todavía no comprada)
+    PURCHASED,   // Ya fue comprada
+    CANCELLED,   // Cancelada por el usuario
+    EXPIRED      // Expiró 
 }

@@ -10,6 +10,10 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
+import cr.ac.una.concurrentconcertbookingsystem.model.SeatStatus;
+import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.service.ZoneFileService;
 
 /**
  * FXML Controller class
@@ -28,6 +32,8 @@ public class SeatSelectionController extends Controller implements Initializable
     private Button confirmButton;
     @FXML
     private Button closeButton;
+    
+    private final ZoneFileService zoneFileService = new ZoneFileService();
     
     private final List<String> selectedSeats = new ArrayList<>();
 
@@ -75,28 +81,45 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private void generateSeats() {
-        seatGrid.getChildren().clear();
-        selectedSeats.clear();
-        updateSelectedCount();
+    seatGrid.getChildren().clear();
+    selectedSeats.clear();
+    updateSelectedCount();
 
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
+    Zone currentZone = zoneFileService.getZones().stream()
+            .filter(z -> z.getName().equalsIgnoreCase(zone))
+            .findFirst()
+            .orElse(null);
 
-                String seatId = String.valueOf((char) ('A' + i)) + (j + 1);
-
-                Button seatButton = new Button(seatId);
-                seatButton.setPrefWidth(45);
-                seatButton.setPrefHeight(35);
-
-                seatButton.getStyleClass().add("seat-available");
-
-                seatButton.setOnAction(e -> handleSeatClick(seatButton, seatId));
-
-                seatGrid.add(seatButton, j, i);
-            }
-        }
+    if (currentZone == null) {
+        return;
     }
 
+    Seat[][] matrix = currentZone.getSeatMatrix();
+
+    for (int i = 0; i < matrix.length; i++) {
+        for (int j = 0; j < matrix[i].length; j++) {
+            Seat seat = matrix[i][j];
+            String seatId = String.valueOf((char) ('A' + seat.getRow())) + (seat.getColumn() + 1);
+
+            Button seatButton = new Button(seatId);
+            seatButton.setPrefWidth(45);
+            seatButton.setPrefHeight(35);
+
+            if (seat.getStatus() == SeatStatus.AVAILABLE) {
+                seatButton.setStyle(getAvailableSeatStyle());
+                seatButton.setOnAction(e -> toggleSeatSelection(seatButton, seatId));
+            } else if (seat.getStatus() == SeatStatus.RESERVED) {
+                seatButton.setStyle(getReservedSeatStyle());
+                seatButton.setDisable(true);
+            } else if (seat.getStatus() == SeatStatus.SOLD) {
+                seatButton.setStyle(getSoldSeatStyle());
+                seatButton.setDisable(true);
+            }
+
+            seatGrid.add(seatButton, j, i);
+        }
+    }
+}
     private void handleSeatClick(Button button, String seatId) {
 
         if (selectedSeats.contains(seatId)) {
@@ -120,15 +143,15 @@ public class SeatSelectionController extends Controller implements Initializable
 
     @Override
     public void initialize() {
-    String zone = getAction();
+   this.zone = getAction();
 
-    if (zone == null || zone.isBlank()) {
-        zone = "VIP";
+    if (this.zone == null || this.zone.isBlank()) {
+        this.zone = "VIP";
     }
 
-    zoneLabel.setText("Zona: " + zone);
+    zoneLabel.setText("Zona: " + this.zone);
 
-    configureZone(zone);
+    configureZone(this.zone);
     generateSeats();
 
     }   
@@ -166,7 +189,7 @@ public class SeatSelectionController extends Controller implements Initializable
                 + "-fx-border-radius: 10;";
     }  
     
-    private void toggleSeatSelection(Button seatButton, String seatId) {
+   private void toggleSeatSelection(Button seatButton, String seatId) {
     if (selectedSeats.contains(seatId)) {
         selectedSeats.remove(seatId);
         seatButton.setStyle(getAvailableSeatStyle());

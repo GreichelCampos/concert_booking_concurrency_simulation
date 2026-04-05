@@ -2,64 +2,414 @@
   "name": "VIP",
   "seatMatrix": [
     [
-      { "row": 0, "column": 0, "status": "AVAILABLE" },
-      { "row": 0, "column": 1, "status": "AVAILABLE" },
-      { "row": 0, "column": 2, "status": "AVAILABLE" },
-      { "row": 0, "column": 3, "status": "AVAILABLE" },
-      { "row": 0, "column": 4, "status": "AVAILABLE" },
-      { "row": 0, "column": 5, "status": "AVAILABLE" },
-      { "row": 0, "column": 6, "status": "AVAILABLE" },
-      { "row": 0, "column": 7, "status": "AVAILABLE" },
-      { "row": 0, "column": 8, "status": "AVAILABLE" },
-      { "row": 0, "column": 9, "status": "AVAILABLE" }
+      {
+        "row": 0,
+        "column": 0,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 1,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 2,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 3,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 4,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 5,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 6,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 7,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 8,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 0,
+        "column": 9,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      }
     ],
     [
-      { "row": 1, "column": 0, "status": "AVAILABLE" },
-      { "row": 1, "column": 1, "status": "AVAILABLE" },
-      { "row": 1, "column": 2, "status": "AVAILABLE" },
-      { "row": 1, "column": 3, "status": "AVAILABLE" },
-      { "row": 1, "column": 4, "status": "AVAILABLE" },
-      { "row": 1, "column": 5, "status": "AVAILABLE" },
-      { "row": 1, "column": 6, "status": "AVAILABLE" },
-      { "row": 1, "column": 7, "status": "AVAILABLE" },
-      { "row": 1, "column": 8, "status": "AVAILABLE" },
-      { "row": 1, "column": 9, "status": "AVAILABLE" }
+      {
+        "row": 1,
+        "column": 0,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 1,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "status": "RESERVED",
+        "reservedBy": "Massi",
+        "reservationId": "RES-1775377038961",
+        "updatedAt": "2026-04-05T02:17:18.963986600"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 8,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 1,
+        "column": 9,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      }
     ],
     [
-      { "row": 2, "column": 0, "status": "AVAILABLE" },
-      { "row": 2, "column": 1, "status": "AVAILABLE" },
-      { "row": 2, "column": 2, "status": "AVAILABLE" },
-      { "row": 2, "column": 3, "status": "AVAILABLE" },
-      { "row": 2, "column": 4, "status": "AVAILABLE" },
-      { "row": 2, "column": 5, "status": "AVAILABLE" },
-      { "row": 2, "column": 6, "status": "AVAILABLE" },
-      { "row": 2, "column": 7, "status": "AVAILABLE" },
-      { "row": 2, "column": 8, "status": "AVAILABLE" },
-      { "row": 2, "column": 9, "status": "AVAILABLE" }
+      {
+        "row": 2,
+        "column": 0,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "status": "RESERVED",
+        "reservedBy": "Massi",
+        "reservationId": "RES-1775377038961",
+        "updatedAt": "2026-04-05T02:17:18.963986600"
+      },
+      {
+        "row": 2,
+        "column": 4,
+        "status": "RESERVED",
+        "reservedBy": "Massi",
+        "reservationId": "RES-1775377038961",
+        "updatedAt": "2026-04-05T02:17:18.963986600"
+      },
+      {
+        "row": 2,
+        "column": 5,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 2,
+        "column": 6,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 2,
+        "column": 7,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 2,
+        "column": 8,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 2,
+        "column": 9,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      }
     ],
     [
-      { "row": 3, "column": 0, "status": "AVAILABLE" },
-      { "row": 3, "column": 1, "status": "AVAILABLE" },
-      { "row": 3, "column": 2, "status": "AVAILABLE" },
-      { "row": 3, "column": 3, "status": "AVAILABLE" },
-      { "row": 3, "column": 4, "status": "AVAILABLE" },
-      { "row": 3, "column": 5, "status": "AVAILABLE" },
-      { "row": 3, "column": 6, "status": "AVAILABLE" },
-      { "row": 3, "column": 7, "status": "AVAILABLE" },
-      { "row": 3, "column": 8, "status": "AVAILABLE" },
-      { "row": 3, "column": 9, "status": "AVAILABLE" }
+      {
+        "row": 3,
+        "column": 0,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "status": "RESERVED",
+        "reservedBy": "Massi",
+        "reservationId": "RES-1775377038961",
+        "updatedAt": "2026-04-05T02:17:18.963986600"
+      },
+      {
+        "row": 3,
+        "column": 4,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 5,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 6,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 7,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 8,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 3,
+        "column": 9,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      }
     ],
     [
-      { "row": 4, "column": 0, "status": "AVAILABLE" },
-      { "row": 4, "column": 1, "status": "AVAILABLE" },
-      { "row": 4, "column": 2, "status": "AVAILABLE" },
-      { "row": 4, "column": 3, "status": "AVAILABLE" },
-      { "row": 4, "column": 4, "status": "AVAILABLE" },
-      { "row": 4, "column": 5, "status": "AVAILABLE" },
-      { "row": 4, "column": 6, "status": "AVAILABLE" },
-      { "row": 4, "column": 7, "status": "AVAILABLE" },
-      { "row": 4, "column": 8, "status": "AVAILABLE" },
-      { "row": 4, "column": 9, "status": "AVAILABLE" }
+      {
+        "row": 4,
+        "column": 0,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 1,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 2,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 3,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 4,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 5,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 6,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 7,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 8,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      },
+      {
+        "row": 4,
+        "column": 9,
+        "status": "AVAILABLE",
+        "reservedBy": null,
+        "reservationId": null,
+        "updatedAt": null
+      }
     ]
   ]
 }

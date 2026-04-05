@@ -88,5 +88,40 @@
     "date": "05/04/2026",
     "time": "00:41:56",
     "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "01:46:18",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "01:52:33",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:16:40",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:17:18",
+    "action": "El usuario Massi realizó una reserva en la zona VIP para los asientos [D4, C4, C5, B5]."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:18:10",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:19:02",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:25:33",
+    "action": "El usuario Massi ingresó al sistema."
   }
 ]

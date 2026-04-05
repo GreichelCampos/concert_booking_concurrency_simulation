@@ -15,6 +15,18 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import cr.ac.una.concurrentconcertbookingsystem.controller.SeatSelectionController;
+import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
+import cr.ac.una.concurrentconcertbookingsystem.model.ReservationStatus;
+import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
+import cr.ac.una.concurrentconcertbookingsystem.model.SeatStatus;
+import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.service.LogFileService;
+import cr.ac.una.concurrentconcertbookingsystem.service.ReservationService;
+import cr.ac.una.concurrentconcertbookingsystem.service.ZoneFileService;
+import cr.ac.una.concurrentconcertbookingsystem.util.AppContext;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 /**
  * FXML Controller class
@@ -48,6 +60,10 @@ public class ReservationController extends Controller implements Initializable {
     private final List<String> selectedSeats = new ArrayList<>();
     private boolean hasActiveReservation = false;
     private boolean purchaseCompleted = false;
+    private final ReservationService reservationFileService = new ReservationService();
+    private final ZoneFileService zoneFileService = new ZoneFileService();
+    private final LogFileService logFileService = new LogFileService();
+    private String currentReservationId;
     
 
     /**
@@ -143,24 +159,94 @@ public class ReservationController extends Controller implements Initializable {
 
     @FXML
     private void handleReserve(ActionEvent event) {
-        if (!validateZoneSelected()) {
+            if (!validateZoneSelected()) {
         systemMessageLabel.setText("Debe seleccionar una zona.");
-            return;
-        }
-
-        if (selectedSeats.isEmpty()) {
-            systemMessageLabel.setText("Debe seleccionar al menos un asiento.");
-            return;
-        }
-
-        hasActiveReservation = true;
-        purchaseCompleted = false;
-
-        reservationStatusLabel.setText("Reserva activa");
-        systemMessageLabel.setText("Asientos reservados correctamente.");
-
-        updateButtonsState();
+        return;
     }
+
+    if (selectedSeats.isEmpty()) {
+        systemMessageLabel.setText("Debe seleccionar al menos un asiento.");
+        return;
+    }
+
+    String currentUser = (String) AppContext.getInstance().get("currentUser");
+    if (currentUser == null || currentUser.isBlank()) {
+        systemMessageLabel.setText("No hay un usuario activo en el sistema.");
+        return;
+    }
+
+    Optional<Reservation> activeReservation = reservationFileService.findActiveReservationByUsername(currentUser);
+    if (activeReservation.isPresent()) {
+        systemMessageLabel.setText("Ya existe una reserva activa para este usuario.");
+        return;
+    }
+
+    String selectedZone = zoneComboBox.getValue();
+
+    List<Zone> zones = zoneFileService.getZones();
+    Zone zone = zones.stream()
+            .filter(z -> z.getName().equalsIgnoreCase(selectedZone))
+            .findFirst()
+            .orElse(null);
+
+    if (zone == null) {
+        systemMessageLabel.setText("No se encontró la zona seleccionada.");
+        return;
+    }
+
+    // Validar que los asientos sigan disponibles
+    for (String seatId : selectedSeats) {
+        Seat seat = findSeatBySeatId(zone, seatId);
+
+        if (seat == null) {
+            systemMessageLabel.setText("No se encontró el asiento " + seatId + ".");
+            return;
+        }
+
+        if (seat.getStatus() != SeatStatus.AVAILABLE) {
+            systemMessageLabel.setText("El asiento " + seatId + " ya no está disponible.");
+            return;
+        }
+    }
+
+    String reservationId = "RES-" + System.currentTimeMillis();
+    String now = LocalDateTime.now().toString();
+
+    // Actualizar asientos a RESERVED
+    for (String seatId : selectedSeats) {
+        Seat seat = findSeatBySeatId(zone, seatId);
+        seat.setStatus(SeatStatus.RESERVED);
+        seat.setReservedBy(currentUser);
+        seat.setReservationId(reservationId);
+        seat.setUpdatedAt(now);
+    }
+
+    zoneFileService.saveZone(zone);
+
+    Reservation reservation = new Reservation(
+            reservationId,
+            currentUser,
+            selectedZone,
+            new ArrayList<>(selectedSeats),
+            ReservationStatus.ACTIVE,
+            now,
+            null
+    );
+
+    reservationFileService.save(reservation);
+    logFileService.appendLog("El usuario " + currentUser
+            + " realizó una reserva en la zona " + selectedZone
+            + " para los asientos " + selectedSeats + ".");
+
+    currentReservationId = reservationId;
+    hasActiveReservation = true;
+    purchaseCompleted = false;
+
+    reservationStatusLabel.setText("Reserva activa");
+    systemMessageLabel.setText("Asientos reservados correctamente.");
+
+    updateButtonsState();
+}
 
     @FXML
     private void handleBuy(ActionEvent event) {
@@ -254,4 +340,24 @@ public class ReservationController extends Controller implements Initializable {
         configureZoneListener();
 
     }
+    
+private Seat findSeatBySeatId(Zone zone, String seatId) {
+    Seat[][] matrix = zone.getSeatMatrix();
+
+    for (Seat[] rowSeats : matrix) {
+        for (Seat seat : rowSeats) {
+            String currentSeatId = buildSeatId(seat.getRow(), seat.getColumn());
+            if (currentSeatId.equals(seatId)) {
+                return seat;
+            }
+        }
+    }
+
+    return null;
+}
+
+private String buildSeatId(int row, int column) {
+    char rowLetter = (char) ('A' + row);
+    return rowLetter + String.valueOf(column + 1);
+}
     }
