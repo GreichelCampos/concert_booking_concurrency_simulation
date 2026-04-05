@@ -24,9 +24,13 @@ import cr.ac.una.concurrentconcertbookingsystem.service.LogFileService;
 import cr.ac.una.concurrentconcertbookingsystem.service.ReservationService;
 import cr.ac.una.concurrentconcertbookingsystem.service.ZoneFileService;
 import cr.ac.una.concurrentconcertbookingsystem.util.AppContext;
+import cr.ac.una.concurrentconcertbookingsystem.util.Mensaje;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import javafx.scene.control.Alert;
+
+
 
 /**
  * FXML Controller class
@@ -64,6 +68,7 @@ public class ReservationController extends Controller implements Initializable {
     private final ZoneFileService zoneFileService = new ZoneFileService();
     private final LogFileService logFileService = new LogFileService();
     private String currentReservationId;
+    private final Mensaje mensaje = new Mensaje();
     
 
     /**
@@ -248,41 +253,139 @@ public class ReservationController extends Controller implements Initializable {
     updateButtonsState();
 }
 
-    @FXML
-    private void handleBuy(ActionEvent event) {
-        if (!hasActiveReservation) {
-            systemMessageLabel.setText("No hay una reserva activa para comprar.");
+@FXML
+private void handleBuy(ActionEvent event) {
+    if (!hasActiveReservation || currentReservationId == null) {
+        systemMessageLabel.setText("No hay una reserva activa para comprar.");
+        return;
+    }
+
+    String currentUser = (String) AppContext.getInstance().get("currentUser");
+    if (currentUser == null || currentUser.isBlank()) {
+        mensaje.show(Alert.AlertType.ERROR, "Error", "No hay un usuario activo en el sistema.");
+        return;
+    }
+
+    Optional<Reservation> reservationOpt = reservationFileService.findActiveReservationByUsername(currentUser);
+    if (reservationOpt.isEmpty()) {
+        mensaje.show(Alert.AlertType.ERROR, "Error", "No se encontró una reserva activa.");
+        return;
+    }
+
+    Reservation reservation = reservationOpt.get();
+
+    List<Zone> zones = zoneFileService.getZones();
+    Zone zone = zones.stream()
+            .filter(z -> z.getName().equalsIgnoreCase(reservation.getZoneName()))
+            .findFirst()
+            .orElse(null);
+
+    if (zone == null) {
+        mensaje.show(Alert.AlertType.ERROR, "Error", "No se encontró la zona de la reserva.");
+        return;
+    }
+
+    String now = LocalDateTime.now().toString();
+
+    for (String seatId : reservation.getSeats()) {
+        Seat seat = findSeatBySeatId(zone, seatId);
+        if (seat == null) {
+            mensaje.show(Alert.AlertType.ERROR, "Error", "No se encontró el asiento " + seatId + ".");
             return;
         }
 
-        purchaseCompleted = true;
-        hasActiveReservation = false;
+        if (seat.getStatus() != SeatStatus.RESERVED) {
+            mensaje.show(Alert.AlertType.ERROR, "Error", "El asiento " + seatId + " no está reservado.");
+            return;
+        }
 
-        reservationStatusLabel.setText("Compra confirmada");
-        systemMessageLabel.setText("Compra realizada con éxito.");
-
-        clearSeatSelection();
-        updateButtonsState();
+        seat.setStatus(SeatStatus.SOLD);
+        seat.setUpdatedAt(now);
     }
-    
 
-    @FXML
-    private void handleCancelReservation(ActionEvent event) {
-        if (!hasActiveReservation) {
+    zoneFileService.saveZone(zone);
+
+    reservation.setStatus(ReservationStatus.PURCHASED);
+    reservationFileService.update(reservation);
+
+    logFileService.appendLog("El usuario " + currentUser
+            + " compró los asientos " + reservation.getSeats()
+            + " en la zona " + reservation.getZoneName() + ".");
+
+    purchaseCompleted = true;
+    hasActiveReservation = false;
+    currentReservationId = null;
+
+    reservationStatusLabel.setText("Compra confirmada");
+    systemMessageLabel.setText("Compra realizada con éxito.");
+
+    clearSeatSelection();
+    updateButtonsState();
+}
+
+ @FXML
+private void handleCancelReservation(ActionEvent event) {
+    if (!hasActiveReservation || currentReservationId == null) {
         systemMessageLabel.setText("No hay una reserva activa para cancelar.");
-            return;
-        }
-
-        hasActiveReservation = false;
-        purchaseCompleted = false;
-
-        reservationStatusLabel.setText("Sin reserva activa");
-        systemMessageLabel.setText("Reserva cancelada correctamente.");
-
-        clearSeatSelection();
-        updateButtonsState();
+        return;
     }
 
+    String currentUser = (String) AppContext.getInstance().get("currentUser");
+    if (currentUser == null || currentUser.isBlank()) {
+        mensaje.show(Alert.AlertType.ERROR, "Error", "No hay un usuario activo en el sistema.");
+        return;
+    }
+
+    Optional<Reservation> reservationOpt = reservationFileService.findActiveReservationByUsername(currentUser);
+    if (reservationOpt.isEmpty()) {
+        mensaje.show(Alert.AlertType.ERROR, "Error", "No se encontró una reserva activa.");
+        return;
+    }
+
+    Reservation reservation = reservationOpt.get();
+
+    List<Zone> zones = zoneFileService.getZones();
+    Zone zone = zones.stream()
+            .filter(z -> z.getName().equalsIgnoreCase(reservation.getZoneName()))
+            .findFirst()
+            .orElse(null);
+
+    if (zone == null) {
+        mensaje.show(Alert.AlertType.ERROR, "Error", "No se encontró la zona de la reserva.");
+        return;
+    }
+
+    String now = LocalDateTime.now().toString();
+
+    for (String seatId : reservation.getSeats()) {
+        Seat seat = findSeatBySeatId(zone, seatId);
+        if (seat != null) {
+            seat.setStatus(SeatStatus.AVAILABLE);
+            seat.setReservedBy(null);
+            seat.setReservationId(null);
+            seat.setUpdatedAt(now);
+        }
+    }
+
+    zoneFileService.saveZone(zone);
+
+    reservation.setStatus(ReservationStatus.CANCELLED);
+    reservationFileService.update(reservation);
+
+    logFileService.appendLog("El usuario " + currentUser
+            + " canceló la reserva de los asientos " + reservation.getSeats()
+            + " en la zona " + reservation.getZoneName() + ".");
+
+    hasActiveReservation = false;
+    purchaseCompleted = false;
+    currentReservationId = null;
+
+    reservationStatusLabel.setText("Sin reserva activa");
+    systemMessageLabel.setText("Reserva cancelada correctamente.");
+
+    clearSeatSelection();
+    updateButtonsState();
+}
     @FXML
     private void handleBack(ActionEvent event) {
       FlowController.getInstance().goView("PrincipalView");

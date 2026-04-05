@@ -10,12 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
-/**
- *
- * @author Massi
- */
-
 public class ReservationService {
 
     private static final Path RESERVATIONS_FILE = Paths.get("reservations.json");
@@ -75,4 +69,21 @@ public class ReservationService {
 
         saveAll(reservations);
     }
+
+    public void update(Reservation updatedReservation) {
+    List<Reservation> reservations = findAll();
+
+    for (int i = 0; i < reservations.size(); i++) {
+        Reservation current = reservations.get(i);
+
+        if (current.getReservationId() != null
+                && current.getReservationId().equals(updatedReservation.getReservationId())) {
+            reservations.set(i, updatedReservation);
+            saveAll(reservations);
+            return;
+        }
+    }
+
+    throw new IllegalStateException("No se encontró la reserva a actualizar.");
+}
 }
