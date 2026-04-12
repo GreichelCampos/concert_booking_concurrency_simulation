@@ -8,6 +8,8 @@ import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import javafx.animation.FadeTransition;
+import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -17,6 +19,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+import javafx.util.Duration;
 
 /**
  * FXML Controller class
@@ -35,6 +40,8 @@ public class LoginController extends Controller implements Initializable {
     private PasswordField passwordField;
     @FXML
     private Label userStatusLabel;
+    @FXML
+    private VBox loginCard;
     private final UserFileService userFileService = new UserFileService();
     private final LogFileService logFileService = new LogFileService();
 
@@ -45,6 +52,7 @@ public class LoginController extends Controller implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         usernameField.textProperty().addListener((observable, oldValue, newValue) -> updateAuthMode(newValue));
         updateAuthMode(usernameField.getText());
+        Platform.runLater(this::playIntroAnimation);
     }
 
     @FXML
@@ -89,6 +97,11 @@ public class LoginController extends Controller implements Initializable {
 
     @FXML
     private void handleExit(ActionEvent event) {
+        Window owner = getStage() == null ? null : getStage().getOwner();
+        if (owner != null) {
+            getStage().close();
+            return;
+        }
         Platform.exit();
     }
 
@@ -132,5 +145,24 @@ public class LoginController extends Controller implements Initializable {
         }
         alert.showAndWait();
     }
-    
+
+    private void playIntroAnimation() {
+        if (loginCard == null) {
+            return;
+        }
+
+        loginCard.setOpacity(0);
+        loginCard.setTranslateY(-50);
+
+        FadeTransition fadeTransition = new FadeTransition(Duration.millis(240), loginCard);
+        fadeTransition.setFromValue(0);
+        fadeTransition.setToValue(1);
+
+        TranslateTransition translateTransition = new TranslateTransition(Duration.millis(300), loginCard);
+        translateTransition.setFromY(-50);
+        translateTransition.setToY(0);
+
+        fadeTransition.play();
+        translateTransition.play();
+    }
 }

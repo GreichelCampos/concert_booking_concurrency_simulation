@@ -8,35 +8,23 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="AnchorPane" prefHeight="720.0" prefWidth="1280.0" styleClass="login-root" stylesheets="@Style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.LoginController">
+<AnchorPane id="AnchorPane" prefHeight="720.0" prefWidth="620.0" styleClass="login-root" stylesheets="@Style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.LoginController">
     <children>
-        <ImageView fitHeight="720.0" fitWidth="1280.0" pickOnBounds="true" preserveRatio="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-            <image>
-                <Image url="@../resources/login.png" />
-            </image>
-        </ImageView>
-
-        <Region styleClass="login-overlay" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
-
-        <VBox alignment="CENTER" spacing="18.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <VBox alignment="CENTER" spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
-                <StackPane maxWidth="430.0">
+                <StackPane maxWidth="560.0">
                     <children>
-                        <Region styleClass="login-focus-glow" />
-
-                        <VBox alignment="CENTER_LEFT" maxWidth="430.0" spacing="16.0" styleClass="login-card">
+                        <VBox fx:id="loginCard" alignment="CENTER_LEFT" maxWidth="560.0" spacing="14.0" styleClass="login-card">
                             <children>
                                 <Label styleClass="login-chip" text="Concert System" />
                                 <Label styleClass="login-title" text="Inicio de sesión" />
                                 <Label styleClass="login-subtitle" text="Accede para gestionar reservas y revisar la actividad del sistema." wrapText="true" />
                                 <Label fx:id="userStatusLabel" managed="false" text="" visible="false" wrapText="true" />
 
-                                <VBox spacing="8.0">
+                                <VBox spacing="6.0">
                                     <children>
                                         <Label styleClass="login-field-label" text="Usuario" />
                                         <HBox alignment="CENTER_LEFT" prefHeight="52.0" styleClass="login-input-shell">
@@ -52,7 +40,7 @@
                                     </children>
                                 </VBox>
 
-                                <VBox spacing="8.0">
+                                <VBox spacing="6.0">
                                     <children>
                                         <Label styleClass="login-field-label" text="Contraseña" />
                                         <HBox alignment="CENTER_LEFT" prefHeight="52.0" styleClass="login-input-shell">
@@ -69,7 +57,6 @@
                                 </VBox>
 
                                 <Button fx:id="startButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#handleStart" prefHeight="52.0" styleClass="login-primary-button" text="Iniciar sesión" />
-
                                 <Button fx:id="exitButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#handleExit" prefHeight="42.0" styleClass="login-secondary-button" text="Salir" />
                             </children>
                         </VBox>
