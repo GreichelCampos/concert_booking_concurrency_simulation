@@ -14,6 +14,8 @@ import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
 import cr.ac.una.concurrentconcertbookingsystem.model.SeatStatus;
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
 import cr.ac.una.concurrentconcertbookingsystem.service.ZoneFileService;
+import cr.ac.una.concurrentconcertbookingsystem.util.Mensaje;
+import javafx.scene.control.Alert;
 
 /**
  * FXML Controller class
@@ -27,6 +29,8 @@ public class SeatSelectionController extends Controller implements Initializable
     @FXML
     private Label selectedCountLabel;
     @FXML
+    private Label selectionMessageLabel;
+    @FXML
     private GridPane seatGrid;
     @FXML
     private Button confirmButton;
@@ -34,6 +38,7 @@ public class SeatSelectionController extends Controller implements Initializable
     private Button closeButton;
     
     private final ZoneFileService zoneFileService = new ZoneFileService();
+    private final Mensaje mensaje = new Mensaje();
     
     private final List<String> selectedSeats = new ArrayList<>();
 
@@ -51,7 +56,19 @@ public class SeatSelectionController extends Controller implements Initializable
 
     @FXML
     private void handleConfirm(ActionEvent event) {
-           getStage().close();
+        if (selectedSeats.isEmpty()) {
+            updateSelectionMessage("Seleccione al menos un asiento antes de continuar.");
+            mensaje.showModal(
+                    Alert.AlertType.WARNING,
+                    "Selección incompleta",
+                    getStage(),
+                    "Debe seleccionar al menos un asiento antes de confirmar."
+            );
+            return;
+        }
+
+        updateSelectionMessage("Selección confirmada: " + String.join(", ", selectedSeats) + ".");
+        getStage().close();
     }
 
     @FXML
@@ -84,6 +101,7 @@ public class SeatSelectionController extends Controller implements Initializable
     seatGrid.getChildren().clear();
     selectedSeats.clear();
     updateSelectedCount();
+    updateSelectionMessage("Seleccione uno o varios asientos disponibles.");
 
     Zone currentZone = zoneFileService.getZones().stream()
             .filter(z -> z.getName().equalsIgnoreCase(zone))
@@ -91,6 +109,7 @@ public class SeatSelectionController extends Controller implements Initializable
             .orElse(null);
 
     if (currentZone == null) {
+        updateSelectionMessage("No fue posible cargar la zona seleccionada.");
         return;
     }
 
@@ -137,6 +156,13 @@ public class SeatSelectionController extends Controller implements Initializable
     private void updateSelectedCount() {
         selectedCountLabel.setText("Seleccionados: " + selectedSeats.size());
     }
+
+    private void updateSelectionMessage(String message) {
+        if (selectionMessageLabel != null) {
+            selectionMessageLabel.setText(message);
+        }
+    }
+
     public List<String> getSelectedSeats() {
         return new ArrayList<>(selectedSeats);
     }
@@ -193,9 +219,11 @@ public class SeatSelectionController extends Controller implements Initializable
     if (selectedSeats.contains(seatId)) {
         selectedSeats.remove(seatId);
         seatButton.setStyle(getAvailableSeatStyle());
+        updateSelectionMessage("Se removió el asiento " + seatId + " de la selección.");
     } else {
         selectedSeats.add(seatId);
         seatButton.setStyle(getSelectedSeatStyle());
+        updateSelectionMessage("Asientos listos para confirmar: " + String.join(", ", selectedSeats) + ".");
     }
 
     selectedCountLabel.setText("Seleccionados: " + selectedSeats.size());

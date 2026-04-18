@@ -107,6 +107,7 @@ public class PrincipalController extends Controller implements Initializable {
                     preferentialSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
                     break;
                 case "BASICA":
+                case "GENERAL":
                     basicAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
                     basicReservedLabel.setText("Reservados: " + zone.getReservedSeats());
                     basicSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
@@ -150,5 +151,4 @@ public class PrincipalController extends Controller implements Initializable {
         setActiveMenuButton(btnEventLog);
         FlowController.getInstance().goView("EventLogView");
     }
-
 }

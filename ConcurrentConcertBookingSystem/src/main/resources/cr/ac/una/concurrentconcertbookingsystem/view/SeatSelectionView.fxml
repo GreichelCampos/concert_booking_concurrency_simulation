@@ -49,6 +49,11 @@
                             </children>
                         </HBox>
 
+                        <Label fx:id="selectionMessageLabel"
+                               styleClass="card-description"
+                               text="Seleccione uno o varios asientos disponibles."
+                               wrapText="true" />
+
                         <Separator />
 
                         <ScrollPane fitToWidth="true"

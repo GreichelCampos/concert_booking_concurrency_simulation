@@ -549,18 +549,18 @@
       {
         "row": 4,
         "column": 7,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
+        "status": "SOLD",
+        "reservedBy": "Massi",
+        "reservationId": "RES-1776556311957-2",
+        "updatedAt": "2026-04-18T23:52:21.199478800Z"
       },
       {
         "row": 4,
         "column": 8,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
+        "status": "SOLD",
+        "reservedBy": "Massi",
+        "reservationId": "RES-1776556311957-2",
+        "updatedAt": "2026-04-18T23:52:21.199478800Z"
       },
       {
         "row": 4,

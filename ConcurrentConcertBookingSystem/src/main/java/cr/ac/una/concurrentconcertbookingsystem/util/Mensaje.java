@@ -2,6 +2,7 @@ package cr.ac.una.concurrentconcertbookingsystem.util;
 
 import java.util.Optional;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
@@ -17,8 +18,7 @@ public class Mensaje {
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
-        String css = getClass().getResource("/cr/ac/una/managepro/view/Style.css").toExternalForm();
-        alert.getDialogPane().getStylesheets().add(css);
+        applyStyle(alert);
 
         alert.show();
     }
@@ -27,10 +27,11 @@ public class Mensaje {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
-        alert.initOwner(padre);
+        if (padre != null) {
+            alert.initOwner(padre);
+        }
         alert.setContentText(mensaje);
-        String css = getClass().getResource("/cr/ac/una/managepro/view/Style.css").toExternalForm();
-        alert.getDialogPane().getStylesheets().add(css);
+        applyStyle(alert);
         alert.showAndWait();
     }
 
@@ -38,13 +39,21 @@ public class Mensaje {
         Alert alert = new Alert(AlertType.CONFIRMATION);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
-        alert.initOwner(padre);
+        if (padre != null) {
+            alert.initOwner(padre);
+        }
         alert.setContentText(mensaje);
-        String css = getClass().getResource("/cr/ac/una/managepro/view/Style.css").toExternalForm();
-        alert.getDialogPane().getStylesheets().add(css);
+        applyStyle(alert);
         Optional<ButtonType> result = alert.showAndWait();
 
-        return result.get() == ButtonType.OK;
+        return result.isPresent() && result.get() == ButtonType.OK;
+    }
+
+    private void applyStyle(Alert alert) {
+        var resource = getClass().getResource("/cr/ac/una/concurrentconcertbookingsystem/view/Style.css");
+        if (resource != null) {
+            alert.getDialogPane().getStylesheets().add(resource.toExternalForm());
+        }
     }
 
 }

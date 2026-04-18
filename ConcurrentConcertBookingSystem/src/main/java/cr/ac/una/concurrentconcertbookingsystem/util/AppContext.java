@@ -2,7 +2,8 @@ package cr.ac.una.concurrentconcertbookingsystem.util;
 
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Properties;
 
 /**
@@ -12,7 +13,7 @@ import java.util.Properties;
 public class AppContext {
 
     private static AppContext INSTANCE = null;
-    private static HashMap<String, Object> context = new HashMap<>();
+    private static final Map<String, Object> context = new ConcurrentHashMap<>();
 
     private AppContext() {
 

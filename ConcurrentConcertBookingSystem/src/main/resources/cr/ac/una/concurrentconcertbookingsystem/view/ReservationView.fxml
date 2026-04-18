@@ -72,6 +72,10 @@
                             <children>
                                 <Label styleClass="card-title" text="Estado de la reserva" />
                                 <Label fx:id="reservationStatusLabel" styleClass="status-label" text="Sin reserva activa" />
+                                <Label fx:id="reservationCountdownLabel"
+                                       styleClass="card-description"
+                                       text="Tiempo restante: --:--"
+                                       wrapText="true" />
                             </children>
                         </VBox>
 
