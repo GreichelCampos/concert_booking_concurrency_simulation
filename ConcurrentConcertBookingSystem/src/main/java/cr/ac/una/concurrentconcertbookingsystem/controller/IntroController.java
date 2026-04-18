@@ -8,10 +8,16 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
 public class IntroController extends Controller implements Initializable {
 
+    @FXML
+    private AnchorPane rootPane;
+    @FXML
+    private ImageView backgroundImageView;
     @FXML
     private Button startPurchaseButton;
     @FXML
@@ -19,10 +25,12 @@ public class IntroController extends Controller implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        Platform.runLater(this::configureResponsiveBackground);
     }
 
     @Override
     public void initialize() {
+        Platform.runLater(this::configureResponsiveBackground);
     }
 
     @FXML
@@ -35,5 +43,16 @@ public class IntroController extends Controller implements Initializable {
     @FXML
     private void handleExit(ActionEvent event) {
         Platform.exit();
+    }
+
+    private void configureResponsiveBackground() {
+        if (rootPane == null || backgroundImageView == null) {
+            return;
+        }
+
+        backgroundImageView.fitWidthProperty().unbind();
+        backgroundImageView.fitHeightProperty().unbind();
+        backgroundImageView.fitWidthProperty().bind(rootPane.widthProperty());
+        backgroundImageView.fitHeightProperty().bind(rootPane.heightProperty());
     }
 }
