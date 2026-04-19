@@ -1,9 +1,12 @@
 package cr.ac.una.concurrentconcertbookingsystem.model;
 
 import java.util.Objects;
+import java.io.Serializable;
 import java.util.concurrent.locks.ReentrantLock;
 
-public class Seat {
+public class Seat implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private int row;
     private int column;

@@ -1,12 +1,11 @@
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.User;
-import cr.ac.una.concurrentconcertbookingsystem.service.LogFileService;
-import cr.ac.una.concurrentconcertbookingsystem.service.UserFileService;
+import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
+import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient.AuthClientResult;
 import cr.ac.una.concurrentconcertbookingsystem.util.AppContext;
 import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
 import java.net.URL;
-import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
@@ -23,11 +22,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
-/**
- * FXML Controller class
- *
- * @author Massiel Valverde
- */
 public class LoginController extends Controller implements Initializable {
 
     @FXML
@@ -42,12 +36,9 @@ public class LoginController extends Controller implements Initializable {
     private Label userStatusLabel;
     @FXML
     private VBox loginCard;
-    private final UserFileService userFileService = new UserFileService();
-    private final LogFileService logFileService = new LogFileService();
 
-    /**
-     * Initializes the controller class.
-     */
+    private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         usernameField.textProperty().addListener((observable, oldValue, newValue) -> updateAuthMode(newValue));
@@ -61,29 +52,24 @@ public class LoginController extends Controller implements Initializable {
         String password = passwordField.getText() == null ? "" : passwordField.getText().trim();
 
         if (username.isBlank() || password.isBlank()) {
-            showMessage(Alert.AlertType.WARNING, "Login", "Debe ingresar usuario y contrase\u00f1a.");
+            showMessage(Alert.AlertType.WARNING, "Login", "Debe ingresar usuario y contraseña.");
             return;
         }
 
         try {
-            Optional<User> existingUser = userFileService.findByUsername(username);
-
-            if (existingUser.isPresent()) {
-                if (!existingUser.get().getPassword().equals(password)) {
-                    logFileService.appendLog("Intento fallido de inicio de sesión para el usuario " + username + ".");
-                    showMessage(Alert.AlertType.ERROR, "Login", "La contrase\u00f1a no coincide con el usuario ingresado.");
-                    return;
-                }
-            } else {
-                userFileService.registerUser(username, password);
-                logFileService.appendLog("Se registró un nuevo usuario: " + username + ".");
-                showMessage(Alert.AlertType.INFORMATION, "Registro", "Usuario registrado correctamente.");
+            AuthClientResult authResult = tcpClient.authenticateOrRegister(username, password);
+            if (!authResult.successful() || authResult.user() == null) {
+                showMessage(Alert.AlertType.ERROR, "Login", authResult.message());
+                return;
             }
 
-            AppContext.getInstance().set("currentUser", username);
-            logFileService.appendLog("El usuario " + username + " ingresó al sistema.");
+            User authenticatedUser = authResult.user();
+            AppContext.getInstance().set("currentUser", authenticatedUser.getUsername());
+
+            if (authResult.newlyRegistered()) {
+                showMessage(Alert.AlertType.INFORMATION, "Registro", authResult.message());
+            }
         } catch (IllegalStateException ex) {
-            logFileService.appendLog("Ocurrió un error en el acceso al sistema: " + ex.getMessage());
             showMessage(Alert.AlertType.ERROR, "Login", ex.getMessage());
             return;
         }
@@ -113,21 +99,27 @@ public class LoginController extends Controller implements Initializable {
         String username = usernameValue == null ? "" : usernameValue.trim();
 
         if (username.isBlank()) {
-            startButton.setText("Iniciar sesi\u00f3n");
+            startButton.setText("Iniciar sesión");
             userStatusLabel.setText("");
             userStatusLabel.setVisible(false);
             userStatusLabel.setManaged(false);
             return;
         }
 
-        boolean exists = userFileService.findByUsername(username).isPresent();
-        if (exists) {
-            startButton.setText("Iniciar sesi\u00f3n");
-            userStatusLabel.setText("Usuario encontrado. Ingresa tu contrase\u00f1a para continuar.");
-            userStatusLabel.getStyleClass().setAll("login-user-status", "login-user-status-existing");
-        } else {
-            startButton.setText("Crear sesi\u00f3n");
-            userStatusLabel.setText("Este usuario no est\u00e1 registrado. Si contin\u00faas, se crear\u00e1 una cuenta nueva.");
+        try {
+            boolean exists = tcpClient.userExists(username);
+            if (exists) {
+                startButton.setText("Iniciar sesión");
+                userStatusLabel.setText("Usuario encontrado. Ingresa tu contraseña para continuar.");
+                userStatusLabel.getStyleClass().setAll("login-user-status", "login-user-status-existing");
+            } else {
+                startButton.setText("Crear sesión");
+                userStatusLabel.setText("Este usuario no está registrado. Si continúas, se creará una cuenta nueva.");
+                userStatusLabel.getStyleClass().setAll("login-user-status", "login-user-status-new");
+            }
+        } catch (IllegalStateException ex) {
+            startButton.setText("Iniciar sesión");
+            userStatusLabel.setText("No fue posible verificar el usuario en el servidor TCP.");
             userStatusLabel.getStyleClass().setAll("login-user-status", "login-user-status-new");
         }
 

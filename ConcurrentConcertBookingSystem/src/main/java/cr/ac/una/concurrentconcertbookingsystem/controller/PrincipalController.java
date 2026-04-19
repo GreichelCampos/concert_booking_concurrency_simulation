@@ -1,7 +1,7 @@
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
-import cr.ac.una.concurrentconcertbookingsystem.service.ZoneFileService;
+import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
 import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
 import java.net.URL;
 import java.time.LocalDateTime;
@@ -49,7 +49,7 @@ public class PrincipalController extends Controller implements Initializable {
     @FXML
     private Label basicSoldLabel;
 
-    private final ZoneFileService zoneFileService = new ZoneFileService();
+    private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
     private Timeline clockTimeline;
@@ -92,29 +92,41 @@ public class PrincipalController extends Controller implements Initializable {
     }
 
     private void loadZones() {
-        List<Zone> zones = zoneFileService.getZones();
+        try {
+            List<Zone> zones = tcpClient.getZones();
 
-        for (Zone zone : zones) {
-            switch (zone.getName().toUpperCase()) {
-                case "VIP":
-                    vipAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
-                    vipReservedLabel.setText("Reservados: " + zone.getReservedSeats());
-                    vipSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
-                    break;
-                case "PREFERENCIAL":
-                    preferentialAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
-                    preferentialReservedLabel.setText("Reservados: " + zone.getReservedSeats());
-                    preferentialSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
-                    break;
-                case "BASICA":
-                case "GENERAL":
-                    basicAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
-                    basicReservedLabel.setText("Reservados: " + zone.getReservedSeats());
-                    basicSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
-                    break;
-                default:
-                    break;
+            for (Zone zone : zones) {
+                switch (zone.getName().toUpperCase()) {
+                    case "VIP":
+                        vipAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                        vipReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                        vipSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                        break;
+                    case "PREFERENCIAL":
+                        preferentialAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                        preferentialReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                        preferentialSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                        break;
+                    case "BASICA":
+                    case "GENERAL":
+                        basicAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                        basicReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                        basicSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                        break;
+                    default:
+                        break;
+                }
             }
+        } catch (IllegalStateException ex) {
+            vipAvailableLabel.setText("Disponibles: N/D");
+            vipReservedLabel.setText("Reservados: N/D");
+            vipSoldLabel.setText("Vendidos: N/D");
+            preferentialAvailableLabel.setText("Disponibles: N/D");
+            preferentialReservedLabel.setText("Reservados: N/D");
+            preferentialSoldLabel.setText("Vendidos: N/D");
+            basicAvailableLabel.setText("Disponibles: N/D");
+            basicReservedLabel.setText("Reservados: N/D");
+            basicSoldLabel.setText("Vendidos: N/D");
         }
     }
 

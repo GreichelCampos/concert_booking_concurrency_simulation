@@ -1,12 +1,14 @@
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
-import cr.ac.una.concurrentconcertbookingsystem.service.LogFileService;
+import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
+import cr.ac.una.concurrentconcertbookingsystem.util.Mensaje;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -22,7 +24,8 @@ public class EventLogController extends Controller implements Initializable {
     @FXML
     private TableColumn<LogEntry, String> colAccion;
 
-    private final LogFileService logFileService = new LogFileService();
+    private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
+    private final Mensaje mensaje = new Mensaje();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -34,6 +37,11 @@ public class EventLogController extends Controller implements Initializable {
 
     @Override
     public void initialize() {
-        tbBitacora.setItems(FXCollections.observableArrayList(logFileService.getLogs()));
+        try {
+            tbBitacora.setItems(FXCollections.observableArrayList(tcpClient.getLogs()));
+        } catch (IllegalStateException ex) {
+            tbBitacora.setItems(FXCollections.observableArrayList());
+            mensaje.showModal(Alert.AlertType.ERROR, "Bitácora", getStage(), ex.getMessage());
+        }
     }
 }

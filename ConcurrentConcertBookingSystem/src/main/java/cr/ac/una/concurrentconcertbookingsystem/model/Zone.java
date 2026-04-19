@@ -1,5 +1,6 @@
 package cr.ac.una.concurrentconcertbookingsystem.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -12,7 +13,9 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class Zone {
+public class Zone implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private static final Pattern SEAT_ID_PATTERN = Pattern.compile("^([A-Z])(\\d+)$");
 

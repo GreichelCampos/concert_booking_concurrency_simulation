@@ -203,5 +203,45 @@
     "date": "18/04/2026",
     "time": "17:52:21",
     "action": "Compra confirmada: usuario\u003dMassi, zona\u003dPreferencial, asientos\u003d[E8, E9], reserva\u003dRES-1776556311957-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:31:58",
+    "action": "Se registró un nuevo usuario: usuario1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:31:58",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:32:10",
+    "action": "Se registró un nuevo usuario: usuario2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:32:10",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:32:27",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558747566-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:33:23",
+    "action": "Reserva cancelada: usuario\u003dusuario1, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558747566-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:33:49",
+    "action": "Reserva creada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558829109-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:35:49",
+    "action": "Reserva expirada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558829109-2."
   }
 ]

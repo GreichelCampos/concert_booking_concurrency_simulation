@@ -1,6 +1,10 @@
 package cr.ac.una.concurrentconcertbookingsystem.model;
 
-public class LogEntry {
+import java.io.Serializable;
+
+public class LogEntry implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String date;
     private String time;
