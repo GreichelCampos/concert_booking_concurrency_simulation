@@ -1,32 +1,36 @@
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
+import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
 import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
 import cr.ac.una.concurrentconcertbookingsystem.service.ReservationResult;
 import cr.ac.una.concurrentconcertbookingsystem.util.AppContext;
 import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
-import cr.ac.una.concurrentconcertbookingsystem.util.Mensaje;
 import java.net.URL;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.util.Duration;
 
 public class ReservationController extends Controller implements Initializable {
+
+    private static final DateTimeFormatter EXPIRATION_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     @FXML
     private Label userLabel;
@@ -38,8 +42,6 @@ public class ReservationController extends Controller implements Initializable {
     private TextField selectedSeatsField;
     @FXML
     private Label reservationStatusLabel;
-    @FXML
-    private Label reservationCountdownLabel;
     @FXML
     private Button selectSeatsButton;
     @FXML
@@ -53,21 +55,21 @@ public class ReservationController extends Controller implements Initializable {
     @FXML
     private Label systemMessageLabel;
 
-    private final List<String> selectedSeats = new ArrayList<>();
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
-    private final Mensaje mensaje = new Mensaje();
+    private final List<String> selectedSeats = new ArrayList<>();
 
-    private boolean hasActiveReservation = false;
-    private boolean purchaseCompleted = false;
-    private boolean restoringReservationState = false;
-    private boolean syncingReservationState = false;
+    private boolean hasActiveReservation;
+    private boolean operationInProgress;
+    private boolean listenersConfigured;
+    private boolean suppressZoneListener;
     private String currentReservationId;
-    private Timeline reservationCountdownTimeline;
-    private Instant reservationExpirationTime;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Required by JavaFX.
+        if (!listenersConfigured) {
+            configureZoneListener();
+            listenersConfigured = true;
+        }
     }
 
     @Override
@@ -75,19 +77,18 @@ public class ReservationController extends Controller implements Initializable {
         return "ReservationView";
     }
 
+    @Override
+    public void initialize() {
+        configureInitialState();
+        loadZonesFromServer();
+        restoreReservationStateFromServer();
+        updateButtonsState();
+    }
+
     @FXML
     private void handleSelectSeats(ActionEvent event) {
-        if (hasActiveReservation) {
-            notifyWarning(
-                    "Reserva activa",
-                    "Confirme o cancele la reserva actual antes de seleccionar nuevos asientos."
-            );
-            return;
-        }
-
-        String selectedZone = zoneComboBox.getValue();
-        if (selectedZone == null || selectedZone.isBlank()) {
-            notifyWarning("Zona requerida", "Debe seleccionar una zona antes de elegir asientos.");
+        if (!validateZoneSelected()) {
+            systemMessageLabel.setText("Debe seleccionar una zona antes de elegir asientos.");
             return;
         }
 
@@ -95,7 +96,7 @@ public class ReservationController extends Controller implements Initializable {
                 "SeatSelectionView",
                 getStage(),
                 false,
-                selectedZone
+                zoneComboBox.getValue()
         );
 
         SeatSelectionController controller = (SeatSelectionController) FlowController
@@ -104,291 +105,235 @@ public class ReservationController extends Controller implements Initializable {
 
         List<String> seats = controller.getSelectedSeats();
         if (seats == null || seats.isEmpty()) {
-            updateSystemMessage("No se seleccionaron asientos.");
+            systemMessageLabel.setText("No se seleccionaron asientos.");
             return;
         }
 
         selectedSeats.clear();
         selectedSeats.addAll(seats);
         selectedSeatsField.setText(formatSelectedSeats(selectedSeats));
-        notifyInfo(
-                "Asientos seleccionados",
-                "Seleccionaste " + selectedSeats.size() + " asiento(s): "
-                + formatSelectedSeats(selectedSeats) + ". Ahora puedes reservarlos."
-        );
+        systemMessageLabel.setText("Asientos listos para enviarse al servidor.");
         updateButtonsState();
     }
 
     @FXML
     private void handleReserve(ActionEvent event) {
+        String currentUser = currentUser();
+        if (currentUser == null) {
+            systemMessageLabel.setText("No hay un usuario activo en el sistema.");
+            return;
+        }
+
         if (!validateZoneSelected()) {
-            notifyWarning("Zona requerida", "Debe seleccionar una zona para continuar.");
+            systemMessageLabel.setText("Debe seleccionar una zona.");
             return;
         }
 
         if (selectedSeats.isEmpty()) {
-            notifyWarning("Asientos requeridos", "Debe seleccionar al menos un asiento antes de reservar.");
+            systemMessageLabel.setText("Debe seleccionar al menos un asiento.");
             return;
         }
 
-        String currentUser = resolveCurrentUser();
-        ReservationResult result;
-        try {
-            result = tcpClient.reserveSeats(currentUser, zoneComboBox.getValue(), selectedSeats);
-        } catch (IllegalStateException ex) {
-            notifyError("Servidor TCP", ex.getMessage());
-            return;
-        }
+        executeReservationOperation(
+                () -> new ReservationActionResult(
+                        tcpClient.reserveSeats(currentUser, zoneComboBox.getValue(), new ArrayList<>(selectedSeats)),
+                        Thread.currentThread().getName()
+                ),
+                result -> {
+                    if (result.reservationResult().successful() && result.reservationResult().reservation() != null) {
+                        Reservation reservation = result.reservationResult().reservation();
+                        hasActiveReservation = true;
+                        applyReservationToView(reservation);
+                    } else {
+                        restoreReservationStateFromServer();
+                    }
 
-        if (!result.successful() || result.reservation() == null) {
-            notifyOperationFailure("No se pudo completar la reserva", result.message());
-            syncReservationStateForCurrentUser();
-            return;
-        }
-
-        Reservation reservation = result.reservation();
-        selectedSeats.clear();
-        selectedSeats.addAll(reservation.getSeats());
-        selectedSeatsField.setText(formatSelectedSeats(selectedSeats));
-        currentReservationId = reservation.getReservationId();
-        hasActiveReservation = true;
-        purchaseCompleted = false;
-        reservationStatusLabel.setText("Reserva activa - pendiente de compra");
-        startReservationCountdown(reservation);
-        notifyInfo(
-                "Reserva creada",
-                "La reserva " + reservation.getReservationId()
-                + " fue creada para la zona " + reservation.getZoneName()
-                + " con los asientos " + formatSelectedSeats(reservation.getSeats())
-                + ". Confirma la compra antes de que expire."
+                    logAsyncOperation(result);
+                    systemMessageLabel.setText(formatResultMessage(result));
+                }
         );
-        updateButtonsState();
     }
 
     @FXML
     private void handleBuy(ActionEvent event) {
+        String currentUser = currentUser();
+        if (currentUser == null) {
+            systemMessageLabel.setText("No hay un usuario activo en el sistema.");
+            return;
+        }
+
         if (currentReservationId == null || currentReservationId.isBlank()) {
-            notifyWarning("Sin reserva", "No hay una reserva activa para comprar.");
+            systemMessageLabel.setText("No hay una reserva activa para comprar.");
             return;
         }
 
-        Reservation reservation;
-        try {
-            reservation = tcpClient.getActiveReservation(resolveCurrentUser()).orElse(null);
-        } catch (IllegalStateException ex) {
-            notifyError("Servidor TCP", ex.getMessage());
-            return;
-        }
+        executeReservationOperation(
+                () -> new ReservationActionResult(
+                        tcpClient.confirmPurchase(currentReservationId, currentUser),
+                        Thread.currentThread().getName()
+                ),
+                result -> {
+                    if (result.reservationResult().successful()) {
+                        hasActiveReservation = false;
+                        currentReservationId = null;
+                        clearSeatSelection();
+                        reservationStatusLabel.setText("Compra confirmada");
+                    } else {
+                        restoreReservationStateFromServer();
+                    }
 
-        if (reservation == null) {
-            notifyWarning("Reserva no encontrada", "La reserva activa ya no está disponible.");
-            syncReservationStateForCurrentUser();
-            return;
-        }
-
-        boolean confirmed = mensaje.showConfirmation(
-                "Confirmar compra",
-                getStage(),
-                "Se confirmará la compra de los asientos "
-                + formatSelectedSeats(reservation.getSeats())
-                + " en la zona " + reservation.getZoneName() + "."
+                    logAsyncOperation(result);
+                    systemMessageLabel.setText(formatResultMessage(result));
+                }
         );
-        if (!confirmed) {
-            updateSystemMessage("La compra fue cancelada por el usuario.");
-            return;
-        }
-
-        ReservationResult result;
-        try {
-            result = tcpClient.confirmPurchase(currentReservationId, resolveCurrentUser());
-        } catch (IllegalStateException ex) {
-            notifyError("Servidor TCP", ex.getMessage());
-            return;
-        }
-
-        if (!result.successful()) {
-            notifyOperationFailure("No se pudo confirmar la compra", result.message());
-            syncReservationStateForCurrentUser();
-            return;
-        }
-
-        Reservation purchasedReservation = result.reservation();
-        purchaseCompleted = true;
-        hasActiveReservation = false;
-        currentReservationId = null;
-        reservationStatusLabel.setText("Compra confirmada");
-        stopReservationCountdown();
-        clearSeatSelection();
-        notifyInfo(
-                "Compra exitosa",
-                "La compra fue confirmada correctamente para los asientos "
-                + (purchasedReservation == null ? "" : formatSelectedSeats(purchasedReservation.getSeats()))
-                + "."
-        );
-        updateButtonsState();
     }
 
     @FXML
     private void handleCancelReservation(ActionEvent event) {
+        String currentUser = currentUser();
+        if (currentUser == null) {
+            systemMessageLabel.setText("No hay un usuario activo en el sistema.");
+            return;
+        }
+
         if (currentReservationId == null || currentReservationId.isBlank()) {
-            notifyWarning("Sin reserva", "No hay una reserva activa para cancelar.");
+            systemMessageLabel.setText("No hay una reserva activa para cancelar.");
             return;
         }
 
-        Reservation reservation;
-        try {
-            reservation = tcpClient.getActiveReservation(resolveCurrentUser()).orElse(null);
-        } catch (IllegalStateException ex) {
-            notifyError("Servidor TCP", ex.getMessage());
-            return;
-        }
+        executeReservationOperation(
+                () -> new ReservationActionResult(
+                        tcpClient.cancelReservation(currentReservationId, currentUser),
+                        Thread.currentThread().getName()
+                ),
+                result -> {
+                    if (result.reservationResult().successful()) {
+                        hasActiveReservation = false;
+                        currentReservationId = null;
+                        clearSeatSelection();
+                        reservationStatusLabel.setText("Sin reserva activa");
+                    } else {
+                        restoreReservationStateFromServer();
+                    }
 
-        if (reservation == null) {
-            notifyWarning("Reserva no encontrada", "La reserva activa ya no está disponible.");
-            syncReservationStateForCurrentUser();
-            return;
-        }
-
-        boolean confirmed = mensaje.showConfirmation(
-                "Cancelar reserva",
-                getStage(),
-                "Se liberarán los asientos " + formatSelectedSeats(reservation.getSeats())
-                + " de la zona " + reservation.getZoneName() + "."
+                    logAsyncOperation(result);
+                    systemMessageLabel.setText(formatResultMessage(result));
+                }
         );
-        if (!confirmed) {
-            updateSystemMessage("La cancelación de la reserva fue anulada por el usuario.");
-            return;
-        }
-
-        ReservationResult result;
-        try {
-            result = tcpClient.cancelReservation(currentReservationId, resolveCurrentUser());
-        } catch (IllegalStateException ex) {
-            notifyError("Servidor TCP", ex.getMessage());
-            return;
-        }
-
-        if (!result.successful()) {
-            notifyOperationFailure("No se pudo cancelar la reserva", result.message());
-            syncReservationStateForCurrentUser();
-            return;
-        }
-
-        hasActiveReservation = false;
-        purchaseCompleted = false;
-        currentReservationId = null;
-        reservationStatusLabel.setText("Sin reserva activa");
-        stopReservationCountdown();
-        clearSeatSelection();
-        notifyInfo("Reserva cancelada", "La reserva fue cancelada y los asientos volvieron a estar disponibles.");
-        updateButtonsState();
     }
 
     @FXML
     private void handleBack(ActionEvent event) {
-        stopReservationCountdown();
         FlowController.getInstance().goView("PrincipalView");
     }
 
-    @Override
-    public void initialize() {
-        stopReservationCountdown();
-        loadZones();
-        configureInitialState();
-        configureZoneListener();
-        syncReservationStateForCurrentUser();
-    }
-
-    private void loadZones() {
-        zoneComboBox.setItems(FXCollections.observableArrayList(
-                "VIP",
-                "Preferencial",
-                "General"
-        ));
-    }
-
     private void configureInitialState() {
-        userLabel.setText("Usuario: " + resolveCurrentUser());
+        String currentUser = currentUser();
+        userLabel.setText("Usuario: " + (currentUser == null ? "Sin sesion" : currentUser));
         eventStatusLabel.setText("Evento: ACTIVO");
-        selectedSeatsField.setText("");
         reservationStatusLabel.setText("Sin reserva activa");
-        reservationCountdownLabel.setText("Tiempo restante: --:--");
-        updateSystemMessage("Seleccione una zona y luego elija los asientos que desea reservar.");
-        reserveButton.setDisable(true);
-        buyButton.setDisable(true);
-        cancelReservationButton.setDisable(true);
+        systemMessageLabel.setText("Listo.");
+        hasActiveReservation = false;
+        operationInProgress = false;
+        currentReservationId = null;
+        clearSeatSelection();
     }
 
     private void configureZoneListener() {
         zoneComboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
-            if (restoringReservationState || syncingReservationState) {
-                return;
-            }
-
-            if (hasActiveReservation && oldValue != null && newValue != null && !newValue.equalsIgnoreCase(oldValue)) {
-                restoringReservationState = true;
-                zoneComboBox.setValue(oldValue);
-                restoringReservationState = false;
-                notifyWarning("Cambio no permitido", "No puede cambiar la zona mientras exista una reserva activa.");
+            if (suppressZoneListener || operationInProgress || hasActiveReservation) {
                 return;
             }
 
             clearSeatSelection();
 
-            if (newValue != null) {
-                updateSystemMessage("Zona seleccionada: " + newValue + ". Ahora puede seleccionar sus asientos.");
+            if (newValue == null || newValue.isBlank()) {
+                systemMessageLabel.setText("Listo.");
             } else {
-                updateSystemMessage("Seleccione una zona para continuar.");
+                systemMessageLabel.setText("Zona seleccionada: " + newValue);
             }
 
             updateButtonsState();
         });
     }
 
-    private void syncReservationStateForCurrentUser() {
-        String currentUser = resolveCurrentUser();
-        syncingReservationState = true;
+    private void loadZonesFromServer() {
         try {
-            tcpClient.getActiveReservation(currentUser).ifPresentOrElse(reservation -> {
-                restoringReservationState = true;
-                try {
-                    zoneComboBox.setValue(reservation.getZoneName());
-                } finally {
-                    restoringReservationState = false;
-                }
-
-                selectedSeats.clear();
-                selectedSeats.addAll(reservation.getSeats());
-                selectedSeatsField.setText(formatSelectedSeats(selectedSeats));
-                currentReservationId = reservation.getReservationId();
-                hasActiveReservation = true;
-                purchaseCompleted = false;
-                reservationStatusLabel.setText("Reserva activa - pendiente de compra");
-                startReservationCountdown(reservation);
-                updateSystemMessage(
-                        "Tiene una reserva activa en la zona " + reservation.getZoneName()
-                        + " para los asientos " + formatSelectedSeats(reservation.getSeats()) + "."
-                );
-            }, () -> {
-                hasActiveReservation = false;
-                purchaseCompleted = false;
-                currentReservationId = null;
-                reservationStatusLabel.setText("Sin reserva activa");
-                stopReservationCountdown();
-                clearSeatSelection();
-            });
+            List<String> zones = tcpClient.getZones().stream()
+                    .map(Zone::getName)
+                    .toList();
+            zoneComboBox.setItems(FXCollections.observableArrayList(zones));
         } catch (IllegalStateException ex) {
-            hasActiveReservation = false;
-            purchaseCompleted = false;
-            currentReservationId = null;
-            reservationStatusLabel.setText("Sin reserva activa");
-            stopReservationCountdown();
-            clearSeatSelection();
-            notifyError("Servidor TCP", ex.getMessage());
-        } finally {
-            syncingReservationState = false;
+            zoneComboBox.setItems(FXCollections.observableArrayList("VIP", "Preferencial", "General"));
+            systemMessageLabel.setText("No fue posible consultar las zonas del servidor.");
+        }
+    }
+
+    private void restoreReservationStateFromServer() {
+        String currentUser = currentUser();
+        if (currentUser == null) {
+            return;
         }
 
+        try {
+            Optional<Reservation> activeReservation = tcpClient.getActiveReservation(currentUser);
+            if (activeReservation.isPresent()) {
+                hasActiveReservation = true;
+                applyReservationToView(activeReservation.get());
+                return;
+            }
+
+            hasActiveReservation = false;
+            currentReservationId = null;
+            reservationStatusLabel.setText("Sin reserva activa");
+        } catch (IllegalStateException ex) {
+            hasActiveReservation = false;
+            currentReservationId = null;
+            reservationStatusLabel.setText("Sin reserva activa");
+            systemMessageLabel.setText("No fue posible consultar la reserva activa en el servidor.");
+        }
+    }
+
+    private void applyReservationToView(Reservation reservation) {
+        suppressZoneListener = true;
+        try {
+            zoneComboBox.setValue(reservation.getZoneName());
+        } finally {
+            suppressZoneListener = false;
+        }
+
+        selectedSeats.clear();
+        selectedSeats.addAll(reservation.getSeats());
+        selectedSeatsField.setText(formatSelectedSeats(selectedSeats));
+        currentReservationId = reservation.getReservationId();
+        reservationStatusLabel.setText(buildReservationStatus(reservation));
+    }
+
+    private void executeReservationOperation(Supplier<ReservationActionResult> operation,
+            Consumer<ReservationActionResult> onCompleted) {
+        setOperationInProgress(true, "Procesando solicitud contra el servidor TCP...");
+        CompletableFuture
+                .supplyAsync(operation)
+                .whenComplete((result, throwable) -> Platform.runLater(() -> {
+                    setOperationInProgress(false, null);
+
+                    if (throwable != null) {
+                        Throwable cause = throwable.getCause() == null ? throwable : throwable.getCause();
+                        systemMessageLabel.setText("Ocurrio un error al comunicarse con el servidor: " + cause.getMessage());
+                        updateButtonsState();
+                        return;
+                    }
+
+                    onCompleted.accept(result);
+                    updateButtonsState();
+                }));
+    }
+
+    private void setOperationInProgress(boolean inProgress, String message) {
+        operationInProgress = inProgress;
+        if (message != null) {
+            systemMessageLabel.setText(message);
+        }
         updateButtonsState();
     }
 
@@ -401,125 +346,48 @@ public class ReservationController extends Controller implements Initializable {
         return zoneComboBox.getValue() != null && !zoneComboBox.getValue().isBlank();
     }
 
+    private String currentUser() {
+        Object currentUser = AppContext.getInstance().get("currentUser");
+        if (currentUser instanceof String username && !username.isBlank()) {
+            return username;
+        }
+        return null;
+    }
+
     private String formatSelectedSeats(List<String> seats) {
         return seats.stream().collect(Collectors.joining(", "));
     }
 
-    private void startReservationCountdown(Reservation reservation) {
-        stopReservationCountdown();
-
-        if (reservation == null) {
-            reservationCountdownLabel.setText("Tiempo restante: --:--");
-            return;
-        }
-
-        reservationExpirationTime = reservation.getExpiresInstant();
-        updateCountdownLabel();
-
-        reservationCountdownTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateCountdownLabel()));
-        reservationCountdownTimeline.setCycleCount(Animation.INDEFINITE);
-        reservationCountdownTimeline.play();
-    }
-
-    private void stopReservationCountdown() {
-        if (reservationCountdownTimeline != null) {
-            reservationCountdownTimeline.stop();
-            reservationCountdownTimeline = null;
-        }
-
-        reservationExpirationTime = null;
-        if (reservationCountdownLabel != null) {
-            reservationCountdownLabel.setText("Tiempo restante: --:--");
+    private String buildReservationStatus(Reservation reservation) {
+        try {
+            LocalDateTime expiration = LocalDateTime.ofInstant(reservation.getExpiresInstant(), ZoneId.systemDefault());
+            return "Reserva activa hasta " + expiration.format(EXPIRATION_FORMAT);
+        } catch (RuntimeException ex) {
+            return "Reserva activa";
         }
     }
 
-    private void updateCountdownLabel() {
-        if (reservationExpirationTime == null || currentReservationId == null || currentReservationId.isBlank()) {
-            reservationCountdownLabel.setText("Tiempo restante: --:--");
-            return;
-        }
-
-        long remainingSeconds = java.time.Duration.between(Instant.now(), reservationExpirationTime).toSeconds();
-        if (remainingSeconds <= 0) {
-            reservationCountdownLabel.setText("Tiempo restante: 00:00");
-            stopReservationCountdown();
-            updateSystemMessage("La reserva expiró. Los asientos fueron liberados automáticamente.");
-            syncReservationStateForCurrentUser();
-            return;
-        }
-
-        long minutes = remainingSeconds / 60;
-        long seconds = remainingSeconds % 60;
-        reservationCountdownLabel.setText(String.format("Tiempo restante: %02d:%02d", minutes, seconds));
+    private String formatResultMessage(ReservationActionResult result) {
+        return result.reservationResult().message();
     }
 
-    private void updateSystemMessage(String message) {
-        systemMessageLabel.setText(message);
-    }
-
-    private void notifyInfo(String title, String message) {
-        updateSystemMessage(message);
-        mensaje.showModal(Alert.AlertType.INFORMATION, title, getStage(), message);
-    }
-
-    private void notifyWarning(String title, String message) {
-        updateSystemMessage(message);
-        mensaje.showModal(Alert.AlertType.WARNING, title, getStage(), message);
-    }
-
-    private void notifyError(String title, String message) {
-        updateSystemMessage(message);
-        mensaje.showModal(Alert.AlertType.ERROR, title, getStage(), message);
-    }
-
-    private void notifyOperationFailure(String title, String message) {
-        if (message == null || message.isBlank()) {
-            notifyError(title, "La operación no pudo completarse.");
-            return;
-        }
-
-        String normalizedMessage = message.toLowerCase();
-        if (normalizedMessage.contains("no fue posible")
-                || normalizedMessage.contains("no existe")
-                || normalizedMessage.contains("error")) {
-            notifyError(title, message);
-            return;
-        }
-
-        notifyWarning(title, message);
+    private void logAsyncOperation(ReservationActionResult result) {
+        System.out.println("[Reserva UI] " + result.reservationResult().message()
+                + " | hilo=" + result.workerThread());
     }
 
     private void updateButtonsState() {
         boolean hasZone = validateZoneSelected();
         boolean hasSeats = !selectedSeats.isEmpty();
 
-        if (purchaseCompleted) {
-            reserveButton.setDisable(true);
-            buyButton.setDisable(true);
-            cancelReservationButton.setDisable(true);
-            return;
-        }
-
-        if (hasActiveReservation) {
-            reserveButton.setDisable(true);
-            buyButton.setDisable(false);
-            cancelReservationButton.setDisable(false);
-            return;
-        }
-
-        reserveButton.setDisable(!(hasZone && hasSeats));
-        buyButton.setDisable(true);
-        cancelReservationButton.setDisable(true);
+        zoneComboBox.setDisable(operationInProgress || hasActiveReservation);
+        selectSeatsButton.setDisable(operationInProgress || hasActiveReservation || !hasZone);
+        reserveButton.setDisable(operationInProgress || hasActiveReservation || !(hasZone && hasSeats));
+        buyButton.setDisable(operationInProgress || !hasActiveReservation);
+        cancelReservationButton.setDisable(operationInProgress || !hasActiveReservation);
+        backButton.setDisable(operationInProgress);
     }
 
-    private String resolveCurrentUser() {
-        Object currentUser = AppContext.getInstance().get("currentUser");
-        if (currentUser instanceof String) {
-            String user = (String) currentUser;
-            if (!user.isBlank()) {
-                return user;
-            }
-        }
-        return "Massiel";
+    private record ReservationActionResult(ReservationResult reservationResult, String workerThread) {
     }
 }

@@ -108,5 +108,19 @@
     "createdAt": "2026-04-19T00:33:49.109503400Z",
     "expiresAt": "2026-04-19T00:35:49.109503400Z",
     "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1776561694977-1",
+    "username": "usuario1",
+    "zoneName": "General",
+    "seats": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "status": "PURCHASED",
+    "createdAt": "2026-04-19T01:21:34.980178200Z",
+    "expiresAt": "2026-04-19T01:23:34.980178200Z",
+    "ttlMillis": 120000
   }
 ]

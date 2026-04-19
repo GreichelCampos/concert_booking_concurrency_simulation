@@ -5,26 +5,26 @@
       {
         "row": 0,
         "column": 0,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
+        "status": "SOLD",
+        "reservedBy": "usuario1",
+        "reservationId": "RES-1776561694977-1",
+        "updatedAt": "2026-04-19T01:23:06.906194800Z"
       },
       {
         "row": 0,
         "column": 1,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
+        "status": "SOLD",
+        "reservedBy": "usuario1",
+        "reservationId": "RES-1776561694977-1",
+        "updatedAt": "2026-04-19T01:23:06.906194800Z"
       },
       {
         "row": 0,
         "column": 2,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
+        "status": "SOLD",
+        "reservedBy": "usuario1",
+        "reservationId": "RES-1776561694977-1",
+        "updatedAt": "2026-04-19T01:23:06.906194800Z"
       },
       {
         "row": 0,

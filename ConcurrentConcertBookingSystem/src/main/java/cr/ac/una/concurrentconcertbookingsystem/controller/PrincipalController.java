@@ -8,8 +8,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -18,6 +20,9 @@ import javafx.scene.control.Label;
 import javafx.util.Duration;
 
 public class PrincipalController extends Controller implements Initializable {
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     @FXML
     private Button btnHome;
@@ -49,19 +54,95 @@ public class PrincipalController extends Controller implements Initializable {
     private Label basicSoldLabel;
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
-    private Timeline clockTimeline;
+    private Timeline refreshTimeline;
+    private boolean refreshInProgress;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        setActiveMenuButton(btnHome);
-        loadZones();
-        startClock();
+        startRefreshLoop();
     }
 
     @Override
     public void initialize() {
+        setActiveMenuButton(btnHome);
+        refreshDashboardAsync();
+        startRefreshLoop();
+    }
+
+    @FXML
+    private void onActionBtnHome(ActionEvent event) {
+        setActiveMenuButton(btnHome);
+        FlowController.getInstance().goMain();
+    }
+
+    @FXML
+    private void onActionBtnReserve(ActionEvent event) {
+        setActiveMenuButton(btnReserve);
+        FlowController.getInstance().goView("ReservationView");
+    }
+
+    @FXML
+    private void onActionBtnEventLog(ActionEvent event) {
+        setActiveMenuButton(btnEventLog);
+        FlowController.getInstance().goView("EventLogView");
+    }
+
+    private void startRefreshLoop() {
+        if (refreshTimeline != null) {
+            refreshTimeline.stop();
+        }
+
+        refreshTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> refreshDashboardAsync()));
+        refreshTimeline.setCycleCount(Timeline.INDEFINITE);
+        refreshTimeline.play();
+    }
+
+    private void refreshDashboardAsync() {
+        updateDateTime();
+
+        if (refreshInProgress) {
+            return;
+        }
+
+        refreshInProgress = true;
+        CompletableFuture
+                .supplyAsync(tcpClient::getZones)
+                .whenComplete((zones, throwable) -> Platform.runLater(() -> {
+                    refreshInProgress = false;
+                    if (throwable == null && zones != null) {
+                        loadZones(zones);
+                    }
+                }));
+    }
+
+    private void updateDateTime() {
+        LocalDateTime now = LocalDateTime.now();
+        currentDateLabel.setText(now.format(DATE_FORMATTER));
+        currentTimeLabel.setText(now.format(TIME_FORMATTER));
+    }
+
+    private void loadZones(List<Zone> zones) {
+        for (Zone zone : zones) {
+            switch (zone.getName().toUpperCase()) {
+                case "VIP" -> {
+                    vipAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                    vipReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                    vipSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                }
+                case "PREFERENCIAL" -> {
+                    preferentialAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                    preferentialReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                    preferentialSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                }
+                case "GENERAL", "BASICA" -> {
+                    basicAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
+                    basicReservedLabel.setText("Reservados: " + zone.getReservedSeats());
+                    basicSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
+                }
+                default -> {
+                }
+            }
+        }
     }
 
     private void setActiveMenuButton(Button activeButton) {
@@ -88,78 +169,5 @@ public class PrincipalController extends Controller implements Initializable {
                 button.getStyleClass().add("menu-button");
             }
         }
-    }
-
-    private void loadZones() {
-        try {
-            List<Zone> zones = tcpClient.getZones();
-
-            for (Zone zone : zones) {
-                switch (zone.getName().toUpperCase()) {
-                    case "VIP":
-                        vipAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
-                        vipReservedLabel.setText("Reservados: " + zone.getReservedSeats());
-                        vipSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
-                        break;
-                    case "PREFERENCIAL":
-                        preferentialAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
-                        preferentialReservedLabel.setText("Reservados: " + zone.getReservedSeats());
-                        preferentialSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
-                        break;
-                    case "BASICA":
-                    case "GENERAL":
-                        basicAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());
-                        basicReservedLabel.setText("Reservados: " + zone.getReservedSeats());
-                        basicSoldLabel.setText("Vendidos: " + zone.getSoldSeats());
-                        break;
-                    default:
-                        break;
-                }
-            }
-        } catch (IllegalStateException ex) {
-            vipAvailableLabel.setText("Disponibles: N/D");
-            vipReservedLabel.setText("Reservados: N/D");
-            vipSoldLabel.setText("Vendidos: N/D");
-            preferentialAvailableLabel.setText("Disponibles: N/D");
-            preferentialReservedLabel.setText("Reservados: N/D");
-            preferentialSoldLabel.setText("Vendidos: N/D");
-            basicAvailableLabel.setText("Disponibles: N/D");
-            basicReservedLabel.setText("Reservados: N/D");
-            basicSoldLabel.setText("Vendidos: N/D");
-        }
-    }
-
-    private void startClock() {
-        updateDateTime();
-        if (clockTimeline != null) {
-            clockTimeline.stop();
-        }
-        clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateDateTime()));
-        clockTimeline.setCycleCount(Timeline.INDEFINITE);
-        clockTimeline.play();
-    }
-
-    private void updateDateTime() {
-        LocalDateTime now = LocalDateTime.now();
-        currentDateLabel.setText(now.format(DATE_FORMATTER));
-        currentTimeLabel.setText(now.format(TIME_FORMATTER));
-    }
-
-    @FXML
-    private void onActionBtnHome(ActionEvent event) {
-        setActiveMenuButton(btnHome);
-        FlowController.getInstance().goMain();
-    }
-
-    @FXML
-    private void onActionBtnReserve(ActionEvent event) {
-        setActiveMenuButton(btnReserve);
-        FlowController.getInstance().goView("ReservationView");
-    }
-
-    @FXML
-    private void onActionBtnEventLog(ActionEvent event) {
-        setActiveMenuButton(btnEventLog);
-        FlowController.getInstance().goView("EventLogView");
     }
 }

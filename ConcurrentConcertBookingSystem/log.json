@@ -243,5 +243,40 @@
     "date": "18/04/2026",
     "time": "18:35:49",
     "action": "Reserva expirada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558829109-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:19",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:28",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:39",
+    "action": "Intento fallido de inicio de sesión para el usuario Greichel."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:48",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:21:34",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dGeneral, asientos\u003d[A1, A2, A3], reserva\u003dRES-1776561694977-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:23:06",
+    "action": "Compra confirmada: usuario\u003dusuario1, zona\u003dGeneral, asientos\u003d[A1, A2, A3], reserva\u003dRES-1776561694977-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:25:25",
+    "action": "El usuario Massi ingresó al sistema."
   }
 ]
