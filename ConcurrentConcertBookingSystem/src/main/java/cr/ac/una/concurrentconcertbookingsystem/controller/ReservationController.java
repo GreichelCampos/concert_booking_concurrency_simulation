@@ -7,6 +7,8 @@ import cr.ac.una.concurrentconcertbookingsystem.service.ReservationResult;
 import cr.ac.una.concurrentconcertbookingsystem.util.AppContext;
 import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
 import java.net.URL;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -19,6 +21,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javafx.application.Platform;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -27,6 +31,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.util.Duration;
 
 public class ReservationController extends Controller implements Initializable {
 
@@ -43,6 +48,8 @@ public class ReservationController extends Controller implements Initializable {
     @FXML
     private Label reservationStatusLabel;
     @FXML
+    private Label reservationCountdownLabel;
+    @FXML
     private Button selectSeatsButton;
     @FXML
     private Button reserveButton;
@@ -57,12 +64,15 @@ public class ReservationController extends Controller implements Initializable {
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
     private final List<String> selectedSeats = new ArrayList<>();
+    private final Clock countdownClock = Clock.systemDefaultZone();
 
     private boolean hasActiveReservation;
     private boolean operationInProgress;
     private boolean listenersConfigured;
     private boolean suppressZoneListener;
     private String currentReservationId;
+    private Instant currentReservationExpiration;
+    private Timeline reservationCountdownTimeline;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -174,10 +184,7 @@ public class ReservationController extends Controller implements Initializable {
                 ),
                 result -> {
                     if (result.reservationResult().successful()) {
-                        hasActiveReservation = false;
-                        currentReservationId = null;
-                        clearSeatSelection();
-                        reservationStatusLabel.setText("Compra confirmada");
+                        clearInactiveReservationState("Compra confirmada", false);
                     } else {
                         restoreReservationStateFromServer();
                     }
@@ -208,10 +215,7 @@ public class ReservationController extends Controller implements Initializable {
                 ),
                 result -> {
                     if (result.reservationResult().successful()) {
-                        hasActiveReservation = false;
-                        currentReservationId = null;
-                        clearSeatSelection();
-                        reservationStatusLabel.setText("Sin reserva activa");
+                        clearInactiveReservationState("Sin reserva activa", false);
                     } else {
                         restoreReservationStateFromServer();
                     }
@@ -224,6 +228,7 @@ public class ReservationController extends Controller implements Initializable {
 
     @FXML
     private void handleBack(ActionEvent event) {
+        stopReservationCountdown();
         FlowController.getInstance().goView("PrincipalView");
     }
 
@@ -232,10 +237,13 @@ public class ReservationController extends Controller implements Initializable {
         userLabel.setText("Usuario: " + (currentUser == null ? "Sin sesion" : currentUser));
         eventStatusLabel.setText("Evento: ACTIVO");
         reservationStatusLabel.setText("Sin reserva activa");
+        resetReservationCountdownLabel();
         systemMessageLabel.setText("Listo.");
         hasActiveReservation = false;
         operationInProgress = false;
         currentReservationId = null;
+        currentReservationExpiration = null;
+        stopReservationCountdown();
         clearSeatSelection();
     }
 
@@ -283,18 +291,15 @@ public class ReservationController extends Controller implements Initializable {
                 return;
             }
 
-            hasActiveReservation = false;
-            currentReservationId = null;
-            reservationStatusLabel.setText("Sin reserva activa");
+            clearInactiveReservationState("Sin reserva activa", false);
         } catch (IllegalStateException ex) {
-            hasActiveReservation = false;
-            currentReservationId = null;
-            reservationStatusLabel.setText("Sin reserva activa");
+            clearInactiveReservationState("Sin reserva activa", false);
             systemMessageLabel.setText("No fue posible consultar la reserva activa en el servidor.");
         }
     }
 
     private void applyReservationToView(Reservation reservation) {
+        hasActiveReservation = true;
         suppressZoneListener = true;
         try {
             zoneComboBox.setValue(reservation.getZoneName());
@@ -307,6 +312,28 @@ public class ReservationController extends Controller implements Initializable {
         selectedSeatsField.setText(formatSelectedSeats(selectedSeats));
         currentReservationId = reservation.getReservationId();
         reservationStatusLabel.setText(buildReservationStatus(reservation));
+        currentReservationExpiration = reservation.getExpiresInstant();
+        updateReservationCountdownLabel();
+        startReservationCountdown();
+    }
+
+    private void clearInactiveReservationState(String statusMessage, boolean clearZoneSelection) {
+        hasActiveReservation = false;
+        currentReservationId = null;
+        currentReservationExpiration = null;
+        stopReservationCountdown();
+        reservationStatusLabel.setText(statusMessage);
+        resetReservationCountdownLabel();
+        clearSeatSelection();
+
+        if (clearZoneSelection) {
+            suppressZoneListener = true;
+            try {
+                zoneComboBox.setValue(null);
+            } finally {
+                suppressZoneListener = false;
+            }
+        }
     }
 
     private void executeReservationOperation(Supplier<ReservationActionResult> operation,
@@ -348,8 +375,11 @@ public class ReservationController extends Controller implements Initializable {
 
     private String currentUser() {
         Object currentUser = AppContext.getInstance().get("currentUser");
-        if (currentUser instanceof String username && !username.isBlank()) {
-            return username;
+        if (currentUser instanceof String) {
+            String username = (String) currentUser;
+            if (!username.isBlank()) {
+                return username;
+            }
         }
         return null;
     }
@@ -365,6 +395,75 @@ public class ReservationController extends Controller implements Initializable {
         } catch (RuntimeException ex) {
             return "Reserva activa";
         }
+    }
+
+    private void startReservationCountdown() {
+        stopReservationCountdown();
+        if (currentReservationExpiration == null) {
+            resetReservationCountdownLabel();
+            return;
+        }
+
+        updateReservationCountdownLabel();
+        reservationCountdownTimeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), event -> updateReservationCountdownLabel())
+        );
+        reservationCountdownTimeline.setCycleCount(Timeline.INDEFINITE);
+        reservationCountdownTimeline.play();
+    }
+
+    private void stopReservationCountdown() {
+        if (reservationCountdownTimeline != null) {
+            reservationCountdownTimeline.stop();
+            reservationCountdownTimeline = null;
+        }
+    }
+
+    private void updateReservationCountdownLabel() {
+        if (reservationCountdownLabel == null || currentReservationExpiration == null || !hasActiveReservation) {
+            resetReservationCountdownLabel();
+            return;
+        }
+
+        long remainingMillis = Math.max(0L, currentReservationExpiration.toEpochMilli() - Instant.now(countdownClock).toEpochMilli());
+        long remainingSeconds = (remainingMillis + 999L) / 1000L;
+        long minutes = remainingSeconds / 60L;
+        long seconds = remainingSeconds % 60L;
+
+        reservationCountdownLabel.setText(String.format("Tiempo restante: %02d:%02d", minutes, seconds));
+
+        if (remainingMillis <= 0L) {
+            stopReservationCountdown();
+            refreshReservationStateAsync();
+        }
+    }
+
+    private void resetReservationCountdownLabel() {
+        if (reservationCountdownLabel != null) {
+            reservationCountdownLabel.setText("Tiempo restante: --:--");
+        }
+    }
+
+    private void refreshReservationStateAsync() {
+        String currentUser = currentUser();
+        if (operationInProgress || currentUser == null) {
+            return;
+        }
+
+        CompletableFuture
+                .supplyAsync(() -> tcpClient.getActiveReservation(currentUser))
+                .whenComplete((activeReservation, throwable) -> Platform.runLater(() -> {
+                    if (throwable != null) {
+                        resetReservationCountdownLabel();
+                        systemMessageLabel.setText("La reserva llego a su tiempo limite y no se pudo refrescar el estado.");
+                    } else if (activeReservation != null && activeReservation.isPresent()) {
+                        applyReservationToView(activeReservation.get());
+                    } else {
+                        clearInactiveReservationState("Sin reserva activa", false);
+                        systemMessageLabel.setText("La reserva expiro por tiempo limite.");
+                    }
+                    updateButtonsState();
+                }));
     }
 
     private String formatResultMessage(ReservationActionResult result) {
@@ -388,6 +487,22 @@ public class ReservationController extends Controller implements Initializable {
         backButton.setDisable(operationInProgress);
     }
 
-    private record ReservationActionResult(ReservationResult reservationResult, String workerThread) {
+    private static final class ReservationActionResult {
+
+        private final ReservationResult reservationResult;
+        private final String workerThread;
+
+        private ReservationActionResult(ReservationResult reservationResult, String workerThread) {
+            this.reservationResult = reservationResult;
+            this.workerThread = workerThread;
+        }
+
+        private ReservationResult reservationResult() {
+            return reservationResult;
+        }
+
+        private String workerThread() {
+            return workerThread;
+        }
     }
 }
