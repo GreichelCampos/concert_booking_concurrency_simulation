@@ -229,6 +229,36 @@ public class Seat implements Serializable {
         }
     }
 
-    public record SeatState(SeatStatus status, String reservedBy, String reservationId, String updatedAt) {
+    public static class SeatState implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        private final SeatStatus status;
+        private final String reservedBy;
+        private final String reservationId;
+        private final String updatedAt;
+
+        public SeatState(SeatStatus status, String reservedBy, String reservationId, String updatedAt) {
+            this.status = status;
+            this.reservedBy = reservedBy;
+            this.reservationId = reservationId;
+            this.updatedAt = updatedAt;
+        }
+
+        public SeatStatus status() {
+            return status;
+        }
+
+        public String reservedBy() {
+            return reservedBy;
+        }
+
+        public String reservationId() {
+            return reservationId;
+        }
+
+        public String updatedAt() {
+            return updatedAt;
+        }
     }
 }

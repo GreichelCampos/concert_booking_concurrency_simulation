@@ -609,16 +609,18 @@ public class ReservationManager implements AutoCloseable {
     }
 
     private String resolveInactiveReservationMessage(ReservationStatus status) {
-        return switch (status) {
-            case PURCHASED ->
-                "La reserva ya fue confirmada como compra.";
-            case CANCELLED ->
-                "La reserva ya fue cancelada.";
-            case EXPIRED ->
-                "La reserva ya expiro.";
-            case ACTIVE ->
-                "La reserva se mantiene activa.";
-        };
+        switch (status) {
+            case PURCHASED:
+                return "La reserva ya fue confirmada como compra.";
+            case CANCELLED:
+                return "La reserva ya fue cancelada.";
+            case EXPIRED:
+                return "La reserva ya expiro.";
+            case ACTIVE:
+                return "La reserva se mantiene activa.";
+            default:
+                return "La reserva ya no se encuentra activa.";
+        }
     }
 
     private ThreadFactory createTtlThreadFactory() {

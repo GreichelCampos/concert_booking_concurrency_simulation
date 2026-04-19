@@ -23,7 +23,6 @@ public class PrincipalController extends Controller implements Initializable {
     private Button btnHome;
     @FXML
     private Button btnReserve;
-    private Button btnBitacoraEvento;
     @FXML
     private Button btnEventLog;
     @FXML

@@ -12,12 +12,13 @@ import javafx.scene.control.ToggleGroup;
  */
 public final class BindingUtils {
 
-    static ChangeListener<Toggle> changeListener = (ObservableValue<? extends Toggle> observable, Toggle oldValue, Toggle newValue) -> {
+    private static ChangeListener<Toggle> changeListener = (ObservableValue<? extends Toggle> observable, Toggle oldValue, Toggle newValue) -> {
     };
 
     private BindingUtils() {
     }
 
+    @SuppressWarnings("unchecked")
     public static <T> void bindToggleGroupToProperty(final ToggleGroup toggleGroup, final ObjectProperty<T> property) {
         // Check all toggles for required user data
         toggleGroup.getToggles().forEach(toggle -> {

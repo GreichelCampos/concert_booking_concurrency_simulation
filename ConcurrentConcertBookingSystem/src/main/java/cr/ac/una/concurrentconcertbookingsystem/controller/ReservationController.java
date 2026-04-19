@@ -514,8 +514,11 @@ public class ReservationController extends Controller implements Initializable {
 
     private String resolveCurrentUser() {
         Object currentUser = AppContext.getInstance().get("currentUser");
-        if (currentUser instanceof String user && !user.isBlank()) {
-            return user;
+        if (currentUser instanceof String) {
+            String user = (String) currentUser;
+            if (!user.isBlank()) {
+                return user;
+            }
         }
         return "Massiel";
     }

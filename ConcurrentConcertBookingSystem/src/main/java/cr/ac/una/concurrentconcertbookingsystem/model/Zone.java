@@ -264,6 +264,30 @@ public class Zone implements Serializable {
         return total;
     }
 
-    private record SeatCoordinate(String id, int row, int column) {
+    private static class SeatCoordinate implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        private final String id;
+        private final int row;
+        private final int column;
+
+        public SeatCoordinate(String id, int row, int column) {
+            this.id = id;
+            this.row = row;
+            this.column = column;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        public int row() {
+            return row;
+        }
+
+        public int column() {
+            return column;
+        }
     }
 }

@@ -63,8 +63,8 @@ public class FlowController {
 
     public void InitializeFlow(Stage stage, ResourceBundle idioma) {
         getInstance();
-        this.mainStage = stage;
-        this.idioma = idioma;
+        mainStage = stage;
+        FlowController.idioma = idioma;
     }
 
 private FXMLLoader getLoader(String name) {
@@ -73,7 +73,7 @@ private FXMLLoader getLoader(String name) {
         synchronized (FlowController.class) {
             if (loader == null) {
                 try {
-                    loader = new FXMLLoader(App.class.getResource("view/" + name + ".fxml"), this.idioma);
+                    loader = new FXMLLoader(App.class.getResource("view/" + name + ".fxml"), idioma);
                     loader.load();
                     loaders.put(name, loader);
                 } catch (Exception ex) {
@@ -88,10 +88,10 @@ private FXMLLoader getLoader(String name) {
 
 public void goMain() {
     try {
-        this.mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), this.idioma)));
-        MFXThemeManager.addOn(this.mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
+        mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), idioma)));
+        MFXThemeManager.addOn(mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
         configureMainStage();
-        this.mainStage.show();
+        mainStage.show();
     } catch (IOException ex) {
         ex.printStackTrace();
     }
@@ -99,15 +99,15 @@ public void goMain() {
 
     public void goViewOnMainStage(String viewName) {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + viewName + ".fxml"), this.idioma);
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + viewName + ".fxml"), idioma);
             Parent root = loader.load();
             Controller controller = loader.getController();
-            controller.setStage(this.mainStage);
+            controller.setStage(mainStage);
             controller.initialize();
-            this.mainStage.setScene(new Scene(root));
-            MFXThemeManager.addOn(this.mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
+            mainStage.setScene(new Scene(root));
+            MFXThemeManager.addOn(mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
             configureMainStage();
-            this.mainStage.show();
+            mainStage.show();
         } catch (IOException ex) {
             ex.printStackTrace();
         }
@@ -135,7 +135,7 @@ public void goView(String viewName, String location, String accion) {
 
     Stage stage = controller.getStage();
     if (stage == null) {
-        stage = this.mainStage;
+        stage = mainStage;
         controller.setStage(stage);
     }
 
@@ -275,7 +275,7 @@ public void goView(String viewName, String location, String accion) {
     }
 
     public void limpiarLoader(String view) {
-        this.loaders.remove(view);
+        loaders.remove(view);
     }
 
     public static void setIdioma(ResourceBundle idioma) {
@@ -283,21 +283,21 @@ public void goView(String viewName, String location, String accion) {
     }
 
     public void initialize() {
-        this.loaders.clear();
+        loaders.clear();
     }
 
     public void salir() {
-        this.mainStage.close();
+        mainStage.close();
     }
 
     private void configureMainStage() {
         Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
-        this.mainStage.setMinWidth(1100);
-        this.mainStage.setMinHeight(720);
-        this.mainStage.setX(visualBounds.getMinX());
-        this.mainStage.setY(visualBounds.getMinY());
-        this.mainStage.setWidth(visualBounds.getWidth());
-        this.mainStage.setHeight(visualBounds.getHeight());
-        this.mainStage.setMaximized(true);
+        mainStage.setMinWidth(1100);
+        mainStage.setMinHeight(720);
+        mainStage.setX(visualBounds.getMinX());
+        mainStage.setY(visualBounds.getMinY());
+        mainStage.setWidth(visualBounds.getWidth());
+        mainStage.setHeight(visualBounds.getHeight());
+        mainStage.setMaximized(true);
     }
 }

@@ -36,6 +36,7 @@ public class AppContext {
         return INSTANCE;
     }
 
+    @SuppressWarnings("unused")
     private void cargarPropiedades() {
         try {
             FileInputStream configFile;

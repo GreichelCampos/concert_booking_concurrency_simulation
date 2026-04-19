@@ -2,7 +2,6 @@ package cr.ac.una.concurrentconcertbookingsystem.network;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
-import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
 import cr.ac.una.concurrentconcertbookingsystem.service.AuthResult;
 import cr.ac.una.concurrentconcertbookingsystem.service.ConcurrentLog;
 import cr.ac.una.concurrentconcertbookingsystem.service.ReservationManager;
@@ -84,7 +83,7 @@ public class ConcertBookingServer {
             acceptThread.start();
         } catch (BindException ex) {
             embeddedServerStarted = false;
-            System.out.println("El puerto TCP " + port + " ya está en uso. Se asumirá que otro servidor ya está activo.");
+            System.out.println("El puerto TCP " + port + " ya esta en uso. Se asumira que otro servidor ya esta activo.");
         } catch (IOException ex) {
             throw new IllegalStateException("No fue posible iniciar el servidor TCP.", ex);
         }
@@ -120,11 +119,11 @@ public class ConcertBookingServer {
                 requestExecutor.execute(() -> handleClient(clientSocket));
             } catch (SocketException ex) {
                 if (running.get()) {
-                    concurrentLog.append("El servidor TCP sufrió una interrupción inesperada: " + ex.getMessage());
+                    concurrentLog.append("El servidor TCP sufrio una interrupcion inesperada: " + ex.getMessage());
                 }
                 return;
             } catch (IOException ex) {
-                concurrentLog.append("Error al aceptar una conexión TCP: " + ex.getMessage());
+                concurrentLog.append("Error al aceptar una conexion TCP: " + ex.getMessage());
             }
         }
     }
@@ -137,24 +136,24 @@ public class ConcertBookingServer {
             Object incoming = input.readObject();
 
             Respuesta response;
-            if (incoming instanceof ClientRequest request) {
-                response = processRequest(request);
+            if (incoming instanceof ClientRequest) {
+                response = processRequest((ClientRequest) incoming);
             } else {
-                response = failure("La solicitud TCP recibida no es válida.");
+                response = failure("La solicitud TCP recibida no es valida.");
             }
 
             output.writeObject(response);
             output.flush();
         } catch (EOFException ignored) {
-            // El cliente cerró la conexión sin enviar datos completos.
+            // El cliente cerro la conexion sin enviar datos completos.
         } catch (IOException | ClassNotFoundException ex) {
-            concurrentLog.append("Error al procesar una conexión TCP: " + ex.getMessage());
+            concurrentLog.append("Error al procesar una conexion TCP: " + ex.getMessage());
         }
     }
 
     private Respuesta processRequest(ClientRequest request) {
         if (request == null || request.getType() == null) {
-            return failure("La solicitud no especifica una operación válida.");
+            return failure("La solicitud no especifica una operacion valida.");
         }
 
         if (request.getType() != RequestType.CHECK_USER_EXISTS
@@ -163,19 +162,30 @@ public class ConcertBookingServer {
             reservationManager.releaseExpiredReservations();
         }
 
-        return switch (request.getType()) {
-            case CHECK_USER_EXISTS -> handleCheckUserExists(request);
-            case AUTHENTICATE_OR_REGISTER -> handleAuthenticate(request);
-            case GET_ZONES -> success("Zonas consultadas correctamente.", "zones",
-                    new ArrayList<>(reservationManager.getZoneSnapshots()));
-            case GET_ZONE -> handleGetZone(request);
-            case GET_ACTIVE_RESERVATION -> handleGetActiveReservation(request);
-            case RESERVE_SEATS -> handleReserve(request);
-            case CONFIRM_PURCHASE -> handleConfirmPurchase(request);
-            case CANCEL_RESERVATION -> handleCancelReservation(request);
-            case GET_LOGS -> success("Bitácora consultada correctamente.", "logs",
-                    new ArrayList<LogEntry>(concurrentLog.getEntriesNewestFirst()));
-        };
+        switch (request.getType()) {
+            case CHECK_USER_EXISTS:
+                return handleCheckUserExists(request);
+            case AUTHENTICATE_OR_REGISTER:
+                return handleAuthenticate(request);
+            case GET_ZONES:
+                return success("Zonas consultadas correctamente.", "zones",
+                        new ArrayList<>(reservationManager.getZoneSnapshots()));
+            case GET_ZONE:
+                return handleGetZone(request);
+            case GET_ACTIVE_RESERVATION:
+                return handleGetActiveReservation(request);
+            case RESERVE_SEATS:
+                return handleReserve(request);
+            case CONFIRM_PURCHASE:
+                return handleConfirmPurchase(request);
+            case CANCEL_RESERVATION:
+                return handleCancelReservation(request);
+            case GET_LOGS:
+                return success("Bitacora consultada correctamente.", "logs",
+                        new ArrayList<LogEntry>(concurrentLog.getEntriesNewestFirst()));
+            default:
+                return failure("La solicitud no especifica una operacion valida.");
+        }
     }
 
     private Respuesta handleCheckUserExists(ClientRequest request) {

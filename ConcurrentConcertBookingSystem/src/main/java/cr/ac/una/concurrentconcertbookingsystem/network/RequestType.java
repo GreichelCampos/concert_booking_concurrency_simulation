@@ -1,8 +1,6 @@
 package cr.ac.una.concurrentconcertbookingsystem.network;
 
-import java.io.Serializable;
-
-public enum RequestType implements Serializable {
+public enum RequestType {
     CHECK_USER_EXISTS,
     AUTHENTICATE_OR_REGISTER,
     GET_ZONES,

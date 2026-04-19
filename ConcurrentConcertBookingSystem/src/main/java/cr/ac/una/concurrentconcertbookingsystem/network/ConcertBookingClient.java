@@ -45,7 +45,7 @@ public class ConcertBookingClient {
                 .add("username", username));
         validateResponse(response);
         Object exists = response.getResultado("exists");
-        return exists instanceof Boolean bool && bool;
+        return exists instanceof Boolean && (Boolean) exists;
     }
 
     public AuthClientResult authenticateOrRegister(String username, String password) {
@@ -145,11 +145,11 @@ public class ConcertBookingClient {
                 output.flush();
 
                 Object response = input.readObject();
-                if (response instanceof Respuesta respuesta) {
-                    return respuesta;
+                if (response instanceof Respuesta) {
+                    return (Respuesta) response;
                 }
 
-                throw new IllegalStateException("El servidor respondió con un formato inválido.");
+                throw new IllegalStateException("El servidor respondio con un formato invalido.");
             }
         } catch (IOException ex) {
             throw new IllegalStateException("No fue posible conectar con el servidor TCP.", ex);
@@ -158,7 +158,19 @@ public class ConcertBookingClient {
         }
     }
 
-    public record AuthClientResult(boolean successful, String message, boolean newlyRegistered, User user) {
+    public static class AuthClientResult {
+
+        private final boolean successful;
+        private final String message;
+        private final boolean newlyRegistered;
+        private final User user;
+
+        public AuthClientResult(boolean successful, String message, boolean newlyRegistered, User user) {
+            this.successful = successful;
+            this.message = message;
+            this.newlyRegistered = newlyRegistered;
+            this.user = user;
+        }
 
         public static AuthClientResult success(String message, boolean newlyRegistered, User user) {
             return new AuthClientResult(true, message, newlyRegistered, user);
@@ -166,6 +178,22 @@ public class ConcertBookingClient {
 
         public static AuthClientResult failure(String message) {
             return new AuthClientResult(false, message, false, null);
+        }
+
+        public boolean successful() {
+            return successful;
+        }
+
+        public String message() {
+            return message;
+        }
+
+        public boolean newlyRegistered() {
+            return newlyRegistered;
+        }
+
+        public User user() {
+            return user;
         }
     }
 }

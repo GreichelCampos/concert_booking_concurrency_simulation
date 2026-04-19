@@ -39,16 +39,18 @@ public class ZoneFileService {
     }
 
     private Path getZoneFile(String zoneName) {
-        return switch (zoneName.toUpperCase()) {
-            case "VIP" ->
-                VIP_FILE;
-            case "PREFERENCIAL" ->
-                PREFERENTIAL_FILE;
-            case "BASICA", "GENERAL" ->
-                BASIC_FILE;
-            default ->
+        String normalizedZoneName = zoneName.toUpperCase();
+        switch (normalizedZoneName) {
+            case "VIP":
+                return VIP_FILE;
+            case "PREFERENCIAL":
+                return PREFERENTIAL_FILE;
+            case "BASICA":
+            case "GENERAL":
+                return BASIC_FILE;
+            default:
                 throw new IllegalArgumentException("Zona no valida: " + zoneName);
-        };
+        }
     }
 
     private void ensureFileExists() {
