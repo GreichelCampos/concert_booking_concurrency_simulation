@@ -54,47 +54,93 @@ public class PrincipalController extends Controller implements Initializable {
     private Label basicSoldLabel;
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
-    private Timeline refreshTimeline;
+    private Timeline clockTimeline;
     private boolean refreshInProgress;
+    private boolean initialized;
+    private boolean navigationInProgress;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        startRefreshLoop();
+        initializeDashboard();
     }
 
     @Override
     public void initialize() {
+        initializeDashboard();
+    }
+
+    private void initializeDashboard() {
+        if (initialized) {
+            return;
+        }
+
+        initialized = true;
         setActiveMenuButton(btnHome);
+        updateDateTime();
+        setLoadingZoneLabels();
         refreshDashboardAsync();
-        startRefreshLoop();
+        startClockLoop();
     }
 
     @FXML
     private void onActionBtnHome(ActionEvent event) {
         setActiveMenuButton(btnHome);
+        refreshDashboardAsync();
+        stopClockLoop();
         FlowController.getInstance().goMain();
     }
 
     @FXML
     private void onActionBtnReserve(ActionEvent event) {
+        if (navigationInProgress) {
+            return;
+        }
+        navigationInProgress = true;
+        disableMenuButtons(true);
         setActiveMenuButton(btnReserve);
         FlowController.getInstance().goView("ReservationView");
+        Platform.runLater(() -> {
+            disableMenuButtons(false);
+            navigationInProgress = false;
+        });
     }
 
     @FXML
     private void onActionBtnEventLog(ActionEvent event) {
+        if (navigationInProgress) {
+            return;
+        }
+        navigationInProgress = true;
+        disableMenuButtons(true);
         setActiveMenuButton(btnEventLog);
         FlowController.getInstance().goView("EventLogView");
+        Platform.runLater(() -> {
+            disableMenuButtons(false);
+            navigationInProgress = false;
+        });
     }
 
-    private void startRefreshLoop() {
-        if (refreshTimeline != null) {
-            refreshTimeline.stop();
+    private void startClockLoop() {
+        if (clockTimeline != null) {
+            clockTimeline.stop();
         }
 
-        refreshTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> refreshDashboardAsync()));
-        refreshTimeline.setCycleCount(Timeline.INDEFINITE);
-        refreshTimeline.play();
+        clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateDateTime()));
+        clockTimeline.setCycleCount(Timeline.INDEFINITE);
+        clockTimeline.play();
+    }
+
+    private void stopClockLoop() {
+        if (clockTimeline != null) {
+            clockTimeline.stop();
+            clockTimeline = null;
+        }
+    }
+
+    private void disableMenuButtons(boolean disabled) {
+        btnHome.setDisable(disabled);
+        btnReserve.setDisable(disabled);
+        btnEventLog.setDisable(disabled);
     }
 
     private void refreshDashboardAsync() {
@@ -111,6 +157,8 @@ public class PrincipalController extends Controller implements Initializable {
                     refreshInProgress = false;
                     if (throwable == null && zones != null) {
                         loadZones(zones);
+                    } else {
+                        setUnavailableZoneLabels();
                     }
                 }));
     }
@@ -119,6 +167,30 @@ public class PrincipalController extends Controller implements Initializable {
         LocalDateTime now = LocalDateTime.now();
         currentDateLabel.setText(now.format(DATE_FORMATTER));
         currentTimeLabel.setText(now.format(TIME_FORMATTER));
+    }
+
+    private void setLoadingZoneLabels() {
+        vipAvailableLabel.setText("Disponibles: cargando...");
+        vipReservedLabel.setText("Reservados: cargando...");
+        vipSoldLabel.setText("Vendidos: cargando...");
+        preferentialAvailableLabel.setText("Disponibles: cargando...");
+        preferentialReservedLabel.setText("Reservados: cargando...");
+        preferentialSoldLabel.setText("Vendidos: cargando...");
+        basicAvailableLabel.setText("Disponibles: cargando...");
+        basicReservedLabel.setText("Reservados: cargando...");
+        basicSoldLabel.setText("Vendidos: cargando...");
+    }
+
+    private void setUnavailableZoneLabels() {
+        vipAvailableLabel.setText("Disponibles: --");
+        vipReservedLabel.setText("Reservados: --");
+        vipSoldLabel.setText("Vendidos: --");
+        preferentialAvailableLabel.setText("Disponibles: --");
+        preferentialReservedLabel.setText("Reservados: --");
+        preferentialSoldLabel.setText("Vendidos: --");
+        basicAvailableLabel.setText("Disponibles: --");
+        basicReservedLabel.setText("Reservados: --");
+        basicSoldLabel.setText("Vendidos: --");
     }
 
     private void loadZones(List<Zone> zones) {

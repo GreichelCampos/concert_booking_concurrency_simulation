@@ -4,7 +4,9 @@ import cr.ac.una.concurrentconcertbookingsystem.App;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.ResourceBundle;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.animation.PauseTransition;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.effect.Effect;
@@ -24,6 +26,9 @@ import javafx.scene.layout.AnchorPane;
 import javafx.stage.StageStyle;
 import javafx.stage.Screen;
 import javafx.geometry.Rectangle2D;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.util.Duration;
 
 /**
  *
@@ -86,12 +91,22 @@ private FXMLLoader getLoader(String name) {
     return loader;
 }
 
+public void preloadView(String viewName) {
+    getLoader(viewName);
+}
+
+public void preloadCenterViews() {
+    preloadView("ReservationView");
+    preloadView("EventLogView");
+}
+
 public void goMain() {
     try {
         mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), idioma)));
         MFXThemeManager.addOn(mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
         configureMainStage();
         mainStage.show();
+        Platform.runLater(this::preloadCenterViews);
     } catch (IOException ex) {
         ex.printStackTrace();
     }
@@ -122,42 +137,55 @@ public void goMain() {
     }
 
 public void goView(String viewName, String location, String accion) {
-    FXMLLoader loader = getLoader(viewName);
-
-    if (loader == null) {
-        System.out.println("No se pudo cargar la vista: " + viewName);
+    if (!"Center".equals(location)) {
         return;
     }
 
-    Controller controller = loader.getController();
-    controller.setAction(accion);
-    controller.initialize();
-
-    Stage stage = controller.getStage();
-    if (stage == null) {
-        stage = mainStage;
-        controller.setStage(stage);
+    VBox vBox = getMainCenterContainer();
+    if (vBox == null) {
+        System.out.println("No se pudo ubicar el centro principal.");
+        return;
     }
 
-    switch (location) {
-        case "Center":
-            AnchorPane root = (AnchorPane) stage.getScene().getRoot();
-            BorderPane borderPane = (BorderPane) root.getChildren().get(0);
-            VBox vBox = (VBox) borderPane.getCenter();
-            vBox.getChildren().clear();
-            vBox.getChildren().add(loader.getRoot());
-            break;
-        case "Top":
-            break;
-        case "Bottom":
-            break;
-        case "Right":
-            break;
-        case "Left":
-            break;
-        default:
-            break;
+    vBox.getChildren().setAll(createLoadingView());
+
+    PauseTransition delay = new PauseTransition(Duration.millis(80));
+    delay.setOnFinished(event -> {
+        FXMLLoader loader = getLoader(viewName);
+
+        if (loader == null) {
+            System.out.println("No se pudo cargar la vista: " + viewName);
+            return;
+        }
+
+        Controller controller = loader.getController();
+        controller.setAction(accion);
+        controller.setStage(mainStage);
+        Parent viewRoot = loader.getRoot();
+        vBox.getChildren().setAll(viewRoot);
+        controller.initialize();
+    });
+    delay.play();
+}
+
+private VBox getMainCenterContainer() {
+    if (mainStage == null || mainStage.getScene() == null) {
+        return null;
     }
+
+    AnchorPane root = (AnchorPane) mainStage.getScene().getRoot();
+    BorderPane borderPane = (BorderPane) root.getChildren().get(0);
+    return (VBox) borderPane.getCenter();
+}
+
+private VBox createLoadingView() {
+    Label label = new Label("Cargando modulo...");
+    label.getStyleClass().add("content-title");
+
+    VBox loadingBox = new VBox(label);
+    loadingBox.getStyleClass().add("content-area");
+    loadingBox.setAlignment(Pos.CENTER);
+    return loadingBox;
 }
 
     public void goViewInStage(String viewName, Stage stage) {

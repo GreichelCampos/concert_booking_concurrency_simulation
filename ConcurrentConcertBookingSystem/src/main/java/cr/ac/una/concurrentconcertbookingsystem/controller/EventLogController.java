@@ -4,7 +4,10 @@ import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
 import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
 import cr.ac.una.concurrentconcertbookingsystem.util.Mensaje;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.concurrent.CompletableFuture;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -37,11 +40,21 @@ public class EventLogController extends Controller implements Initializable {
 
     @Override
     public void initialize() {
-        try {
-            tbBitacora.setItems(FXCollections.observableArrayList(tcpClient.getLogs()));
-        } catch (IllegalStateException ex) {
-            tbBitacora.setItems(FXCollections.observableArrayList());
-            mensaje.showModal(Alert.AlertType.ERROR, "Bitácora", getStage(), ex.getMessage());
+        tbBitacora.setItems(FXCollections.observableArrayList());
+        CompletableFuture
+                .supplyAsync(tcpClient::getLogs)
+                .whenComplete((logs, throwable) -> Platform.runLater(() -> loadLogsResult(logs, throwable)));
+    }
+
+    private void loadLogsResult(List<LogEntry> logs, Throwable throwable) {
+        if (throwable == null && logs != null) {
+            tbBitacora.setItems(FXCollections.observableArrayList(logs));
+            return;
         }
+
+        tbBitacora.setItems(FXCollections.observableArrayList());
+        Throwable cause = throwable == null || throwable.getCause() == null ? throwable : throwable.getCause();
+        String message = cause == null ? "No fue posible cargar la bitacora." : cause.getMessage();
+        mensaje.showModal(Alert.AlertType.ERROR, "Bitacora", getStage(), message);
     }
 }

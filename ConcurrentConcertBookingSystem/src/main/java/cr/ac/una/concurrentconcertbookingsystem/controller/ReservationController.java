@@ -89,8 +89,8 @@ public class ReservationController extends Controller implements Initializable {
     @Override
     public void initialize() {
         configureInitialState();
-        loadZonesFromServer();
-        restoreReservationStateFromServer();
+        loadFallbackZones();
+        loadInitialReservationDataAsync();
         updateButtonsState();
     }
 
@@ -274,6 +274,46 @@ public class ReservationController extends Controller implements Initializable {
             zoneComboBox.setItems(FXCollections.observableArrayList("VIP", "Preferencial", "General"));
             systemMessageLabel.setText("No fue posible consultar las zonas del servidor.");
         }
+    }
+
+    private void loadFallbackZones() {
+        zoneComboBox.setItems(FXCollections.observableArrayList("VIP", "Preferencial", "General"));
+        systemMessageLabel.setText("Cargando informacion de reservas...");
+    }
+
+    private void loadInitialReservationDataAsync() {
+        String currentUser = currentUser();
+        CompletableFuture
+                .supplyAsync(() -> fetchInitialReservationData(currentUser))
+                .whenComplete((data, throwable) -> Platform.runLater(() -> {
+                    if (throwable != null || data == null) {
+                        systemMessageLabel.setText("No fue posible consultar el estado inicial del servidor.");
+                        updateButtonsState();
+                        return;
+                    }
+
+                    zoneComboBox.setItems(FXCollections.observableArrayList(data.zones()));
+
+                    if (data.activeReservation().isPresent()) {
+                        hasActiveReservation = true;
+                        applyReservationToView(data.activeReservation().get());
+                    } else {
+                        clearInactiveReservationState("Sin reserva activa", false);
+                    }
+
+                    systemMessageLabel.setText("Listo.");
+                    updateButtonsState();
+                }));
+    }
+
+    private InitialReservationData fetchInitialReservationData(String currentUser) {
+        List<String> zones = tcpClient.getZones().stream()
+                .map(Zone::getName)
+                .toList();
+        Optional<Reservation> activeReservation = currentUser == null
+                ? Optional.empty()
+                : tcpClient.getActiveReservation(currentUser);
+        return new InitialReservationData(zones, activeReservation);
     }
 
     private void restoreReservationStateFromServer() {
@@ -518,6 +558,25 @@ public class ReservationController extends Controller implements Initializable {
 
         private String workerThread() {
             return workerThread;
+        }
+    }
+
+    private static final class InitialReservationData {
+
+        private final List<String> zones;
+        private final Optional<Reservation> activeReservation;
+
+        private InitialReservationData(List<String> zones, Optional<Reservation> activeReservation) {
+            this.zones = zones == null || zones.isEmpty() ? List.of("VIP", "Preferencial", "General") : zones;
+            this.activeReservation = activeReservation == null ? Optional.empty() : activeReservation;
+        }
+
+        private List<String> zones() {
+            return zones;
+        }
+
+        private Optional<Reservation> activeReservation() {
+            return activeReservation;
         }
     }
 }
