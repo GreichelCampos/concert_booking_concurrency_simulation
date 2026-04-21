@@ -1,22 +1,22 @@
 .mainFxmlClass,
 #AnchorPane,
 .root {
-    -fx-background-color: #eef3ff;
+    -fx-background-color: #fdf6fb;
     -fx-font-family: "Segoe UI", "Arial", sans-serif;
 }
 
 .main-container {
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 46%, rgba(88, 178, 255, 0.10), transparent 58%),
-        radial-gradient(center 0% 100%, radius 40%, rgba(137, 103, 255, 0.08), transparent 56%),
-        linear-gradient(to bottom right, #fbfcff, #edf3ff);
+        radial-gradient(center 100% 0%, radius 46%, rgba(255, 199, 214, 0.17), transparent 58%),
+        radial-gradient(center 0% 100%, radius 40%, rgba(203, 187, 255, 0.15), transparent 56%),
+        linear-gradient(to bottom right, #fffaf9, #f8f1ff);
 }
 
 .sidebar {
     -fx-background-color:
-        radial-gradient(center 0% 0%, radius 60%, rgba(88, 178, 255, 0.12), transparent 58%),
-        radial-gradient(center 100% 100%, radius 65%, rgba(137, 103, 255, 0.10), transparent 56%),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.98), rgba(241, 246, 255, 0.96));
+        radial-gradient(center 0% 0%, radius 60%, rgba(255, 210, 219, 0.22), transparent 58%),
+        radial-gradient(center 100% 100%, radius 65%, rgba(211, 194, 255, 0.18), transparent 56%),
+        linear-gradient(to bottom, rgba(255, 252, 250, 0.98), rgba(252, 244, 255, 0.97));
     -fx-pref-width: 320px;
     -fx-min-width: 320px;
     -fx-max-width: 320px;
@@ -27,10 +27,10 @@
 }
 
 .sidebar-badge {
-    -fx-background-color: linear-gradient(to right, rgba(76, 187, 255, 0.16), rgba(143, 92, 255, 0.16));
+    -fx-background-color: linear-gradient(to right, rgba(255, 210, 221, 0.42), rgba(214, 191, 255, 0.38));
     -fx-background-radius: 999px;
     -fx-padding: 7px 14px 7px 14px;
-    -fx-text-fill: #355d97;
+    -fx-text-fill: #8c5b86;
     -fx-font-size: 11px;
     -fx-font-weight: 900;
 }
@@ -38,38 +38,38 @@
 .sidebar-title {
     -fx-font-size: 28px;
     -fx-font-weight: 900;
-    -fx-text-fill: #1e315d;
+    -fx-text-fill: #5b437a;
 }
 
 .sidebar-subtitle {
     -fx-font-size: 12.5px;
-    -fx-text-fill: #6d7ca0;
+    -fx-text-fill: #887596;
 }
 
 .sidebar-panel {
-    -fx-background-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.98), rgba(242, 246, 255, 0.96));
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 251, 249, 0.98), rgba(249, 242, 255, 0.97));
     -fx-background-radius: 22px;
     -fx-border-radius: 22px;
-    -fx-border-color: #e2eafb;
+    -fx-border-color: #f0dff0;
     -fx-border-width: 1px;
     -fx-padding: 18px;
     -fx-effect: dropshadow(gaussian, rgba(58, 77, 129, 0.10), 20, 0.16, 0, 5);
 }
 
 .sidebar-panel-title {
-    -fx-text-fill: #102f65;
+    -fx-text-fill: #654b7f;
     -fx-font-size: 13px;
     -fx-font-weight: 900;
 }
 
 .sidebar-panel-text {
-    -fx-text-fill: #66779a;
+    -fx-text-fill: #8b7a98;
     -fx-font-size: 12.5px;
 }
 
 .menu-button {
-    -fx-background-color: rgba(255, 255, 255, 0.72);
-    -fx-text-fill: #2c4162;
+    -fx-background-color: rgba(255, 250, 249, 0.84);
+    -fx-text-fill: #694f78;
     -fx-font-size: 14px;
     -fx-font-weight: 800;
     -fx-alignment: CENTER-LEFT;
@@ -80,24 +80,24 @@
     -fx-padding: 0 18px 0 18px;
     -fx-cursor: hand;
     -fx-pref-height: 58px;
-    -fx-border-color: rgba(223, 232, 250, 0.98);
+    -fx-border-color: rgba(238, 221, 242, 0.98);
     -fx-border-width: 1px;
 }
 
 .menu-button:hover {
-    -fx-background-color: linear-gradient(to right, rgba(76, 187, 255, 0.12), rgba(143, 92, 255, 0.14));
-    -fx-text-fill: #22365d;
-    -fx-effect: dropshadow(gaussian, rgba(93, 122, 255, 0.14), 16, 0.15, 0, 3);
+    -fx-background-color: linear-gradient(to right, rgba(255, 218, 226, 0.55), rgba(216, 198, 255, 0.52));
+    -fx-text-fill: #5d456f;
+    -fx-effect: dropshadow(gaussian, rgba(181, 131, 207, 0.16), 16, 0.15, 0, 3);
 }
 
 .menu-button:pressed {
-    -fx-background-color: rgba(206, 219, 255, 0.92);
+    -fx-background-color: rgba(241, 225, 246, 0.96);
 }
 
 .menu-button-active {
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 72%, rgba(255, 255, 255, 0.18), transparent 58%),
-        linear-gradient(to right, #46c8ff, #6d7eff 55%, #af57ff);
+        radial-gradient(center 100% 0%, radius 72%, rgba(255, 255, 255, 0.20), transparent 58%),
+        linear-gradient(to right, #f3a4b7, #c2a6f7 55%, #b87ae0);
     -fx-text-fill: white;
     -fx-font-size: 14px;
     -fx-font-weight: 900;
@@ -109,7 +109,7 @@
     -fx-padding: 0 18px 0 18px;
     -fx-cursor: hand;
     -fx-pref-height: 58px;
-    -fx-effect: dropshadow(gaussian, rgba(99, 114, 255, 0.28), 22, 0.22, 0, 7);
+    -fx-effect: dropshadow(gaussian, rgba(177, 121, 196, 0.28), 22, 0.22, 0, 7);
 }
 
 .menu-button-active:hover {
@@ -118,20 +118,20 @@
 
 .content-area {
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 42%, rgba(88, 178, 255, 0.10), transparent 58%),
-        radial-gradient(center 0% 100%, radius 40%, rgba(137, 103, 255, 0.08), transparent 56%),
-        linear-gradient(to bottom right, rgba(251, 252, 255, 0.98), rgba(239, 244, 255, 0.98));
+        radial-gradient(center 100% 0%, radius 42%, rgba(255, 211, 221, 0.18), transparent 58%),
+        radial-gradient(center 0% 100%, radius 40%, rgba(213, 194, 255, 0.14), transparent 56%),
+        linear-gradient(to bottom right, rgba(255, 250, 248, 0.98), rgba(249, 243, 255, 0.98));
 }
 
 .content-title {
     -fx-font-size: 34px;
     -fx-font-weight: 900;
-    -fx-text-fill: #1d2f59;
+    -fx-text-fill: #5f4378;
 }
 
 .content-subtitle {
     -fx-font-size: 14px;
-    -fx-text-fill: #62749d;
+    -fx-text-fill: #8a7798;
 }
 
 .top-shell {
@@ -140,34 +140,34 @@
 }
 
 .top-clock {
-    -fx-background-color: linear-gradient(to right, rgba(255, 255, 255, 0.97), rgba(244, 247, 255, 0.98));
+    -fx-background-color: linear-gradient(to right, rgba(255, 250, 248, 0.97), rgba(248, 242, 255, 0.98));
     -fx-background-radius: 999px;
     -fx-border-radius: 999px;
-    -fx-border-color: rgba(220, 229, 247, 0.98);
+    -fx-border-color: rgba(239, 222, 243, 0.98);
     -fx-border-width: 1px;
     -fx-padding: 8px 18px 8px 18px;
     -fx-effect: dropshadow(gaussian, rgba(62, 84, 137, 0.08), 14, 0.14, 0, 3);
 }
 
 .top-clock-date {
-    -fx-text-fill: #7180a5;
+    -fx-text-fill: #8b7899;
     -fx-font-size: 13px;
     -fx-font-weight: 800;
 }
 
 .top-clock-time {
-    -fx-text-fill: #203c70;
+    -fx-text-fill: #654b7f;
     -fx-font-size: 18px;
     -fx-font-weight: 900;
 }
 
 .hero-card {
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 58%, rgba(255, 255, 255, 0.18), transparent 55%),
-        linear-gradient(to right, #46c8ff, #6d7eff 55%, #af57ff);
+        radial-gradient(center 100% 0%, radius 58%, rgba(255, 255, 255, 0.20), transparent 55%),
+        linear-gradient(to right, #f5b0bf, #ccb0f8 55%, #c38cdd);
     -fx-background-radius: 34px;
     -fx-padding: 30px;
-    -fx-effect: dropshadow(gaussian, rgba(102, 120, 255, 0.22), 26, 0.22, 0, 8);
+    -fx-effect: dropshadow(gaussian, rgba(184, 134, 204, 0.22), 26, 0.22, 0, 8);
 }
 
 .hero-title {
@@ -184,13 +184,13 @@
 .content-card,
 .info-card {
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 66%, rgba(88, 178, 255, 0.06), transparent 70%),
-        radial-gradient(center 0% 100%, radius 48%, rgba(137, 103, 255, 0.05), transparent 64%),
-        linear-gradient(to bottom right, rgba(255, 255, 255, 0.98), rgba(247, 250, 255, 0.98));
+        radial-gradient(center 100% 0%, radius 66%, rgba(255, 214, 224, 0.16), transparent 70%),
+        radial-gradient(center 0% 100%, radius 48%, rgba(215, 198, 255, 0.13), transparent 64%),
+        linear-gradient(to bottom right, rgba(255, 252, 250, 0.98), rgba(250, 244, 255, 0.98));
     -fx-background-radius: 34px;
     -fx-border-radius: 34px;
     -fx-padding: 30px;
-    -fx-border-color: rgba(223, 232, 250, 0.98);
+    -fx-border-color: rgba(241, 223, 244, 0.98);
     -fx-border-width: 1.5px;
     -fx-effect: dropshadow(gaussian, rgba(67, 87, 139, 0.12), 26, 0.18, 0, 8);
 }
@@ -198,27 +198,27 @@
 .card-title {
     -fx-font-size: 20px;
     -fx-font-weight: 900;
-    -fx-text-fill: #1f3763;
+    -fx-text-fill: #654b7d;
 }
 
 .card-description {
     -fx-font-size: 13px;
-    -fx-text-fill: #6e7fa3;
+    -fx-text-fill: #8d7b9b;
 }
 
 .status-label {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #5a67ff;
+    -fx-text-fill: #b06abf;
 }
 
 .separator *.line {
-    -fx-border-color: #e5eaf4;
+    -fx-border-color: #ecddee;
     -fx-border-width: 1px;
 }
 
 .label {
-    -fx-text-fill: #24324b;
+    -fx-text-fill: #5d4a6d;
 }
 
 .zone-card {
@@ -226,35 +226,35 @@
     -fx-border-radius: 28px;
     -fx-padding: 24px;
     -fx-border-width: 1.6px;
-    -fx-effect: dropshadow(gaussian, rgba(67, 87, 139, 0.10), 18, 0.16, 0, 4);
+    -fx-effect: dropshadow(gaussian, rgba(148, 119, 170, 0.12), 18, 0.16, 0, 4);
 }
 
 .zone-vip {
-    -fx-border-color: rgba(74, 191, 255, 0.38);
+    -fx-border-color: rgba(255, 190, 201, 0.52);
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 62%, rgba(76, 188, 255, 0.12), transparent 68%),
-        linear-gradient(to bottom right, #f0fbff, #f9fcff);
+        radial-gradient(center 100% 0%, radius 62%, rgba(255, 197, 209, 0.20), transparent 68%),
+        linear-gradient(to bottom right, #fff7f6, #fffafb);
 }
 
 .zone-preferential {
-    -fx-border-color: rgba(119, 120, 255, 0.36);
+    -fx-border-color: rgba(207, 182, 252, 0.52);
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 62%, rgba(119, 120, 255, 0.12), transparent 68%),
-        linear-gradient(to bottom right, #f3f1ff, #fbfaff);
+        radial-gradient(center 100% 0%, radius 62%, rgba(211, 192, 255, 0.19), transparent 68%),
+        linear-gradient(to bottom right, #faf6ff, #fffaff);
 }
 
 .zone-general {
-    -fx-border-color: rgba(176, 88, 255, 0.32);
+    -fx-border-color: rgba(255, 210, 164, 0.55);
     -fx-background-color:
-        radial-gradient(center 100% 0%, radius 62%, rgba(176, 88, 255, 0.11), transparent 68%),
-        linear-gradient(to bottom right, #fbf2ff, #fffaff);
+        radial-gradient(center 100% 0%, radius 62%, rgba(255, 217, 179, 0.22), transparent 68%),
+        linear-gradient(to bottom right, #fffaf2, #fffdf8);
 }
 
 .zone-chip {
-    -fx-background-color: rgba(255, 255, 255, 0.94);
+    -fx-background-color: rgba(255, 252, 249, 0.94);
     -fx-background-radius: 999px;
     -fx-padding: 7px 12px 7px 12px;
-    -fx-text-fill: #5e688c;
+    -fx-text-fill: #8b7696;
     -fx-font-size: 10px;
     -fx-font-weight: 900;
 }
@@ -262,13 +262,13 @@
 .zone-title {
     -fx-font-size: 18px;
     -fx-font-weight: 900;
-    -fx-text-fill: #1f335c;
+    -fx-text-fill: #654a7d;
 }
 
 .zone-stat {
     -fx-font-size: 15px;
     -fx-font-weight: 800;
-    -fx-text-fill: #274066;
+    -fx-text-fill: #75588b;
 }
 
 .zone-card .separator *.line {
@@ -276,15 +276,15 @@
 }
 
 .zone-vip .separator *.line {
-    -fx-border-color: #b9ecc9;
+    -fx-border-color: #f4c8d2;
 }
 
 .zone-preferential .separator *.line {
-    -fx-border-color: #dbc8ff;
+    -fx-border-color: #dbcdf8;
 }
 
 .zone-general .separator *.line {
-    -fx-border-color: #bfdcff;
+    -fx-border-color: #f6d9b4;
 }
 
 .btn-home {
@@ -310,17 +310,18 @@
     -fx-fit-width: 20px;
     -fx-fit-height: 20px;
     -fx-padding: 6px;
-    -fx-background-color: rgba(123, 97, 255, 0.10);
+    -fx-background-color: rgba(194, 169, 236, 0.22);
     -fx-background-radius: 10px;
 }
 
 .table-view {
-    -fx-background-color: white;
+    -fx-background-color: rgba(255, 251, 249, 0.98);
     -fx-background-radius: 22px;
     -fx-border-radius: 22px;
     -fx-padding: 10px;
     -fx-effect: dropshadow(gaussian, rgba(31, 42, 68, 0.10), 18, 0.12, 0, 4);
-    -fx-border-color: transparent;
+    -fx-border-color: rgba(241, 223, 244, 0.98);
+    -fx-border-width: 1px;
 }
 
 .table-view .virtual-flow .corner {
@@ -328,7 +329,7 @@
 }
 
 .table-view .column-header-background {
-    -fx-background-color: linear-gradient(to right, #7b61ff, #4da3ff);
+    -fx-background-color: linear-gradient(to right, #efadc0, #c8b1f8);
     -fx-background-radius: 18px 18px 0 0;
     -fx-padding: 0 0 4px 0;
 }
@@ -349,29 +350,29 @@
 
 .table-view .table-cell {
     -fx-font-size: 13px;
-    -fx-text-fill: #24324b;
+    -fx-text-fill: #5f4b6f;
     -fx-alignment: CENTER-LEFT;
     -fx-border-color: transparent;
     -fx-padding: 12px 10px 12px 10px;
 }
 
 .table-row-cell {
-    -fx-background-color: white;
-    -fx-border-color: transparent transparent #eef2f7 transparent;
+    -fx-background-color: rgba(255, 252, 250, 0.98);
+    -fx-border-color: transparent transparent #f3e5f1 transparent;
     -fx-border-width: 0 0 1px 0;
     -fx-cell-size: 46px;
 }
 
 .table-row-cell:hover {
-    -fx-background-color: #f7f9ff;
+    -fx-background-color: #fff5f9;
 }
 
 .table-row-cell:selected {
-    -fx-background-color: #e8f0ff;
+    -fx-background-color: #f4e9ff;
 }
 
 .table-row-cell:selected .table-cell {
-    -fx-text-fill: #1f2a44;
+    -fx-text-fill: #5b4379;
 }
 
 .table-view .scroll-bar:vertical,
@@ -381,13 +382,13 @@
 
 .table-view .scroll-bar:vertical .thumb,
 .table-view .scroll-bar:horizontal .thumb {
-    -fx-background-color: #cfd8ea;
+    -fx-background-color: #dccbe9;
     -fx-background-radius: 10px;
 }
 
 .table-view .scroll-bar:vertical .track,
 .table-view .scroll-bar:horizontal .track {
-    -fx-background-color: #f2f5fb;
+    -fx-background-color: #f8edf8;
     -fx-background-radius: 10px;
 }
 
@@ -396,14 +397,16 @@
     -fx-background-radius: 14px;
     -fx-border-radius: 14px;
     -fx-padding: 8px 12px 8px 12px;
-    -fx-background-color: white;
-    -fx-border-color: #d6c79f;
+    -fx-background-color: rgba(255, 250, 248, 0.98);
+    -fx-border-color: #e8cfe0;
     -fx-border-width: 1px;
+    -fx-text-fill: #5d496b;
 }
 
 .combo-box:focused,
 .text-field:focused {
-    -fx-border-color: #9b59b6;
+    -fx-border-color: #bf82d8;
+    -fx-effect: dropshadow(gaussian, rgba(191, 130, 216, 0.16), 12, 0.15, 0, 2);
 }
 
 .login-root {
@@ -603,29 +606,57 @@
 }
 
 .seat-available {
-   -fx-background-color: #1f2937;
-   -fx-text-fill: white;
-   -fx-border-color: #10b981;
+   -fx-background-color: #d9efce;
+   -fx-text-fill: #5a4a6c;
+   -fx-border-color: #b8d9a9;
    -fx-border-radius: 5;
 }
 
 
 .seat-selected {
-   -fx-background-color: #10b981;
-   -fx-text-fill: black;
+   -fx-background-color: #f6dfb8;
+   -fx-text-fill: #5a4a6c;
 }
 
 .hero-button{
-    -fx-background-color:linear-gradient(to right,#9b59b6,#7b61ff);
-    -fx-text-fill:white;
-    -fx-font-size:13px;
-    -fx-font-weight:bold;
+    -fx-background-color: linear-gradient(to right, #eea9bf, #c8a8f5);
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-padding: 10px 18px 10px 18px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(186, 133, 203, 0.24), 16, 0.16, 0, 4);
 }
 
 .hero-button:hover{
-  -fx-background-color:linear-gradient(to right,#a66be0,#8b72ff);
+  -fx-background-color: linear-gradient(to right, #e79cb4, #bf9cf0);
 }
 
 .hero-button:pressed{
-  -fx-background-color:linear-gradient(to right,#7b61ff,#5a49d6);
+  -fx-background-color: linear-gradient(to right, #db8fab, #af8ce4);
+}
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: rgba(255, 249, 247, 0.92);
+    -fx-background-radius: 20px;
+}
+
+.scroll-pane .scroll-bar:vertical .thumb,
+.scroll-pane .scroll-bar:horizontal .thumb {
+    -fx-background-color: #dccbe9;
+    -fx-background-radius: 10px;
+}
+
+.scroll-pane .scroll-bar:vertical .track,
+.scroll-pane .scroll-bar:horizontal .track {
+    -fx-background-color: #f8edf8;
+    -fx-background-radius: 10px;
 }

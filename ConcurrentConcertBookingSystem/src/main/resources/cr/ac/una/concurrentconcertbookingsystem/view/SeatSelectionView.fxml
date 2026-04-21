@@ -76,7 +76,7 @@
                                         <Button disable="true"
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
-                                                style="-fx-background-color: #7ed957; -fx-background-radius: 10;" />
+                                                style="-fx-background-color: #d9efce; -fx-background-radius: 10;" />
                                         <Label text="Disponible" styleClass="card-description" />
                                     </children>
                                 </HBox>
@@ -86,7 +86,7 @@
                                         <Button disable="true"
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
-                                                style="-fx-background-color: #f6c344; -fx-background-radius: 10;" />
+                                                style="-fx-background-color: #f6dfb8; -fx-background-radius: 10;" />
                                         <Label text="Seleccionado" styleClass="card-description" />
                                     </children>
                                 </HBox>
@@ -96,7 +96,7 @@
                                         <Button disable="true"
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
-                                                style="-fx-background-color: #ff8a7a; -fx-background-radius: 10;" />
+                                                style="-fx-background-color: #efc9c4; -fx-background-radius: 10;" />
                                         <Label text="Reservado" styleClass="card-description" />
                                     </children>
                                 </HBox>
@@ -106,7 +106,7 @@
                                         <Button disable="true"
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
-                                                style="-fx-background-color: #9e9e9e; -fx-background-radius: 10;" />
+                                                style="-fx-background-color: #d7d2dc; -fx-background-radius: 10;" />
                                         <Label text="Vendido" styleClass="card-description" />
                                     </children>
                                 </HBox>

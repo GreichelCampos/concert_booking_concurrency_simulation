@@ -58,8 +58,6 @@ public class ReservationController extends Controller implements Initializable {
     @FXML
     private Button cancelReservationButton;
     @FXML
-    private Button backButton;
-    @FXML
     private Label systemMessageLabel;
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
@@ -226,7 +224,6 @@ public class ReservationController extends Controller implements Initializable {
         );
     }
 
-    @FXML
     private void handleBack(ActionEvent event) {
         stopReservationCountdown();
         FlowController.getInstance().goView("PrincipalView");
@@ -484,7 +481,6 @@ public class ReservationController extends Controller implements Initializable {
         reserveButton.setDisable(operationInProgress || hasActiveReservation || !(hasZone && hasSeats));
         buyButton.setDisable(operationInProgress || !hasActiveReservation);
         cancelReservationButton.setDisable(operationInProgress || !hasActiveReservation);
-        backButton.setDisable(operationInProgress);
     }
 
     private static final class ReservationActionResult {

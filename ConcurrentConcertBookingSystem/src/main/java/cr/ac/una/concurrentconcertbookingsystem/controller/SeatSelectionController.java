@@ -132,36 +132,44 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private String getAvailableSeatStyle() {
-        return "-fx-background-color: #b7dca8;"
-                + "-fx-text-fill: #1f2a44;"
+        return "-fx-background-color: #d9efce;"
+                + "-fx-text-fill: #5d4b6d;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
+                + "-fx-border-color: #bad9aa;"
+                + "-fx-border-width: 1;"
                 + "-fx-cursor: hand;";
     }
 
     private String getSelectedSeatStyle() {
-        return "-fx-background-color: #ead7a0;"
-                + "-fx-text-fill: #1f2a44;"
+        return "-fx-background-color: #f6dfb8;"
+                + "-fx-text-fill: #5d4b6d;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
+                + "-fx-border-color: #e5ca97;"
+                + "-fx-border-width: 1;"
                 + "-fx-cursor: hand;";
     }
 
     private String getReservedSeatStyle() {
-        return "-fx-background-color: #e9beb9;"
-                + "-fx-text-fill: #1f2a44;"
+        return "-fx-background-color: #efc9c4;"
+                + "-fx-text-fill: #5d4b6d;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
-                + "-fx-border-radius: 10;";
+                + "-fx-border-radius: 10;"
+                + "-fx-border-color: #ddb0ac;"
+                + "-fx-border-width: 1;";
     }
 
     private String getSoldSeatStyle() {
-        return "-fx-background-color: #c9c9c9;"
-                + "-fx-text-fill: #1f2a44;"
+        return "-fx-background-color: #d7d2dc;"
+                + "-fx-text-fill: #5d4b6d;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
-                + "-fx-border-radius: 10;";
+                + "-fx-border-radius: 10;"
+                + "-fx-border-color: #c3bbc9;"
+                + "-fx-border-width: 1;";
     }
 }
