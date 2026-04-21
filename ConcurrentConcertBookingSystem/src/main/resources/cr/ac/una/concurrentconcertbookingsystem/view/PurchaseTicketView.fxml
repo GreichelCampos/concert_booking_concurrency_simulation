@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="560.0" prefWidth="520.0" styleClass="ticket-modal-root" stylesheets="@Style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.PurchaseTicketController">
+    <children>
+        <VBox alignment="TOP_CENTER" spacing="18.0" styleClass="ticket-card" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <padding>
+                <Insets bottom="28.0" left="28.0" right="28.0" top="28.0" />
+            </padding>
+            <children>
+                <Label styleClass="ticket-badge" text="Ticket de compra" />
+                <Label fx:id="motivationalLabel" styleClass="ticket-title" text="Compra realizada con exito" textAlignment="CENTER" wrapText="true" />
+                <Label styleClass="ticket-subtitle" text="Tus asientos estan confirmados. Preparate para disfrutar del concierto." textAlignment="CENTER" wrapText="true" />
+
+                <VBox spacing="14.0" styleClass="ticket-info-card">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Label styleClass="ticket-label" text="Nombre" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="nameValueLabel" styleClass="ticket-value" text="Greichel" />
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Label styleClass="ticket-label" text="Zona" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="zoneValueLabel" styleClass="ticket-value" text="VIP" />
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Label styleClass="ticket-label" text="Asientos" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="seatsValueLabel" maxWidth="280.0" styleClass="ticket-value" text="A1, A2" textAlignment="RIGHT" wrapText="true" />
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Label styleClass="ticket-label" text="Fecha" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="dateValueLabel" styleClass="ticket-value" text="20/04/2026" />
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Label styleClass="ticket-label" text="Hora" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="timeValueLabel" styleClass="ticket-value" text="06:30 PM" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <Button mnemonicParsing="false" onAction="#handleClose" prefHeight="52.0" prefWidth="220.0" styleClass="ticket-close-button" text="Cerrar" />
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

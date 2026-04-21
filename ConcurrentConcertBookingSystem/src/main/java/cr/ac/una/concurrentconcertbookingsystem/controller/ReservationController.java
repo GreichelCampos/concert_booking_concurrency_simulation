@@ -2,6 +2,7 @@ package cr.ac.una.concurrentconcertbookingsystem.controller;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.model.PurchaseTicketData;
 import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
 import cr.ac.una.concurrentconcertbookingsystem.service.ReservationResult;
 import cr.ac.una.concurrentconcertbookingsystem.util.AppContext;
@@ -182,6 +183,7 @@ public class ReservationController extends Controller implements Initializable {
                 ),
                 result -> {
                     if (result.reservationResult().successful()) {
+                        showPurchaseTicket(result.reservationResult().reservation(), currentUser);
                         clearInactiveReservationState("Compra confirmada", false);
                     } else {
                         restoreReservationStateFromServer();
@@ -465,6 +467,23 @@ public class ReservationController extends Controller implements Initializable {
 
     private String formatResultMessage(ReservationActionResult result) {
         return result.reservationResult().message();
+    }
+
+    private void showPurchaseTicket(Reservation reservation, String currentUser) {
+        if (reservation == null) {
+            return;
+        }
+
+        PurchaseTicketData ticketData = new PurchaseTicketData(
+                currentUser,
+                reservation.getZoneName(),
+                reservation.getSeats(),
+                LocalDateTime.now(),
+                "Compra realizada con exito. Disfruta tu concierto."
+        );
+
+        AppContext.getInstance().set(PurchaseTicketController.CONTEXT_KEY, ticketData);
+        FlowController.getInstance().goViewInWindowModal("PurchaseTicketView", getStage(), false);
     }
 
     private void logAsyncOperation(ReservationActionResult result) {

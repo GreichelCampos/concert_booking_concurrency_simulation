@@ -660,3 +660,79 @@
     -fx-background-color: #f8edf8;
     -fx-background-radius: 10px;
 }
+
+.ticket-modal-root {
+    -fx-background-color: transparent;
+}
+
+.ticket-card {
+    -fx-background-color:
+        radial-gradient(center 100% 0%, radius 64%, rgba(255, 214, 224, 0.22), transparent 64%),
+        radial-gradient(center 0% 100%, radius 58%, rgba(214, 198, 255, 0.16), transparent 60%),
+        linear-gradient(to bottom right, rgba(255, 250, 248, 0.98), rgba(250, 243, 255, 0.98));
+    -fx-background-radius: 34px;
+    -fx-border-radius: 34px;
+    -fx-border-color: rgba(241, 223, 244, 0.98);
+    -fx-border-width: 1.4px;
+    -fx-effect: dropshadow(gaussian, rgba(98, 69, 122, 0.18), 32, 0.18, 0, 10);
+}
+
+.ticket-badge {
+    -fx-background-color: linear-gradient(to right, rgba(255, 214, 224, 0.68), rgba(216, 195, 255, 0.58));
+    -fx-background-radius: 999px;
+    -fx-padding: 8px 16px 8px 16px;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #8a5b88;
+}
+
+.ticket-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #5d4378;
+}
+
+.ticket-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #8c7a9b;
+}
+
+.ticket-info-card {
+    -fx-background-color: rgba(255, 252, 250, 0.92);
+    -fx-background-radius: 26px;
+    -fx-border-radius: 26px;
+    -fx-border-color: #f0dff0;
+    -fx-border-width: 1.2px;
+    -fx-padding: 22px;
+}
+
+.ticket-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #8e7799;
+}
+
+.ticket-value {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #5f4a70;
+}
+
+.ticket-close-button {
+    -fx-background-color: linear-gradient(to right, #eea9bf, #c8a8f5);
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: 900;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(186, 133, 203, 0.24), 18, 0.16, 0, 5);
+}
+
+.ticket-close-button:hover {
+    -fx-background-color: linear-gradient(to right, #e59eb5, #be9bef);
+}
+
+.ticket-close-button:pressed {
+    -fx-background-color: linear-gradient(to right, #db8fab, #af8ce4);
+}
