@@ -19,7 +19,6 @@ import javafx.scene.control.Tooltip;
 public class SeatSelectionController extends Controller implements Initializable {
 
     private static final String DEFAULT_SELECTION_MESSAGE = "Seleccione uno o varios asientos disponibles.";
-    private static final int COMPACT_LAYOUT_THRESHOLD = 160;
 
     @FXML
     private Label zoneLabel;
@@ -90,12 +89,10 @@ public class SeatSelectionController extends Controller implements Initializable
         }
 
         Seat[][] matrix = currentZone.getSeatMatrix();
-        compactLayout = shouldUseCompactLayout(matrix);
+        compactLayout = true;
         configureSeatGridLayout();
 
-        if (compactLayout) {
-            addCompactHeaders(matrix);
-        }
+        addCompactHeaders(matrix);
 
         for (int row = 0; row < matrix.length; row++) {
             for (int column = 0; column < matrix[row].length; column++) {
@@ -157,16 +154,9 @@ public class SeatSelectionController extends Controller implements Initializable
         confirmButton.setDisable(selectedSeats.isEmpty());
     }
 
-    private boolean shouldUseCompactLayout(Seat[][] matrix) {
-        if (matrix == null || matrix.length == 0 || matrix[0] == null) {
-            return false;
-        }
-        return matrix.length * matrix[0].length >= COMPACT_LAYOUT_THRESHOLD;
-    }
-
     private void configureSeatGridLayout() {
-        seatGrid.setHgap(compactLayout ? 8 : 10);
-        seatGrid.setVgap(compactLayout ? 8 : 10);
+        seatGrid.setHgap(8);
+        seatGrid.setVgap(8);
     }
 
     private void addCompactHeaders(Seat[][] matrix) {
