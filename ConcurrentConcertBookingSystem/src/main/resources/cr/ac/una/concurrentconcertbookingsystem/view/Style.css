@@ -736,3 +736,11 @@
 .ticket-close-button:pressed {
     -fx-background-color: linear-gradient(to right, #db8fab, #af8ce4);
 }
+
+.seat-axis-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #8c7198;
+    -fx-min-width: 28px;
+    -fx-alignment: center;
+}
