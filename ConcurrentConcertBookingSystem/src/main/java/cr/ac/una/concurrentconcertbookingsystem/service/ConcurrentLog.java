@@ -12,6 +12,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * Bitacora compartida del sistema.
+ * Usa un lock para que los mensajes de varios hilos se guarden completos y en
+ * el orden en que entran al registro.
+ */
 public class ConcurrentLog {
 
     private static final Path LOG_FILE = Paths.get("log.json");
@@ -65,6 +70,8 @@ public class ConcurrentLog {
     public void append(String action) {
         logLock.lock();
         try {
+            // Se guarda fecha y hora separadas porque asi se muestran en la
+            // tabla de bitacora de la interfaz.
             LocalDateTime now = LocalDateTime.now();
             LogEntry entry = new LogEntry(now.format(DATE_FORMAT), now.format(TIME_FORMAT), action);
 

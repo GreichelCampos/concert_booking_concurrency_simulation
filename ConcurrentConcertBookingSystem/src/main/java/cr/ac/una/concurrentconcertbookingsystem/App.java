@@ -9,6 +9,10 @@ import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
+/**
+ * Aplicacion JavaFX del cliente.
+ * Antes de abrir pantallas valida que el servidor TCP este disponible.
+ */
 public class App extends Application {
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();

@@ -15,6 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Cliente TCP usado por las pantallas JavaFX y las simulaciones.
+ * Mantiene la interfaz sencilla para que los controladores no construyan
+ * sockets ni interpreten respuestas manualmente.
+ */
 public class ConcertBookingClient {
 
     private static final int CONNECT_TIMEOUT_MILLIS = 2_000;
@@ -144,6 +149,8 @@ public class ConcertBookingClient {
 
     private Respuesta send(ClientRequest request) {
         try (Socket socket = new Socket()) {
+            // Cada operacion abre una conexion corta. Para este proyecto es
+            // suficiente y facilita probar varios clientes independientes.
             socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MILLIS);
             socket.setSoTimeout(READ_TIMEOUT_MILLIS);
 

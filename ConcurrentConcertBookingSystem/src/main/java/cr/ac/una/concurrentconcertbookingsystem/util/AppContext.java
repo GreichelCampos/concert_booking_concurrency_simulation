@@ -6,6 +6,10 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Contexto compartido de la aplicacion.
+ * Sirve para pasar datos pequenos entre pantallas, como el usuario actual.
+ */
 public class AppContext {
 
     private static AppContext INSTANCE = null;

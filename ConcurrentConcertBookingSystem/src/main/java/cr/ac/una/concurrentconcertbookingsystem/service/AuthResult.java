@@ -2,6 +2,9 @@ package cr.ac.una.concurrentconcertbookingsystem.service;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.User;
 
+/**
+ * Resultado interno del proceso de autenticacion o registro.
+ */
 public class AuthResult {
 
     private final boolean successful;

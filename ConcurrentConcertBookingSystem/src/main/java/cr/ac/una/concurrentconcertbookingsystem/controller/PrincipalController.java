@@ -19,6 +19,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.util.Duration;
 
+/**
+ * Controlador del panel principal.
+ * Resume la disponibilidad por zona y permite navegar a reservas o bitacora.
+ */
 public class PrincipalController extends Controller implements Initializable {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -150,6 +154,8 @@ public class PrincipalController extends Controller implements Initializable {
             return;
         }
 
+        // El tablero consulta al servidor en segundo plano para mantener fluida
+        // la navegacion de JavaFX.
         refreshInProgress = true;
         CompletableFuture
                 .supplyAsync(tcpClient::getZones)

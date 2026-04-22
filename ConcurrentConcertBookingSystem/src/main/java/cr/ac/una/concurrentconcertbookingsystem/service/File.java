@@ -14,6 +14,11 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+/**
+ * Clase de apoyo para leer y escribir archivos JSON del sistema.
+ * Centraliza Gson y los bloqueos para que dos hilos no modifiquen el mismo
+ * archivo al mismo tiempo.
+ */
 public class File {
 
     private static final ConcurrentMap<Path, ReentrantReadWriteLock> FILE_LOCKS = new ConcurrentHashMap<>();
@@ -28,6 +33,8 @@ public class File {
     }
 
     public <T> List<T> readList(Path path, Type type) {
+        // Se usa un bloqueo de lectura porque pueden existir varias consultas
+        // simultaneas mientras nadie este guardando cambios en el archivo.
         Lock readLock = resolveLock(path).readLock();
         readLock.lock();
         try {
@@ -50,6 +57,7 @@ public class File {
     }
 
     public <T> void saveList(Path path, List<T> data, Type type) {
+        // La escritura es exclusiva para proteger la informacion persistida.
         Lock writeLock = resolveLock(path).writeLock();
         writeLock.lock();
         try {
@@ -97,6 +105,8 @@ public class File {
     }
 
     private ReentrantReadWriteLock resolveLock(Path path) {
+        // Cada archivo tiene su propio lock. Asi no se bloquea todo el sistema
+        // cuando solo se esta usando, por ejemplo, reservations.json.
         Path normalizedPath = path.toAbsolutePath().normalize();
         return FILE_LOCKS.computeIfAbsent(normalizedPath, key -> new ReentrantReadWriteLock(true));
     }

@@ -10,6 +10,11 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Servicio encargado de cargar y guardar las zonas del concierto.
+ * Si los archivos no existen, crea datos iniciales para poder ejecutar el
+ * proyecto sin preparar JSON manualmente.
+ */
 public class ZoneFileService {
 
     private static final Type ZONE_TYPE = new TypeToken<Zone>() {
@@ -62,6 +67,8 @@ public class ZoneFileService {
     private void ensureZoneFile(Path path, String zoneName, int rows, int columns) {
         Zone defaultZone = new Zone(zoneName, createSeatMatrix(rows, columns));
 
+        // Si el archivo esta vacio o danado se restaura la zona base para que
+        // la aplicacion pueda iniciar de forma controlada.
         if (!file.exists(path)) {
             file.save(path, defaultZone, ZONE_TYPE);
             return;

@@ -11,6 +11,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * Persistencia de reservas en JSON.
+ * Aunque el control fuerte esta en ReservationManager, este servicio tambien
+ * usa lock para proteger lecturas y escrituras directas del archivo.
+ */
 public class ReservationService {
 
     private static final Path RESERVATIONS_FILE = Paths.get("reservations.json");
@@ -38,6 +43,8 @@ public class ReservationService {
     public List<Reservation> findAll() {
         RESERVATION_LOCK.lock();
         try {
+            // Siempre se asegura el archivo antes de leer para evitar nulls por
+            // una primera ejecucion sin datos.
             ensureFileExistsInternal();
             List<Reservation> reservations = file.read(RESERVATIONS_FILE, RESERVATION_LIST_TYPE);
             return reservations != null ? reservations : new ArrayList<>();

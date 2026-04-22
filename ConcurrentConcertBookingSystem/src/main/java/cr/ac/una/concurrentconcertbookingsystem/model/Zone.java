@@ -13,6 +13,10 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Representa una zona del concierto, por ejemplo VIP o General.
+ * Tambien contiene los mecanismos de concurrencia propios de esa zona.
+ */
 public class Zone implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -47,6 +51,8 @@ public class Zone implements Serializable {
     }
 
     public final void initializeConcurrencyControl() {
+        // Los atributos transient no se guardan en JSON/serializacion, por eso
+        // se reconstruyen cuando la zona vuelve a cargarse.
         if (zoneLock == null) {
             zoneLock = new ReentrantLock(true);
         }
@@ -70,6 +76,8 @@ public class Zone implements Serializable {
     }
 
     public void rebuildAvailabilitySemaphore() {
+        // El semaforo refleja los asientos disponibles actuales, no solo el
+        // tamano original de la zona.
         initializeConcurrencyControl();
         availableSeatsSemaphore = new Semaphore(countSeatsByStatus(SeatStatus.AVAILABLE), true);
     }
@@ -121,6 +129,8 @@ public class Zone implements Serializable {
     }
 
     public List<Seat> lockSeatsInOrder(List<String> seatIds) {
+        // El orden por fila y columna hace que todos los hilos pidan locks en
+        // la misma secuencia.
         List<Seat> orderedSeats = resolveSeatsInHierarchicalOrder(seatIds);
 
         for (Seat seat : orderedSeats) {
@@ -141,6 +151,8 @@ public class Zone implements Serializable {
     }
 
     public List<String> normalizeSeatIds(List<String> seatIds) {
+        // Se normaliza antes de operar para tratar "a1" y "A1" como el mismo
+        // asiento y detectar duplicados en una misma solicitud.
         if (seatIds == null || seatIds.isEmpty()) {
             throw new IllegalArgumentException("Debe seleccionar al menos un asiento.");
         }
@@ -162,6 +174,8 @@ public class Zone implements Serializable {
     }
 
     public Zone copySnapshot() {
+        // Las pantallas y los rollback trabajan con copias para no modificar
+        // directamente la zona viva del servidor.
         if (seatMatrix == null) {
             return new Zone(name, null);
         }

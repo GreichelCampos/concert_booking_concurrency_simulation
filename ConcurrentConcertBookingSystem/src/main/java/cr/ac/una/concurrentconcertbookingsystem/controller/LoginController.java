@@ -22,6 +22,10 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
+/**
+ * Controlador de autenticacion.
+ * Permite iniciar sesion o crear un usuario nuevo usando el mismo formulario.
+ */
 public class LoginController extends Controller implements Initializable {
 
     @FXML
@@ -107,6 +111,8 @@ public class LoginController extends Controller implements Initializable {
         }
 
         try {
+            // Se consulta al servidor para decidir si el boton funcionara como
+            // login o como registro automatico.
             boolean exists = tcpClient.userExists(username);
             if (exists) {
                 startButton.setText("Iniciar sesión");

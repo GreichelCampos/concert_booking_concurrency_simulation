@@ -12,6 +12,10 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
+/**
+ * Pantalla inicial del cliente.
+ * Ajusta el fondo al tamano de la ventana y abre el login como modal.
+ */
 public class IntroController extends Controller implements Initializable {
 
     @FXML

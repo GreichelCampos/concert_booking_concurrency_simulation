@@ -23,6 +23,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+/**
+ * Controla las reservas del concierto y coordina la concurrencia principal.
+ * Aqui se combinan semaforos, locks por zona/asiento y persistencia para que
+ * varios clientes puedan competir por entradas sin dejar estados inconsistentes.
+ */
 public class ReservationManager implements AutoCloseable {
 
     private static final long DEFAULT_TTL_MILLIS = TimeUnit.MINUTES.toMillis(2);
@@ -108,6 +113,8 @@ public class ReservationManager implements AutoCloseable {
             return ReservationResult.failure(ex.getMessage());
         }
 
+        // Primero se apartan permisos del semaforo de la zona. Si no hay cupo,
+        // la solicitud falla antes de bloquear asientos concretos.
         boolean releasePermitsOnExit = false;
         if (!tryAcquirePermits(zone, normalizedSeatIds.size())) {
             return ReservationResult.failure("No hay suficientes asientos disponibles en la zona.");
@@ -119,6 +126,8 @@ public class ReservationManager implements AutoCloseable {
 
         try {
 
+            // Los asientos se bloquean siempre en orden fijo para evitar
+            // interbloqueos cuando dos clientes piden grupos parecidos.
             lockedSeats = zone.lockSeatsInOrder(normalizedSeatIds);
             ReentrantReadWriteLock.WriteLock writeLock = reservationTableLock.writeLock();
             writeLock.lock();
@@ -134,6 +143,8 @@ public class ReservationManager implements AutoCloseable {
                     }
                 }
 
+                // Se guarda una copia antes de cambiar estado. Si falla el
+                // guardado o la reserva, se puede regresar al punto anterior.
                 Zone previousZoneSnapshot = zone.copySnapshot();
                 List<Reservation> previousReservationSnapshot = snapshotReservationsUnsafe();
                 Reservation reservation = Reservation.temporary(
@@ -217,6 +228,8 @@ public class ReservationManager implements AutoCloseable {
                     return ReservationResult.failure(resolveInactiveReservationMessage(current.getStatus()));
                 }
 
+                // Aunque la pantalla muestre tiempo disponible, el servidor
+                // vuelve a validar el vencimiento antes de vender.
                 if (current.hasExpired(clock)) {
                     expireReservationUnderCurrentLocks(zone, lockedSeats, current);
                     return ReservationResult.failure("La reserva expiro antes de confirmar la compra.");
@@ -376,6 +389,8 @@ public class ReservationManager implements AutoCloseable {
                     return ReservationResult.failure(resolveInactiveReservationMessage(current.getStatus()));
                 }
 
+                // El mismo flujo sirve para cancelar manualmente y para liberar
+                // reservas que vencieron por TTL.
                 boolean reservationExpired = current.hasExpired(clock);
                 if (allowOnlyExpired && !reservationExpired) {
                     return ReservationResult.failure("La reserva aun no ha expirado.");
@@ -467,6 +482,8 @@ public class ReservationManager implements AutoCloseable {
     }
 
     private void restoreActiveReservations() {
+        // Al iniciar el servidor se revisan reservas guardadas para reactivar
+        // sus temporizadores o liberarlas si ya vencieron.
         List<Reservation> activeReservations = getActiveReservationsSnapshot();
         for (Reservation reservation : activeReservations) {
             if (reservation.hasExpired(clock)) {
@@ -518,6 +535,8 @@ public class ReservationManager implements AutoCloseable {
             return;
         }
 
+        // La zona y la tabla de reservas se guardan juntas desde la perspectiva
+        // del administrador, por eso el rollback conserva ambos snapshots.
         zoneFileService.saveZone(updatedZone);
         reservationService.saveAll(snapshotReservationsUnsafe());
     }
@@ -558,6 +577,7 @@ public class ReservationManager implements AutoCloseable {
     private void scheduleExpiration(Reservation reservation) {
         cancelScheduledExpiration(reservation.getReservationId());
 
+        // Cada reserva activa programa su propia liberacion automatica.
         long delay = Math.max(0L, reservation.remainingMillis(clock));
         ScheduledFuture<?> task = ttlScheduler.schedule(
                 () -> releaseReservation(reservation.getReservationId(), reservation.getUsername(), ReservationStatus.EXPIRED, true),

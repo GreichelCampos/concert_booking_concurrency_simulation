@@ -4,6 +4,11 @@ import cr.ac.una.concurrentconcertbookingsystem.model.User;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+/**
+ * Administra usuarios desde el archivo JSON.
+ * El registro y el login se protegen con un lock de escritura para que dos
+ * clientes no creen el mismo usuario al mismo tiempo.
+ */
 public class UserManager {
 
     private static final class Holder {
@@ -46,6 +51,7 @@ public class UserManager {
         String normalizedUsername = username.trim();
         String normalizedPassword = password.trim();
 
+        // Se usa escritura porque puede terminar registrando un usuario nuevo.
         ReentrantReadWriteLock.WriteLock writeLock = userLock.writeLock();
         writeLock.lock();
         try {

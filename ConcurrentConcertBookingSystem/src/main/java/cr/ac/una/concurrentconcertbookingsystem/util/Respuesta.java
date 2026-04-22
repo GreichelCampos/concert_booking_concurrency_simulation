@@ -3,6 +3,10 @@ package cr.ac.una.concurrentconcertbookingsystem.util;
 import java.io.Serializable;
 import java.util.HashMap;
 
+/**
+ * Respuesta generica usada por el servidor TCP.
+ * Permite enviar estado, mensaje y valores con nombre en un solo objeto.
+ */
 public class Respuesta implements Serializable {
     
     private static final long serialVersionUID = 1L;

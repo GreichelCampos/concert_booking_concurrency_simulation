@@ -16,6 +16,11 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+/**
+ * Controlador de la bitacora del evento.
+ * Carga los registros del servidor para revisar acciones de usuarios,
+ * reservas, compras y vencimientos.
+ */
 public class EventLogController extends Controller implements Initializable {
 
     @FXML
@@ -41,6 +46,7 @@ public class EventLogController extends Controller implements Initializable {
     @Override
     public void initialize() {
         tbBitacora.setItems(FXCollections.observableArrayList());
+        // La bitacora puede crecer, por eso se carga sin bloquear la interfaz.
         CompletableFuture
                 .supplyAsync(tcpClient::getLogs)
                 .whenComplete((logs, throwable) -> Platform.runLater(() -> loadLogsResult(logs, throwable)));

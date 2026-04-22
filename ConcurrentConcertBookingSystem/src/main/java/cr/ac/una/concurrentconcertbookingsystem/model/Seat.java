@@ -4,6 +4,11 @@ import java.util.Objects;
 import java.io.Serializable;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * Modelo de un asiento individual.
+ * Tiene su propio lock porque dos clientes pueden intentar cambiar el mismo
+ * asiento al mismo tiempo durante una reserva o compra.
+ */
 public class Seat implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -72,6 +77,7 @@ public class Seat implements Serializable {
     public boolean reserve(String username, String newReservationId, String timestamp) {
         lock();
         try {
+            // La transicion valida es DISPONIBLE -> RESERVADO.
             if (status != SeatStatus.AVAILABLE) {
                 return false;
             }
@@ -89,6 +95,7 @@ public class Seat implements Serializable {
     public boolean confirmSale(String expectedReservationId, String timestamp) {
         lock();
         try {
+            // Solo la reserva que posee el asiento puede convertirlo en vendido.
             if (status != SeatStatus.RESERVED || !Objects.equals(reservationId, expectedReservationId)) {
                 return false;
             }
@@ -104,6 +111,7 @@ public class Seat implements Serializable {
     public boolean releaseReservation(String expectedReservationId, String timestamp) {
         lock();
         try {
+            // Liberar no debe afectar un asiento vendido ni una reserva ajena.
             if (status != SeatStatus.RESERVED) {
                 return false;
             }
@@ -127,6 +135,8 @@ public class Seat implements Serializable {
     }
 
     public SeatState snapshotState() {
+        // El snapshot se toma con lock para que estado, usuario y reserva
+        // correspondan al mismo momento.
         lock();
         try {
             return new SeatState(status, reservedBy, reservationId, updatedAt);

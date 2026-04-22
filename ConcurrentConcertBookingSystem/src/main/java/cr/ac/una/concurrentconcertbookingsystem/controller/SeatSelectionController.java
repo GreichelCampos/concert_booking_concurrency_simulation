@@ -16,6 +16,11 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.control.Tooltip;
 
+/**
+ * Controlador del modal de seleccion de asientos.
+ * Muestra una copia de la zona consultada al servidor y devuelve los asientos
+ * elegidos a la pantalla de reserva.
+ */
 public class SeatSelectionController extends Controller implements Initializable {
 
     private static final String DEFAULT_SELECTION_MESSAGE = "Seleccione uno o varios asientos disponibles.";
@@ -77,6 +82,8 @@ public class SeatSelectionController extends Controller implements Initializable
 
         Zone currentZone;
         try {
+            // La disponibilidad se pide al servidor para no usar datos viejos
+            // de otra pantalla.
             currentZone = tcpClient.getZone(zone).orElse(null);
         } catch (IllegalStateException ex) {
             currentZone = null;
@@ -92,6 +99,8 @@ public class SeatSelectionController extends Controller implements Initializable
         compactLayout = true;
         configureSeatGridLayout();
 
+        // En zonas grandes se muestran guias de fila/columna para conservar
+        // espacio sin perder la referencia del asiento.
         addCompactHeaders(matrix);
 
         for (int row = 0; row < matrix.length; row++) {

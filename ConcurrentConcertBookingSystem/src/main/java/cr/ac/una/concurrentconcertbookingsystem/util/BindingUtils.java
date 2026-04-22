@@ -6,6 +6,9 @@ import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 
+/**
+ * Utilidades para enlazar controles JavaFX con propiedades del modelo.
+ */
 public final class BindingUtils {
 
     private static ChangeListener<Toggle> changeListener = (ObservableValue<? extends Toggle> observable,

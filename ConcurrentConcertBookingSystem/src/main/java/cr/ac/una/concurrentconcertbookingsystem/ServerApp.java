@@ -14,6 +14,9 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
+/**
+ * Ventana sencilla para mantener activo el servidor TCP.
+ */
 public class ServerApp extends Application {
 
     private final ConcertBookingServer server = ConcertBookingServer.getInstance();

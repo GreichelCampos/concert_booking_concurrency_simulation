@@ -4,6 +4,10 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Mensaje enviado por el cliente TCP al servidor.
+ * Incluye el tipo de operacion y un mapa simple con los datos necesarios.
+ */
 public class ClientRequest implements Serializable {
 
     private static final long serialVersionUID = 1L;

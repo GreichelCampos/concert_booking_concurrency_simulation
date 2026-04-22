@@ -2,6 +2,10 @@ package cr.ac.una.concurrentconcertbookingsystem.model;
 
 import java.io.Serializable;
 
+/**
+ * Registro individual de la bitacora.
+ * Se serializa para poder enviarlo por TCP y guardarlo en JSON.
+ */
 public class LogEntry implements Serializable {
 
     private static final long serialVersionUID = 1L;

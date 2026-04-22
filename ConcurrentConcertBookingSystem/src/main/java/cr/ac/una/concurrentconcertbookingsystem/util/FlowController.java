@@ -30,6 +30,11 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.util.Duration;
 
+/**
+ * Controla la navegacion entre vistas JavaFX.
+ * Mantiene loaders en memoria para reutilizar pantallas y abrir modales cuando
+ * el flujo de reserva lo necesita.
+ */
 public class FlowController {
 
     private static FlowController INSTANCE = null;
@@ -69,6 +74,8 @@ public class FlowController {
     }
 
 private FXMLLoader getLoader(String name) {
+    // Si la vista ya fue cargada, se reutiliza el loader para conservar su
+    // controlador y evitar cargar FXML repetidamente.
     FXMLLoader loader = loaders.get(name);
     if (loader == null) {
         synchronized (FlowController.class) {
@@ -145,6 +152,8 @@ public void goView(String viewName, String location, String accion) {
 
     vBox.getChildren().setAll(createLoadingView());
 
+    // La pausa deja mostrar el estado "Cargando modulo..." antes de cambiar el
+    // contenido central.
     PauseTransition delay = new PauseTransition(Duration.millis(80));
     delay.setOnFinished(event -> {
         FXMLLoader loader = getLoader(viewName);

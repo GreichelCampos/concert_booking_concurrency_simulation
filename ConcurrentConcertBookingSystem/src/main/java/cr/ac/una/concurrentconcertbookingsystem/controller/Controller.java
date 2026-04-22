@@ -5,6 +5,11 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 
+/**
+ * Clase base para los controladores JavaFX del proyecto.
+ * Guarda la ventana actual y una accion opcional para pasar datos simples
+ * entre vistas.
+ */
 public abstract class Controller {
 
     Stage stage;

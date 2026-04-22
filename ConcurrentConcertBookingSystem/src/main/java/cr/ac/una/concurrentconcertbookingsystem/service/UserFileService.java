@@ -8,6 +8,10 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Servicio de archivo para usuarios.
+ * Se encarga de mantener usuarios.json disponible y de guardar nuevos registros.
+ */
 public class UserFileService {
 
     private static final Path USERS_FILE = Paths.get("usuarios.json");

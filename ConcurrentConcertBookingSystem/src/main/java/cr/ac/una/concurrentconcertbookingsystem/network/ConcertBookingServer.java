@@ -25,6 +25,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * Servidor TCP del sistema de reservas.
+ * Recibe solicitudes de varios clientes y delega las operaciones al manager,
+ * que es donde se protege la concurrencia de reservas y compras.
+ */
 public class ConcertBookingServer {
 
     public static final String DEFAULT_HOST = "127.0.0.1";
@@ -72,6 +77,8 @@ public class ConcertBookingServer {
         }
 
         try {
+            // Se levanta un socket local para simular varios clientes JavaFX
+            // conectados contra el mismo estado del concierto.
             ServerSocket socket = new ServerSocket();
             socket.setReuseAddress(true);
             socket.bind(new InetSocketAddress(InetAddress.getByName(host), port));
@@ -116,6 +123,8 @@ public class ConcertBookingServer {
         while (running.get()) {
             try {
                 Socket clientSocket = serverSocket.accept();
+                // Cada conexion se atiende en un hilo del pool para permitir
+                // pruebas de concurrencia reales.
                 requestExecutor.execute(() -> handleClient(clientSocket));
             } catch (SocketException ex) {
                 if (running.get()) {
@@ -156,6 +165,8 @@ public class ConcertBookingServer {
             return failure("La solicitud no especifica una operacion valida.");
         }
 
+        // Antes de operar con asientos se limpian reservas vencidas para que
+        // el cliente trabaje con disponibilidad actual.
         if (request.getType() != RequestType.CHECK_USER_EXISTS
                 && request.getType() != RequestType.AUTHENTICATE_OR_REGISTER
                 && request.getType() != RequestType.GET_LOGS) {

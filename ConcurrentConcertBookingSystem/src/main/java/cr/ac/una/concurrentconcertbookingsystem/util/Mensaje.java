@@ -6,6 +6,9 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
 
+/**
+ * Ayudante para mostrar alertas con el estilo del proyecto.
+ */
 public class Mensaje {
 
     public void show(AlertType tipo, String titulo, String mensaje) {

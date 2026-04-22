@@ -2,6 +2,10 @@ package cr.ac.una.concurrentconcertbookingsystem.service;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
 
+/**
+ * Resultado comun para reservar, comprar o cancelar.
+ * Permite devolver mensaje y reserva sin lanzar excepciones hacia la interfaz.
+ */
 public class ReservationResult {
 
     private final boolean successful;

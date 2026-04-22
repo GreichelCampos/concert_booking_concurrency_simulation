@@ -25,6 +25,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Simulacion de prueba para validar el comportamiento concurrente por TCP.
+ * Ejecuta varios clientes al mismo tiempo y verifica que no se dupliquen
+ * reservas ni compras.
+ */
 public final class TcpConcurrencySimulation {
 
     private static final String HOST = ConcertBookingServer.DEFAULT_HOST;
@@ -230,6 +235,8 @@ public final class TcpConcurrencySimulation {
         List<Future<ReserveAttempt>> futures = new ArrayList<>();
 
         try {
+            // readyLatch espera a que todos los clientes esten preparados y
+            // startLatch los suelta juntos para provocar competencia real.
             for (int index = 0; index < seatGroups.size(); index++) {
                 final int userNumber = index + 1;
                 final List<String> seatIds = new ArrayList<>(seatGroups.get(index));
@@ -282,6 +289,8 @@ public final class TcpConcurrencySimulation {
         List<Future<PurchaseAttempt>> futures = new ArrayList<>();
 
         try {
+            // Varias confirmaciones apuntan a la misma reserva; solo una debe
+            // convertir los asientos a vendidos.
             for (int index = 0; index < contenders; index++) {
                 final int attemptNumber = index + 1;
                 futures.add(pool.submit(() -> {

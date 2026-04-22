@@ -3,6 +3,9 @@ package cr.ac.una.concurrentconcertbookingsystem.simulation;
 import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
 import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingServer;
 
+/**
+ * Prueba rapida para confirmar que el servidor TCP responde consultas basicas.
+ */
 public final class TcpSmokeSimulation {
 
     private TcpSmokeSimulation() {

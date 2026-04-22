@@ -1,5 +1,8 @@
 package cr.ac.una.concurrentconcertbookingsystem.network;
 
+/**
+ * Operaciones que el cliente puede solicitar al servidor TCP.
+ */
 public enum RequestType {
     CHECK_USER_EXISTS,
     AUTHENTICATE_OR_REGISTER,

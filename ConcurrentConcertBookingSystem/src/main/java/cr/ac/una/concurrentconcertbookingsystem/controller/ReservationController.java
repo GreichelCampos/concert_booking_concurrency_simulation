@@ -34,6 +34,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.util.Duration;
 
+/**
+ * Controlador de la pantalla donde el usuario selecciona zona, reserva,
+ * compra o cancela entradas.
+ * Las llamadas al servidor se hacen en segundo plano para no congelar JavaFX.
+ */
 public class ReservationController extends Controller implements Initializable {
 
     private static final DateTimeFormatter EXPIRATION_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -283,6 +288,8 @@ public class ReservationController extends Controller implements Initializable {
 
     private void loadInitialReservationDataAsync() {
         String currentUser = currentUser();
+        // La consulta inicial puede tardar por TCP, por eso se ejecuta fuera
+        // del hilo grafico y luego se actualiza la pantalla con Platform.runLater.
         CompletableFuture
                 .supplyAsync(() -> fetchInitialReservationData(currentUser))
                 .whenComplete((data, throwable) -> Platform.runLater(() -> {
@@ -378,6 +385,8 @@ public class ReservationController extends Controller implements Initializable {
     private void executeReservationOperation(Supplier<ReservationActionResult> operation,
             Consumer<ReservationActionResult> onCompleted) {
         setOperationInProgress(true, "Procesando solicitud contra el servidor TCP...");
+        // Todas las operaciones de reserva pasan por este metodo para dejar los
+        // botones bloqueados mientras el servidor responde.
         CompletableFuture
                 .supplyAsync(operation)
                 .whenComplete((result, throwable) -> Platform.runLater(() -> {
@@ -443,6 +452,8 @@ public class ReservationController extends Controller implements Initializable {
             return;
         }
 
+        // El contador es solo informativo; el servidor es quien decide si una
+        // reserva sigue vigente al comprar o cancelar.
         updateReservationCountdownLabel();
         reservationCountdownTimeline = new Timeline(
                 new KeyFrame(Duration.seconds(1), event -> updateReservationCountdownLabel())
@@ -489,6 +500,8 @@ public class ReservationController extends Controller implements Initializable {
             return;
         }
 
+        // Cuando el contador llega a cero se consulta el servidor para reflejar
+        // el estado real de la reserva.
         CompletableFuture
                 .supplyAsync(() -> tcpClient.getActiveReservation(currentUser))
                 .whenComplete((activeReservation, throwable) -> Platform.runLater(() -> {

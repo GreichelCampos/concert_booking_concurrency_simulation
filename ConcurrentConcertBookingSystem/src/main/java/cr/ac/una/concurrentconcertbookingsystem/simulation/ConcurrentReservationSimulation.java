@@ -23,6 +23,10 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Simulacion local sin TCP para observar la concurrencia del ReservationManager.
+ * Genera evidencia en consola y en un archivo de texto.
+ */
 public class ConcurrentReservationSimulation {
 
     private static final long DEMO_TTL_MILLIS = TimeUnit.SECONDS.toMillis(8);

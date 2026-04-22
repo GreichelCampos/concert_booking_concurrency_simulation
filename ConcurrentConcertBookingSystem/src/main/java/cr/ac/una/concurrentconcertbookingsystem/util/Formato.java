@@ -8,6 +8,9 @@ import java.util.regex.Pattern;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputControl;
 
+/**
+ * Utilidades de formato y validacion para campos de texto.
+ */
 public class Formato {
 
     private static Formato INSTANCE = null;

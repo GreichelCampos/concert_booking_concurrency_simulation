@@ -10,6 +10,11 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Datos de una reserva temporal o finalizada.
+ * Guarda el usuario, la zona, los asientos y los tiempos usados para validar
+ * el vencimiento de la reserva.
+ */
 public class Reservation implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -61,6 +66,8 @@ public class Reservation implements Serializable {
 
     public static Reservation temporary(String reservationId, String username, String zoneName,
             List<String> seats, long ttlMillis, Clock clock) {
+        // La reserva nace activa y con una hora de expiracion calculada desde
+        // el reloj recibido, lo que facilita las pruebas.
         Instant created = Instant.now(clock);
         Instant expiration = created.plusMillis(ttlMillis);
         return new Reservation(
@@ -95,6 +102,7 @@ public class Reservation implements Serializable {
     }
 
     public void normalizeTtl(long fallbackTtlMillis) {
+        // Ayuda a cargar reservas viejas que no tengan TTL guardado.
         if (ttlMillis <= 0L) {
             ttlMillis = fallbackTtlMillis;
         }

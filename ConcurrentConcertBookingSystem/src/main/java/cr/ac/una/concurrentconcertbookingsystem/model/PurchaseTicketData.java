@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Datos que se pasan al comprobante despues de una compra exitosa.
+ */
 public class PurchaseTicketData {
 
     private final String username;

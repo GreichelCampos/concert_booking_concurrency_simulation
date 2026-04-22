@@ -11,6 +11,10 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Label;
 
+/**
+ * Controlador del comprobante de compra.
+ * Solo presenta los datos que la pantalla de reserva dejo en AppContext.
+ */
 public class PurchaseTicketController extends Controller implements Initializable {
 
     public static final String CONTEXT_KEY = "purchaseTicketData";
@@ -43,6 +47,7 @@ public class PurchaseTicketController extends Controller implements Initializabl
     public void initialize() {
         Object ticketObject = AppContext.getInstance().get(CONTEXT_KEY);
         if (!(ticketObject instanceof PurchaseTicketData ticketData)) {
+            // Estado de respaldo por si la ventana se abre sin datos previos.
             loadFallbackState();
             return;
         }
