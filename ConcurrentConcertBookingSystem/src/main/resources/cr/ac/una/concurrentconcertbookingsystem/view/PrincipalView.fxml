@@ -120,7 +120,6 @@
                                     <children>
                                         <VBox spacing="12.0" styleClass="zone-card zone-vip" minWidth="260.0" prefWidth="260.0">
                                             <children>
-                                                <Label styleClass="zone-chip" text="Alta demanda" />
                                                 <Label styleClass="zone-title" text="Zona VIP" />
                                                 <Separator />
                                                 <Label fx:id="vipAvailableLabel" styleClass="zone-stat" text="Disponibles: 0" />
@@ -131,7 +130,6 @@
 
                                         <VBox spacing="12.0" styleClass="zone-card zone-preferential" minWidth="260.0" prefWidth="260.0">
                                             <children>
-                                                <Label styleClass="zone-chip" text="Flujo estable" />
                                                 <Label styleClass="zone-title" text="Zona preferencial" />
                                                 <Separator />
                                                 <Label fx:id="preferentialAvailableLabel" styleClass="zone-stat" text="Disponibles: 0" />
@@ -142,7 +140,6 @@
 
                                         <VBox spacing="12.0" styleClass="zone-card zone-general" minWidth="260.0" prefWidth="260.0">
                                             <children>
-                                                <Label styleClass="zone-chip" text="Mayor capacidad" />
                                                 <Label styleClass="zone-title" text="Zona básica" />
                                                 <Separator />
                                                 <Label fx:id="basicAvailableLabel" styleClass="zone-stat" text="Disponibles: 0" />
