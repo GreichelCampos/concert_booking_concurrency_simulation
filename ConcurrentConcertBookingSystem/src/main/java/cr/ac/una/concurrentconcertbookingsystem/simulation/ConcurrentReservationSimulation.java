@@ -53,9 +53,9 @@ public class ConcurrentReservationSimulation {
             // La simulacion separa los escenarios para que la evidencia quede clara.
             evidence.record("SISTEMA", "INICIO",
                     "Simulacion concurrente iniciada con TTL=" + DEMO_TTL_MILLIS + " ms.");
-            printSection("Escenario 1 - Condicion de carrera");
+            printSection("Escenario 1 - Dos usuarios intentan reservar el mismo asiento");
             evidence.record("SISTEMA", "ESCENARIO",
-                    "Inicio del escenario de condicion de carrera sobre el asiento A1.");
+                    "Dos usuarios intentan reservar el asiento A1 al mismo tiempo.");
 
             runningActors.add(clientPool.submit(createReservationActor(
                     "Ana",
@@ -77,8 +77,8 @@ public class ConcurrentReservationSimulation {
             )));
 
             waitForActorsReady(readyLatch, evidence);
-            evidence.record("SISTEMA", "DISPARO",
-                    "Todos los actores estan listos. Se libera el inicio concurrente.");
+            evidence.record("SISTEMA", "INICIO_CONJUNTO",
+                    "Los usuarios estan listos. Se inicia la reserva al mismo tiempo.");
             startLatch.countDown();
             waitForActors(runningActors, evidence);
 
@@ -88,9 +88,9 @@ public class ConcurrentReservationSimulation {
                     "Se espera la expiracion automatica para reutilizar A1.");
             sleepSilently(DEMO_TTL_MILLIS + 1000);
 
-            printSection("Escenario 4 - Reutilizacion tras expiracion");
+            printSection("Escenario 4 - Uso del asiento despues de vencer la reserva");
             evidence.record("SISTEMA", "ESCENARIO",
-                    "Inicio del escenario de reutilizacion del asiento A1 despues del TTL.");
+                    "Se intenta reservar A1 despues de que vence la reserva anterior.");
             evidence.record("Pedro", "INTENTO_RESERVA",
                     "Solicita VIP [A1] despues de la expiracion automatica.");
             ReservationResult pedroResult = manager.reserveSeats("Pedro", "VIP", List.of("A1"), DEMO_TTL_MILLIS);
@@ -106,7 +106,7 @@ public class ConcurrentReservationSimulation {
             System.out.println(zoneSummary);
             System.out.println(seatSummary);
 
-            printSection("Bitacora del motor");
+            printSection("Registro de acciones del sistema");
             List<LogEntry> businessLogs = demoLog.getEntries();
             businessLogs.forEach(entry -> System.out.println(formatLogEntry(entry)));
 
@@ -142,7 +142,7 @@ public class ConcurrentReservationSimulation {
                 return;
             }
 
-            // Todos intentan reservar cuando se libera el mismo latch.
+            // Todos intentan reservar cuando se les da inicio al mismo tiempo.
             evidence.record(actor, "INTENTO_RESERVA",
                     "Solicita " + zoneName + " " + seatIds + ".");
             ReservationResult reservationResult = manager.reserveSeats(actor, zoneName, seatIds, DEMO_TTL_MILLIS);
@@ -207,10 +207,10 @@ public class ConcurrentReservationSimulation {
     private static void waitForActorsReady(CountDownLatch readyLatch, EvidenceCollector evidence)
             throws InterruptedException {
         evidence.record("SISTEMA", "SINCRONIZACION",
-                "Esperando a que los 2 actores de la carrera queden listos.");
+                "Esperando a que los 2 usuarios queden listos.");
         boolean allReady = readyLatch.await(5, TimeUnit.SECONDS);
         if (!allReady) {
-            throw new IllegalStateException("No todos los actores quedaron listos a tiempo.");
+            throw new IllegalStateException("No todos los usuarios quedaron listos a tiempo.");
         }
     }
 
@@ -301,14 +301,14 @@ public class ConcurrentReservationSimulation {
         reportLines.add("ConcurrentReservationSimulation");
         reportLines.add("TTL=" + DEMO_TTL_MILLIS + " ms");
         reportLines.add("");
-        reportLines.add("=== Evidencia cronologica ===");
+        reportLines.add("=== Pasos de la prueba ===");
         reportLines.addAll(evidence.snapshot());
         reportLines.add("");
         reportLines.add("=== Estado final ===");
         reportLines.add(buildZoneSummary(finalZone));
         reportLines.add(buildSeatStatusSummary(finalZone, List.of("A1", "A2", "B1", "B2", "C1", "C2")));
         reportLines.add("");
-        reportLines.add("=== Bitacora del motor ===");
+        reportLines.add("=== Registro de acciones del sistema ===");
         for (LogEntry entry : businessLogs) {
             reportLines.add(formatLogEntry(entry));
         }
