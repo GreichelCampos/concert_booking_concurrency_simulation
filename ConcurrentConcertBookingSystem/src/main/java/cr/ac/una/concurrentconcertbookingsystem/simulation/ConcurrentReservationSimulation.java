@@ -46,6 +46,7 @@ public class ConcurrentReservationSimulation {
         List<Future<?>> runningActors = new ArrayList<>();
 
         try {
+            // La simulacion separa los escenarios para que la evidencia quede clara.
             evidence.record("SISTEMA", "INICIO",
                     "Simulacion concurrente iniciada con TTL=" + DEMO_TTL_MILLIS + " ms.");
             printSection("Escenario 1 - Condicion de carrera");
@@ -137,6 +138,7 @@ public class ConcurrentReservationSimulation {
                 return;
             }
 
+            // Todos intentan reservar cuando se libera el mismo latch.
             evidence.record(actor, "INTENTO_RESERVA",
                     "Solicita " + zoneName + " " + seatIds + ".");
             ReservationResult reservationResult = manager.reserveSeats(actor, zoneName, seatIds, DEMO_TTL_MILLIS);
@@ -307,6 +309,7 @@ public class ConcurrentReservationSimulation {
             reportLines.add(formatLogEntry(entry));
         }
 
+        // Se guarda un resumen para usarlo como evidencia de la prueba.
         Files.write(EVIDENCE_FILE, reportLines, StandardCharsets.UTF_8);
 
         System.out.println();

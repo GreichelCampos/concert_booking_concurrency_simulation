@@ -353,5 +353,80 @@
     "date": "21/04/2026",
     "time": "07:24:00",
     "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "15:51:52",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "15:54:05",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:00:56",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:01:08",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:07:10",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:07:22",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:36:29",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:36:43",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:37:05",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:37:48",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897468350-1."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:11",
+    "action": "Reserva cancelada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897468350-1."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:33",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897513626-2."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:48",
+    "action": "Reserva cancelada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897513626-2."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:58",
+    "action": "Reserva creada: usuario\u003dusuario2, zona\u003dPreferencial, asientos\u003d[A1], reserva\u003dRES-1776897538667-3."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:39:00",
+    "action": "Reserva cancelada: usuario\u003dusuario2, zona\u003dPreferencial, asientos\u003d[A1], reserva\u003dRES-1776897538667-3."
   }
 ]

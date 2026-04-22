@@ -3,20 +3,15 @@ package cr.ac.una.concurrentconcertbookingsystem.util;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- *
- * @author ccarranza
- */
 public class AppContext {
 
     private static AppContext INSTANCE = null;
     private static final Map<String, Object> context = new ConcurrentHashMap<>();
 
     private AppContext() {
-
     }
 
     private static void createInstance() {
@@ -44,14 +39,8 @@ public class AppContext {
             Properties appProperties = new Properties();
             appProperties.load(configFile);
             configFile.close();
-//            if (appProperties.getProperty("propiedades.rutalog") != null) {
-//                this.set("rutalog",appProperties.getProperty("propiedades.rutalog"));
-//            }
-//            if (appProperties.getProperty("propiedades.resturl") != null) {
-//                this.set("resturl",appProperties.getProperty("propiedades.resturl"));
-            //          }
         } catch (IOException io) {
-            System.out.println("Archivo de configuración no encontrado.");
+            System.out.println("Archivo de configuracion no encontrado.");
         }
     }
 
@@ -71,5 +60,4 @@ public class AppContext {
     public void delete(String parameter) {
         context.remove(parameter);
     }
-
 }

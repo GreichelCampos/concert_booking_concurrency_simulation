@@ -40,6 +40,15 @@ public class ConcertBookingClient {
         this.port = port <= 0 ? ConcertBookingServer.DEFAULT_PORT : port;
     }
 
+    public boolean isServerReachable() {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MILLIS);
+            return true;
+        } catch (IOException ex) {
+            return false;
+        }
+    }
+
     public boolean userExists(String username) {
         Respuesta response = send(new ClientRequest(RequestType.CHECK_USER_EXISTS)
                 .add("username", username));

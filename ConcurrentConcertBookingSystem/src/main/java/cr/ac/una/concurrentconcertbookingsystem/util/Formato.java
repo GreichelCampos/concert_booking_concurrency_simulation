@@ -8,10 +8,6 @@ import java.util.regex.Pattern;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputControl;
 
-/**
- *
- * @author ccarranza
- */
 public class Formato {
 
     private static Formato INSTANCE = null;
@@ -46,11 +42,11 @@ public class Formato {
     }
 
     public TextFormatter twoDecimalFormat() {
-        TextFormatter numericFormat = new TextFormatter<>(c
-                -> {
+        TextFormatter numericFormat = new TextFormatter<>(c -> {
             if (c.getControlNewText().isEmpty()) {
                 return c;
             }
+
             if (c.getControlNewText().contains(",")) {
                 ParsePosition parsePosition = new ParsePosition(0);
                 Object object = decimalFormat.parse(c.getControlNewText(), parsePosition);
@@ -78,8 +74,7 @@ public class Formato {
     }
 
     public TextFormatter integerFormat() {
-        TextFormatter numericFormat = new TextFormatter<>(c
-                -> {
+        TextFormatter numericFormat = new TextFormatter<>(c -> {
             if (c.getControlNewText().isEmpty()) {
                 return c;
             }
@@ -132,6 +127,7 @@ public class Formato {
             if (c.getControlNewText().isEmpty()) {
                 return c;
             }
+
             if (maxLength > 0) {
                 if (((TextInputControl) c.getControl()).getLength() >= maxLength && !c.isDeleted()) {
                     return null;
@@ -140,22 +136,22 @@ public class Formato {
                     return null;
                 }
             }
-            //c.setText(c.getText().replaceAll("[^a-zA-Z ]", ""));
+
             if (c.getControlNewText().matches(".*[^a-zA-Z ].*")) {
                 return null;
             }
+
             if (c.getControlNewText().matches(".*\\s{2,}.*")) {
                 return null;
             }
-            return c;
 
+            return c;
         });
         return letrasFormat;
     }
 
     public TextFormatter maxLengthFormat(Integer length) {
-        TextFormatter maxLengthFormat = new TextFormatter<>(c
-                -> {
+        TextFormatter maxLengthFormat = new TextFormatter<>(c -> {
             if (c.getControlNewText().isEmpty()) {
                 return c;
             }
@@ -183,10 +179,11 @@ public class Formato {
         return new javafx.scene.control.TextFormatter<>(filter);
     }
 
-public static boolean isEmailBasic(String email) {
+    public static boolean isEmailBasic(String email) {
         if (email == null) {
             return false;
         }
+
         String e = email.trim();
         if (e.isEmpty()) {
             return false;
@@ -216,7 +213,7 @@ public static boolean isEmailBasic(String email) {
         return true;
     }
 
-// TextFormatter para email
+    // Permite escribir solo caracteres validos en el correo.
     public javafx.scene.control.TextFormatter<String> emailTextFormatter(int maxLength) {
         return new javafx.scene.control.TextFormatter<>(change -> {
             String next = change.getControlNewText();
@@ -239,7 +236,7 @@ public static boolean isEmailBasic(String email) {
             if (maxLength > 0 && next.length() > maxLength) {
                 return null;
             }
-            // letras, números y símbolos comunes
+            // Permite letras, numeros y simbolos comunes.
             return next.matches("[A-Za-z0-9!@#$%^&*()_+\\-=?.,:;{}\\[\\]~]*") ? change : null;
         });
     }
@@ -249,10 +246,12 @@ public static boolean isEmailBasic(String email) {
             if (change == null) {
                 return null;
             }
+
             String next = change.getControlNewText();
             if (next == null) {
                 return change;
             }
+
             next = next.replaceAll("\\R", " ");
             if (maxLength > 0 && next.length() > maxLength) {
                 return null;
@@ -260,9 +259,9 @@ public static boolean isEmailBasic(String email) {
             if (!next.matches("[\\p{L}\\p{N}\\p{Punct} ]*")) {
                 return null;
             }
+
             change.setText(change.getText() != null ? change.getText().replaceAll("\\R", " ") : null);
             return change;
         });
     }
-
 }

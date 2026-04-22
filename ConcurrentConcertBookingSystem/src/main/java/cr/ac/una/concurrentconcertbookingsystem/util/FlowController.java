@@ -30,16 +30,12 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.util.Duration;
 
-/**
- *
- * @author ccarranza
- */
 public class FlowController {
 
     private static FlowController INSTANCE = null;
     private static Stage mainStage;
     private static ResourceBundle idioma;
-    private static HashMap<String, FXMLLoader> loaders = new HashMap<>();// import cr.ac.una.managepro.model.AdministratorDto;
+    private static HashMap<String, FXMLLoader> loaders = new HashMap<>();
 
     private FlowController() {
     }

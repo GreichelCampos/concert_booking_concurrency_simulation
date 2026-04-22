@@ -4,18 +4,26 @@
 - Abrir el proyecto `ConcurrentConcertBookingSystem`.
 - Verificar que NetBeans use `JDK 21`.
 - Ejecutar `Clean and Build`.
+- Iniciar primero el servidor TCP:
+  `Source Packages > cr.ac.una.concurrentconcertbookingsystem > ServerLauncher.java`
+  y ejecutar `Run File` (`Shift+F6`).
+- Mantener abierta la ventana del servidor durante todas las pruebas cliente.
+- Para apagar el servidor:
+  cerrar esa ventana o presionar `Detener servidor`.
 - Usuarios reales ya presentes en `usuarios.json`:
   `Greichel`, `Andrea`, `Massi`, `usuario1`, `usuario2`.
 - Nota:
   Si se escribe un usuario nuevo en el login, el sistema lo registra automaticamente.
 
 ## Prueba 1: arranque cliente-servidor
-- Ejecutar `Run Project` (`F6`).
+- Con el servidor ya activo, ejecutar `Run Project` (`F6`).
 - Resultado esperado:
-  La aplicacion abre normalmente y el servidor TCP se inicia en segundo plano.
+  La aplicacion cliente abre normalmente y se conecta al servidor TCP ya iniciado.
+- Resultado esperado:
+  Si el servidor no esta activo, el cliente muestra un mensaje indicando que primero debe levantarse `ServerLauncher.java`.
 
 ## Prueba 2: dos usuarios compiten por el mismo asiento
-- Ejecutar `Run Project` dos veces para abrir dos ventanas de la app.
+- Ejecutar `Run Project` dos veces para abrir dos ventanas cliente de la app.
 - Iniciar sesion con usuarios distintos, por ejemplo `usuario1` y `usuario2`.
 - En ambas ventanas entrar a reservas, elegir la misma zona y seleccionar el mismo asiento, por ejemplo `A1`.
 - Confirmar la reserva en las dos ventanas casi al mismo tiempo.

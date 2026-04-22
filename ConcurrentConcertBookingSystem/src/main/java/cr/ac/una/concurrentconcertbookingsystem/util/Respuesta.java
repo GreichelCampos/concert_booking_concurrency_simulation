@@ -1,10 +1,8 @@
 package cr.ac.una.concurrentconcertbookingsystem.util;
+
 import java.io.Serializable;
 import java.util.HashMap;
-/**
- *
- * @author ccarranza
- */
+
 public class Respuesta implements Serializable {
     
     private static final long serialVersionUID = 1L;

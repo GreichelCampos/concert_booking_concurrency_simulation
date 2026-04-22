@@ -6,13 +6,10 @@ import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 
-/**
- *
- * @author ccarranza
- */
 public final class BindingUtils {
 
-    private static ChangeListener<Toggle> changeListener = (ObservableValue<? extends Toggle> observable, Toggle oldValue, Toggle newValue) -> {
+    private static ChangeListener<Toggle> changeListener = (ObservableValue<? extends Toggle> observable,
+            Toggle oldValue, Toggle newValue) -> {
     };
 
     private BindingUtils() {
@@ -20,20 +17,22 @@ public final class BindingUtils {
 
     @SuppressWarnings("unchecked")
     public static <T> void bindToggleGroupToProperty(final ToggleGroup toggleGroup, final ObjectProperty<T> property) {
-        // Check all toggles for required user data
+        // Verifica que cada toggle tenga un valor asociado.
         toggleGroup.getToggles().forEach(toggle -> {
             if (toggle.getUserData() == null) {
                 throw new IllegalArgumentException("The ToggleGroup contains at least one Toggle without user data!");
             }
         });
-        // Select initial toggle for current property state
+
+        // Marca la opcion que coincide con el valor actual.
         for (Toggle toggle : toggleGroup.getToggles()) {
             if (property.getValue() != null && property.getValue().equals(toggle.getUserData())) {
                 toggleGroup.selectToggle(toggle);
                 break;
             }
         }
-        // Update property value on toggle selection changes
+
+        // Actualiza la propiedad cuando cambia la seleccion.
         changeListener = (ObservableValue<? extends Toggle> observable, Toggle oldValue, Toggle newValue) -> {
             property.setValue((T) newValue.getUserData());
         };
