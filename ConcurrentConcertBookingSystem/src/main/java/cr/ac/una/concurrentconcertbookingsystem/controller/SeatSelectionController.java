@@ -23,7 +23,7 @@ import javafx.scene.control.Tooltip;
  */
 public class SeatSelectionController extends Controller implements Initializable {
 
-    private static final String DEFAULT_SELECTION_MESSAGE = "Seleccione uno o varios asientos disponibles.";
+    private static final String DEFAULT_SELECTION_MESSAGE = "Elija los asientos disponibles que desea reservar.";
 
     @FXML
     private Label zoneLabel;
@@ -148,18 +148,18 @@ public class SeatSelectionController extends Controller implements Initializable
         if (selectedSeats.contains(seatId)) {
             selectedSeats.remove(seatId);
             seatButton.setStyle(getAvailableSeatStyle());
-            selectionMessageLabel.setText("Asiento " + seatId + " removido de la seleccion.");
+            selectionMessageLabel.setText("Asiento " + seatId + " removido.");
         } else {
             selectedSeats.add(seatId);
             seatButton.setStyle(getSelectedSeatStyle());
-            selectionMessageLabel.setText("Asiento " + seatId + " agregado a la seleccion.");
+            selectionMessageLabel.setText("Asiento " + seatId + " marcado para reservar.");
         }
 
         updateSelectedCount();
     }
 
     private void updateSelectedCount() {
-        selectedCountLabel.setText("Seleccionados: " + selectedSeats.size());
+        selectedCountLabel.setText("Elegidos: " + selectedSeats.size());
         confirmButton.setDisable(selectedSeats.isEmpty());
     }
 
@@ -202,7 +202,7 @@ public class SeatSelectionController extends Controller implements Initializable
             return;
         }
 
-        selectionMessageLabel.setText("Asientos seleccionados: " + String.join(", ", selectedSeats));
+        selectionMessageLabel.setText("Asientos elegidos: " + String.join(", ", selectedSeats));
     }
 
     private String getAvailableSeatStyle() {
@@ -219,14 +219,14 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private String getSelectedSeatStyle() {
-        return "-fx-background-color: #f6dfb8;"
-                + "-fx-text-fill: #5d4b6d;"
+        return "-fx-background-color: #cae8b7;"
+                + "-fx-text-fill: #4e6a3e;"
                 + "-fx-font-size: 11px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
-                + "-fx-border-color: #e5ca97;"
-                + "-fx-border-width: 1;"
+                + "-fx-border-color: #88b46b;"
+                + "-fx-border-width: 2;"
                 + "-fx-padding: 2 4 2 4;"
                 + "-fx-cursor: hand;";
     }

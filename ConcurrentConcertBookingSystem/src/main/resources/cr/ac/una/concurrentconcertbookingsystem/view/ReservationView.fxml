@@ -51,7 +51,7 @@
 
                         <VBox spacing="8.0">
                             <children>
-                                <Label styleClass="card-title" text="Asientos seleccionados" />
+                                <Label styleClass="card-title" text="Asientos de la reserva" />
                                 <TextField fx:id="selectedSeatsField" editable="false" maxWidth="1.7976931348623157E308" promptText="No hay asientos seleccionados" />
                             </children>
                         </VBox>
@@ -67,8 +67,6 @@
                         <FlowPane hgap="15.0" maxWidth="Infinity" prefWrapLength="820.0" vgap="15.0">
                             <children>
                                 <Button fx:id="selectSeatsButton" maxWidth="Infinity" onAction="#handleSelectSeats" prefWidth="170.0" styleClass="hero-button" text="Seleccionar asientos" />
-
-                                <Button fx:id="reserveButton" maxWidth="Infinity" onAction="#handleReserve" prefWidth="120.0" styleClass="hero-button" text="Reservar" />
 
                                 <Button fx:id="buyButton" maxWidth="Infinity" onAction="#handleBuy" prefWidth="120.0" styleClass="hero-button" text="Comprar" />
 

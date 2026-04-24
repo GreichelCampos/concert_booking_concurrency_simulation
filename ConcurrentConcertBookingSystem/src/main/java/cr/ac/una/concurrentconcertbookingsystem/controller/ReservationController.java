@@ -58,8 +58,6 @@ public class ReservationController extends Controller implements Initializable {
     @FXML
     private Button selectSeatsButton;
     @FXML
-    private Button reserveButton;
-    @FXML
     private Button buyButton;
     @FXML
     private Button cancelReservationButton;
@@ -126,46 +124,7 @@ public class ReservationController extends Controller implements Initializable {
         selectedSeats.clear();
         selectedSeats.addAll(seats);
         selectedSeatsField.setText(formatSelectedSeats(selectedSeats));
-        systemMessageLabel.setText("Asientos listos para enviarse al servidor.");
-        updateButtonsState();
-    }
-
-    @FXML
-    private void handleReserve(ActionEvent event) {
-        String currentUser = currentUser();
-        if (currentUser == null) {
-            systemMessageLabel.setText("No hay un usuario activo en el sistema.");
-            return;
-        }
-
-        if (!validateZoneSelected()) {
-            systemMessageLabel.setText("Debe seleccionar una zona.");
-            return;
-        }
-
-        if (selectedSeats.isEmpty()) {
-            systemMessageLabel.setText("Debe seleccionar al menos un asiento.");
-            return;
-        }
-
-        executeReservationOperation(
-                () -> new ReservationActionResult(
-                        tcpClient.reserveSeats(currentUser, zoneComboBox.getValue(), new ArrayList<>(selectedSeats)),
-                        Thread.currentThread().getName()
-                ),
-                result -> {
-                    if (result.reservationResult().successful() && result.reservationResult().reservation() != null) {
-                        Reservation reservation = result.reservationResult().reservation();
-                        hasActiveReservation = true;
-                        applyReservationToView(reservation);
-                    } else {
-                        restoreReservationStateFromServer();
-                    }
-
-                    logAsyncOperation(result);
-                    systemMessageLabel.setText(formatResultMessage(result));
-                }
-        );
+        reserveCurrentSelection();
     }
 
     @FXML
@@ -404,6 +363,43 @@ public class ReservationController extends Controller implements Initializable {
                 }));
     }
 
+    private void reserveCurrentSelection() {
+        String currentUser = currentUser();
+        if (currentUser == null) {
+            systemMessageLabel.setText("No hay un usuario activo en el sistema.");
+            return;
+        }
+
+        if (!validateZoneSelected()) {
+            systemMessageLabel.setText("Debe seleccionar una zona.");
+            return;
+        }
+
+        if (selectedSeats.isEmpty()) {
+            systemMessageLabel.setText("Debe seleccionar al menos un asiento.");
+            return;
+        }
+
+        executeReservationOperation(
+                () -> new ReservationActionResult(
+                        tcpClient.reserveSeats(currentUser, zoneComboBox.getValue(), new ArrayList<>(selectedSeats)),
+                        Thread.currentThread().getName()
+                ),
+                result -> {
+                    if (result.reservationResult().successful() && result.reservationResult().reservation() != null) {
+                        Reservation reservation = result.reservationResult().reservation();
+                        hasActiveReservation = true;
+                        applyReservationToView(reservation);
+                    } else {
+                        restoreReservationStateFromServer();
+                    }
+
+                    logAsyncOperation(result);
+                    systemMessageLabel.setText(formatResultMessage(result));
+                }
+        );
+    }
+
     private void setOperationInProgress(boolean inProgress, String message) {
         operationInProgress = inProgress;
         if (message != null) {
@@ -546,11 +542,9 @@ public class ReservationController extends Controller implements Initializable {
 
     private void updateButtonsState() {
         boolean hasZone = validateZoneSelected();
-        boolean hasSeats = !selectedSeats.isEmpty();
 
         zoneComboBox.setDisable(operationInProgress || hasActiveReservation);
         selectSeatsButton.setDisable(operationInProgress || hasActiveReservation || !hasZone);
-        reserveButton.setDisable(operationInProgress || hasActiveReservation || !(hasZone && hasSeats));
         buyButton.setDisable(operationInProgress || !hasActiveReservation);
         cancelReservationButton.setDisable(operationInProgress || !hasActiveReservation);
     }

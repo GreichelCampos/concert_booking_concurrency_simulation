@@ -613,11 +613,6 @@
 }
 
 
-.seat-selected {
-   -fx-background-color: #f6dfb8;
-   -fx-text-fill: #5a4a6c;
-}
-
 .hero-button{
     -fx-background-color: linear-gradient(to right, #eea9bf, #c8a8f5);
     -fx-text-fill: white;

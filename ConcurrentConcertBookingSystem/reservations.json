@@ -200,5 +200,31 @@
     "createdAt": "2026-04-22T22:38:58.667842600Z",
     "expiresAt": "2026-04-22T22:40:58.667842600Z",
     "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1777007666474-1",
+    "username": "Massi",
+    "zoneName": "VIP",
+    "seats": [
+      "A1",
+      "A2"
+    ],
+    "status": "CANCELLED",
+    "createdAt": "2026-04-24T05:14:26.476164400Z",
+    "expiresAt": "2026-04-24T05:16:26.476164400Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1777007837027-2",
+    "username": "usuario2",
+    "zoneName": "VIP",
+    "seats": [
+      "A1",
+      "A2"
+    ],
+    "status": "EXPIRED",
+    "createdAt": "2026-04-24T05:17:17.027140700Z",
+    "expiresAt": "2026-04-24T05:19:17.027140700Z",
+    "ttlMillis": 120000
   }
 ]

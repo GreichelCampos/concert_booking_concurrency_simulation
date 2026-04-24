@@ -40,18 +40,18 @@
 
                         <HBox spacing="12.0">
                             <children>
-                                <Label text="Seleccione uno o varios asientos disponibles."
+                                <Label text="Elija los asientos disponibles que desea reservar."
                                        styleClass="card-description" />
                                 <Region HBox.hgrow="ALWAYS" />
                                 <Label fx:id="selectedCountLabel"
-                                       text="Seleccionados: 0"
+                                       text="Elegidos: 0"
                                        styleClass="status-label" />
                             </children>
                         </HBox>
 
                         <Label fx:id="selectionMessageLabel"
                                styleClass="card-description"
-                               text="Seleccione uno o varios asientos disponibles."
+                               text="Elija los asientos disponibles que desea reservar."
                                wrapText="true" />
 
                         <Separator />
@@ -78,16 +78,6 @@
                                                 prefHeight="32.0"
                                                 style="-fx-background-color: #d9efce; -fx-background-radius: 10;" />
                                         <Label text="Disponible" styleClass="card-description" />
-                                    </children>
-                                </HBox>
-
-                                <HBox spacing="8.0">
-                                    <children>
-                                        <Button disable="true"
-                                                prefWidth="32.0"
-                                                prefHeight="32.0"
-                                                style="-fx-background-color: #f6dfb8; -fx-background-radius: 10;" />
-                                        <Label text="Seleccionado" styleClass="card-description" />
                                     </children>
                                 </HBox>
 
