@@ -473,5 +473,55 @@
     "date": "23/04/2026",
     "time": "23:19:17",
     "action": "Reserva expirada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1777007837027-2."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:27:20",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:27:38",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:28:11",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:29:51",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[D7, D6], reserva\u003dRES-1777008591929-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:31:51",
+    "action": "Reserva expirada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[D7, D6], reserva\u003dRES-1777008591929-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:33:07",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:33:16",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:33:51",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:34:47",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[E9, E10, E8, E7, E6, E5, E4, E3, E2, E1], reserva\u003dRES-1777008887592-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:35:28",
+    "action": "Reserva cancelada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[E9, E10, E8, E7, E6, E5, E4, E3, E2, E1], reserva\u003dRES-1777008887592-1."
   }
 ]

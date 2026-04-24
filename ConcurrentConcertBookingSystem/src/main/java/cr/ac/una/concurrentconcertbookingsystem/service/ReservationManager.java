@@ -137,10 +137,15 @@ public class ReservationManager implements AutoCloseable {
                     return ReservationResult.failure("El usuario ya tiene una reserva activa.");
                 }
 
+                List<String> unavailableSeatIds = new ArrayList<>();
                 for (Seat seat : lockedSeats) {
                     if (!seat.isAvailable()) {
-                        return ReservationResult.failure("El asiento " + seat.getSeatId() + " ya no esta disponible.");
+                        unavailableSeatIds.add(seat.getSeatId());
                     }
+                }
+
+                if (!unavailableSeatIds.isEmpty()) {
+                    return ReservationResult.failure(buildUnavailableSeatsMessage(unavailableSeatIds));
                 }
 
                 // Se guarda una copia antes de cambiar estado. Si falla el
@@ -626,6 +631,18 @@ public class ReservationManager implements AutoCloseable {
 
     private String resolveMessage(RuntimeException ex, String fallback) {
         return ex.getMessage() == null || ex.getMessage().isBlank() ? fallback : ex.getMessage();
+    }
+
+    private String buildUnavailableSeatsMessage(List<String> seatIds) {
+        if (seatIds == null || seatIds.isEmpty()) {
+            return "Algunos asientos ya no estan disponibles.";
+        }
+
+        if (seatIds.size() == 1) {
+            return "El asiento " + seatIds.get(0) + " ya no esta disponible.";
+        }
+
+        return "Los asientos " + String.join(", ", seatIds) + " ya no estan disponibles.";
     }
 
     private String resolveInactiveReservationMessage(ReservationStatus status) {

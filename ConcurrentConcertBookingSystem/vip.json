@@ -294,7 +294,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": "2026-04-18T23:26:10.469226300Z"
+        "updatedAt": "2026-04-24T05:31:51.950245100Z"
       },
       {
         "row": 3,
@@ -302,7 +302,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:31:51.950245100Z"
       },
       {
         "row": 3,
@@ -336,7 +336,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -344,7 +344,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -352,7 +352,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -360,7 +360,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -368,7 +368,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -376,7 +376,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": "2026-04-18T23:26:10.469226300Z"
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -384,7 +384,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -392,7 +392,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -400,7 +400,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       },
       {
         "row": 4,
@@ -408,7 +408,7 @@
         "status": "AVAILABLE",
         "reservedBy": null,
         "reservationId": null,
-        "updatedAt": null
+        "updatedAt": "2026-04-24T05:35:28.771709700Z"
       }
     ]
   ]
