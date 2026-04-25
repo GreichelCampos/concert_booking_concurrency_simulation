@@ -18,6 +18,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -163,7 +164,12 @@ public class ConcertBookingServer {
             output.flush();
         } catch (EOFException ignored) {
             // El cliente cerro la conexion sin enviar datos completos.
-        } catch (IOException | ClassNotFoundException ex) {
+        } catch (IOException ex) {
+            if (shouldIgnoreConnectionError(ex)) {
+                return;
+            }
+            concurrentLog.append("Error al procesar una conexion TCP: " + ex.getMessage());
+        } catch (ClassNotFoundException ex) {
             concurrentLog.append("Error al procesar una conexion TCP: " + ex.getMessage());
         }
     }
@@ -294,6 +300,25 @@ public class ConcertBookingServer {
             socket.close();
         } catch (IOException ignored) {
         }
+    }
+
+    private boolean shouldIgnoreConnectionError(IOException ex) {
+        String message = ex.getMessage();
+        if (message == null || message.isBlank()) {
+            return false;
+        }
+
+        String normalizedMessage = normalizeMessage(message);
+        return normalizedMessage.contains("se ha anulado una conexion establecida por el software en su equipo host")
+                || normalizedMessage.contains("an existing connection was forcibly closed by the remote host")
+                || normalizedMessage.contains("connection reset")
+                || normalizedMessage.contains("connection aborted");
+    }
+
+    private String normalizeMessage(String message) {
+        return Normalizer.normalize(message, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .toLowerCase();
     }
 
     private ThreadFactory createWorkerFactory() {
