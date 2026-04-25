@@ -12,9 +12,13 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Control;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.text.Text;
 
 /**
  * Controlador de la bitacora del evento.
@@ -40,7 +44,9 @@ public class EventLogController extends Controller implements Initializable {
         colFecha.setCellValueFactory(new PropertyValueFactory<>("date"));
         colHora.setCellValueFactory(new PropertyValueFactory<>("time"));
         colAccion.setCellValueFactory(new PropertyValueFactory<>("action"));
+        colAccion.setCellFactory(column -> createWrappingCell());
         tbBitacora.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        tbBitacora.setFixedCellSize(-1);
     }
 
     @Override
@@ -62,5 +68,32 @@ public class EventLogController extends Controller implements Initializable {
         Throwable cause = throwable == null || throwable.getCause() == null ? throwable : throwable.getCause();
         String message = cause == null ? "No fue posible cargar la bitacora." : cause.getMessage();
         mensaje.showModal(Alert.AlertType.ERROR, "Bitacora", getStage(), message);
+    }
+
+    private TableCell<LogEntry, String> createWrappingCell() {
+        return new TableCell<>() {
+            private final Text text = new Text();
+
+            {
+                text.wrappingWidthProperty().bind(colAccion.widthProperty().subtract(24));
+                setGraphic(text);
+                setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+                setPrefHeight(Control.USE_COMPUTED_SIZE);
+            }
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+
+                if (empty || item == null || item.isBlank()) {
+                    text.setText("");
+                    setGraphic(null);
+                    return;
+                }
+
+                text.setText(item);
+                setGraphic(text);
+            }
+        };
     }
 }
