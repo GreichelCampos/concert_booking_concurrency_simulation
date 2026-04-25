@@ -1,0 +1,547 @@
+[
+  {
+    "date": "03/04/2026",
+    "time": "16:05:58",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:10:15",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:14:20",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:18:45",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:21:41",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:25:49",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:31:51",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:47:36",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:51:53",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:55:21",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "16:57:05",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "17:03:42",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "17:09:15",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "03/04/2026",
+    "time": "17:12:48",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "04/04/2026",
+    "time": "11:44:31",
+    "action": "Se registró un nuevo usuario: Massi."
+  },
+  {
+    "date": "04/04/2026",
+    "time": "11:44:32",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "04/04/2026",
+    "time": "14:33:38",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "00:41:56",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "01:46:18",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "01:52:33",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:16:40",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:17:18",
+    "action": "El usuario Massi realizó una reserva en la zona VIP para los asientos [D4, C4, C5, B5]."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:18:10",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:19:02",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:25:33",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "05/04/2026",
+    "time": "02:55:25",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "16:58:27",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:19:47",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:20:09",
+    "action": "Reserva expirada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[D4, C4, C5, B5], reserva\u003dRES-1775377038961."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:25:34",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[D2, D3, D4], reserva\u003dRES-1776554734740-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:25:39",
+    "action": "Compra confirmada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[D2, D3, D4], reserva\u003dRES-1776554734740-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:26:05",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[C6, D6, E6], reserva\u003dRES-1776554765308-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:26:10",
+    "action": "Reserva cancelada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[C6, D6, E6], reserva\u003dRES-1776554765308-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:35:39",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:36:03",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[I8, I7, I6], reserva\u003dRES-1776555363141-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:38:03",
+    "action": "Reserva expirada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[I8, I7, I6], reserva\u003dRES-1776555363141-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:50:02",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:50:32",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[I1, I2, I3], reserva\u003dRES-1776556232569-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:50:51",
+    "action": "Reserva cancelada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[I1, I2, I3], reserva\u003dRES-1776556232569-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:51:51",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dPreferencial, asientos\u003d[E8, E9], reserva\u003dRES-1776556311957-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "17:52:21",
+    "action": "Compra confirmada: usuario\u003dMassi, zona\u003dPreferencial, asientos\u003d[E8, E9], reserva\u003dRES-1776556311957-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:31:58",
+    "action": "Se registró un nuevo usuario: usuario1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:31:58",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:32:10",
+    "action": "Se registró un nuevo usuario: usuario2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:32:10",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:32:27",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558747566-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:33:23",
+    "action": "Reserva cancelada: usuario\u003dusuario1, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558747566-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:33:49",
+    "action": "Reserva creada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558829109-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "18:35:49",
+    "action": "Reserva expirada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1776558829109-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:19",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:28",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:39",
+    "action": "Intento fallido de inicio de sesión para el usuario Greichel."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:18:48",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:21:34",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dGeneral, asientos\u003d[A1, A2, A3], reserva\u003dRES-1776561694977-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:23:06",
+    "action": "Compra confirmada: usuario\u003dusuario1, zona\u003dGeneral, asientos\u003d[A1, A2, A3], reserva\u003dRES-1776561694977-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:25:25",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:57:15",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:57:25",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "19:57:44",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dVIP, asientos\u003d[A1, A2, A3], reserva\u003dRES-1776563864830-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:24:28",
+    "action": "Reserva expirada: usuario\u003dusuario1, zona\u003dVIP, asientos\u003d[A1, A2, A3], reserva\u003dRES-1776563864830-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:24:40",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:24:51",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[B2, B3], reserva\u003dRES-1776565491560-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:25:45",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:26:51",
+    "action": "Reserva expirada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[B2, B3], reserva\u003dRES-1776565491560-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:26:51",
+    "action": "Reserva expirada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[B2, B3], reserva\u003dRES-1776565491560-1."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:27:17",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[B1, B2], reserva\u003dRES-1776565637193-2."
+  },
+  {
+    "date": "18/04/2026",
+    "time": "20:27:25",
+    "action": "Reserva cancelada: usuario\u003dMassi, zona\u003dGeneral, asientos\u003d[B1, B2], reserva\u003dRES-1776565637193-2."
+  },
+  {
+    "date": "20/04/2026",
+    "time": "19:25:23",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "21/04/2026",
+    "time": "07:12:12",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "21/04/2026",
+    "time": "07:13:47",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "21/04/2026",
+    "time": "07:24:00",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "15:51:52",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "15:54:05",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:00:56",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:01:08",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:07:10",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:07:22",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:36:29",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:36:43",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:37:05",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:37:48",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897468350-1."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:11",
+    "action": "Reserva cancelada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897468350-1."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:33",
+    "action": "Reserva creada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897513626-2."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:48",
+    "action": "Reserva cancelada: usuario\u003dusuario1, zona\u003dPreferencial, asientos\u003d[A1, A2], reserva\u003dRES-1776897513626-2."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:38:58",
+    "action": "Reserva creada: usuario\u003dusuario2, zona\u003dPreferencial, asientos\u003d[A1], reserva\u003dRES-1776897538667-3."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "16:39:00",
+    "action": "Reserva cancelada: usuario\u003dusuario2, zona\u003dPreferencial, asientos\u003d[A1], reserva\u003dRES-1776897538667-3."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "21:14:56",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "22/04/2026",
+    "time": "21:15:18",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:14:07",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:14:26",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1777007666474-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:14:34",
+    "action": "Reserva cancelada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1777007666474-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:15:24",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:16:17",
+    "action": "El usuario usuario2 ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:17:17",
+    "action": "Reserva creada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1777007837027-2."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:19:17",
+    "action": "Reserva expirada: usuario\u003dusuario2, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1777007837027-2."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:27:20",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:27:38",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:28:11",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:29:51",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[D7, D6], reserva\u003dRES-1777008591929-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:31:51",
+    "action": "Reserva expirada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[D7, D6], reserva\u003dRES-1777008591929-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:33:07",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:33:16",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:33:51",
+    "action": "El usuario usuario1 ingresó al sistema."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:34:47",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[E9, E10, E8, E7, E6, E5, E4, E3, E2, E1], reserva\u003dRES-1777008887592-1."
+  },
+  {
+    "date": "23/04/2026",
+    "time": "23:35:28",
+    "action": "Reserva cancelada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[E9, E10, E8, E7, E6, E5, E4, E3, E2, E1], reserva\u003dRES-1777008887592-1."
+  },
+  {
+    "date": "24/04/2026",
+    "time": "00:23:36",
+    "action": "Error al procesar una conexion TCP: Se ha anulado una conexión establecida por el software en su equipo host."
+  },
+  {
+    "date": "24/04/2026",
+    "time": "00:23:48",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "24/04/2026",
+    "time": "00:23:58",
+    "action": "Reserva creada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1777011838287-1."
+  },
+  {
+    "date": "24/04/2026",
+    "time": "00:24:01",
+    "action": "Compra confirmada: usuario\u003dMassi, zona\u003dVIP, asientos\u003d[A1, A2], reserva\u003dRES-1777011838287-1."
+  }
+]

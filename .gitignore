@@ -23,3 +23,5 @@
 hs_err_pid*
 replay_pid*
 /ConcurrentConcertBookingSystem/target/
+/ConcurrentConcertBookingSystem/client/target/
+/ConcurrentConcertBookingSystem/server/target/
