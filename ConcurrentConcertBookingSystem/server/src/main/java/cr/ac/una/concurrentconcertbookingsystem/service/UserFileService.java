@@ -3,8 +3,8 @@ package cr.ac.una.concurrentconcertbookingsystem.service;
 import com.google.gson.reflect.TypeToken;
 import cr.ac.una.concurrentconcertbookingsystem.model.User;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,7 +14,7 @@ import java.util.Optional;
  */
 public class UserFileService {
 
-    private static final Path USERS_FILE = Paths.get("data", "usuarios.json");
+    private static final Path USERS_FILE = AppDataPaths.dataFile("usuarios.json");
     private static final Type USER_LIST_TYPE = new TypeToken<List<User>>() {
     }.getType();
     private final File file = new File();
@@ -38,10 +38,15 @@ public class UserFileService {
     }
 
     private void ensureFileExists() {
-        if (file.exists(USERS_FILE)) {
-            return;
+        try {
+            Files.createDirectories(USERS_FILE.getParent());
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("No se pudo preparar el archivo de usuarios.", ex);
         }
-        file.saveList(USERS_FILE, List.of(), USER_LIST_TYPE);
+
+        if (!file.exists(USERS_FILE)) {
+            file.saveList(USERS_FILE, List.of(), USER_LIST_TYPE);
+        }
     }
 
     private List<User> readUsers() {

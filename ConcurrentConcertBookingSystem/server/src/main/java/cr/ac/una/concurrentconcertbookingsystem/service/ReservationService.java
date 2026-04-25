@@ -4,8 +4,8 @@ import com.google.gson.reflect.TypeToken;
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
 import cr.ac.una.concurrentconcertbookingsystem.model.ReservationStatus;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +18,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public class ReservationService {
 
-    private static final Path RESERVATIONS_FILE = Paths.get("data", "reservations.json");
+    private static final Path RESERVATIONS_FILE = AppDataPaths.dataFile("reservations.json");
     private static final Type RESERVATION_LIST_TYPE = new TypeToken<List<Reservation>>() {
     }.getType();
     private static final ReentrantLock RESERVATION_LOCK = new ReentrantLock(true);
@@ -32,9 +32,12 @@ public class ReservationService {
     private void ensureFileExists() {
         RESERVATION_LOCK.lock();
         try {
+            Files.createDirectories(RESERVATIONS_FILE.getParent());
             if (!file.exists(RESERVATIONS_FILE)) {
                 file.save(RESERVATIONS_FILE, new ArrayList<Reservation>(), RESERVATION_LIST_TYPE);
             }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("No se pudo preparar el archivo de reservas.", ex);
         } finally {
             RESERVATION_LOCK.unlock();
         }
@@ -163,6 +166,12 @@ public class ReservationService {
     }
 
     private void ensureFileExistsInternal() {
+        try {
+            Files.createDirectories(RESERVATIONS_FILE.getParent());
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("No se pudo preparar el archivo de reservas.", ex);
+        }
+
         if (!file.exists(RESERVATIONS_FILE)) {
             file.save(RESERVATIONS_FILE, new ArrayList<Reservation>(), RESERVATION_LIST_TYPE);
         }

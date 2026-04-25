@@ -1,415 +1,415 @@
-{
-  "name": "VIP",
-  "seatMatrix": [
-    [
-      {
-        "row": 0,
-        "column": 0,
-        "status": "SOLD",
-        "reservedBy": "Massi",
-        "reservationId": "RES-1777011838287-1",
-        "updatedAt": "2026-04-24T06:24:01.803083300Z"
-      },
-      {
-        "row": 0,
-        "column": 1,
-        "status": "SOLD",
-        "reservedBy": "Massi",
-        "reservationId": "RES-1777011838287-1",
-        "updatedAt": "2026-04-24T06:24:01.803083300Z"
-      },
-      {
-        "row": 0,
-        "column": 2,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-19T02:24:28.099572900Z"
-      },
-      {
-        "row": 0,
-        "column": 3,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 0,
-        "column": 4,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 0,
-        "column": 5,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 0,
-        "column": 6,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 0,
-        "column": 7,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 0,
-        "column": 8,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 0,
-        "column": 9,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      }
-    ],
-    [
-      {
-        "row": 1,
-        "column": 0,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 1,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 2,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 3,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 4,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-18T23:20:09.142904200Z"
-      },
-      {
-        "row": 1,
-        "column": 5,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 6,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 7,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 8,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 1,
-        "column": 9,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      }
-    ],
-    [
-      {
-        "row": 2,
-        "column": 0,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 2,
-        "column": 1,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 2,
-        "column": 2,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 2,
-        "column": 3,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-18T23:20:09.142904200Z"
-      },
-      {
-        "row": 2,
-        "column": 4,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-18T23:20:09.142904200Z"
-      },
-      {
-        "row": 2,
-        "column": 5,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-18T23:26:10.469226300Z"
-      },
-      {
-        "row": 2,
-        "column": 6,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 2,
-        "column": 7,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 2,
-        "column": 8,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 2,
-        "column": 9,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      }
-    ],
-    [
-      {
-        "row": 3,
-        "column": 0,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 3,
-        "column": 1,
-        "status": "SOLD",
-        "reservedBy": "Massi",
-        "reservationId": "RES-1776554734740-1",
-        "updatedAt": "2026-04-18T23:25:39.246500800Z"
-      },
-      {
-        "row": 3,
-        "column": 2,
-        "status": "SOLD",
-        "reservedBy": "Massi",
-        "reservationId": "RES-1776554734740-1",
-        "updatedAt": "2026-04-18T23:25:39.246500800Z"
-      },
-      {
-        "row": 3,
-        "column": 3,
-        "status": "SOLD",
-        "reservedBy": "Massi",
-        "reservationId": "RES-1776554734740-1",
-        "updatedAt": "2026-04-18T23:25:39.246500800Z"
-      },
-      {
-        "row": 3,
-        "column": 4,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 3,
-        "column": 5,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:31:51.950245100Z"
-      },
-      {
-        "row": 3,
-        "column": 6,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:31:51.950245100Z"
-      },
-      {
-        "row": 3,
-        "column": 7,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 3,
-        "column": 8,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      },
-      {
-        "row": 3,
-        "column": 9,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": null
-      }
-    ],
-    [
-      {
-        "row": 4,
-        "column": 0,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 1,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 2,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 3,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 4,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 5,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 6,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 7,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 8,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      },
-      {
-        "row": 4,
-        "column": 9,
-        "status": "AVAILABLE",
-        "reservedBy": null,
-        "reservationId": null,
-        "updatedAt": "2026-04-24T05:35:28.771709700Z"
-      }
-    ]
-  ]
+﻿{
+    "name":  "VIP",
+    "seatMatrix":  [
+                       [
+                           {
+                               "row":  0,
+                               "column":  0,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  1,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  2,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  3,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  4,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  5,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  6,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  7,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  8,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  0,
+                               "column":  9,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           }
+                       ],
+                       [
+                           {
+                               "row":  1,
+                               "column":  0,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  1,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  2,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  3,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  4,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  5,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  6,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  7,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  8,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  1,
+                               "column":  9,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           }
+                       ],
+                       [
+                           {
+                               "row":  2,
+                               "column":  0,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  1,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  2,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  3,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  4,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  5,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  6,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  7,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  8,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  2,
+                               "column":  9,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           }
+                       ],
+                       [
+                           {
+                               "row":  3,
+                               "column":  0,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  1,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  2,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  3,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  4,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  5,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  6,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  7,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  8,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  3,
+                               "column":  9,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           }
+                       ],
+                       [
+                           {
+                               "row":  4,
+                               "column":  0,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  1,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  2,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  3,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  4,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  5,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  6,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  7,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  8,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           },
+                           {
+                               "row":  4,
+                               "column":  9,
+                               "status":  "AVAILABLE",
+                               "reservedBy":  null,
+                               "reservationId":  null,
+                               "updatedAt":  null
+                           }
+                       ]
+                   ]
 }

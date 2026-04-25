@@ -3,8 +3,8 @@ package cr.ac.una.concurrentconcertbookingsystem.service;
 import com.google.gson.reflect.TypeToken;
 import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public class ConcurrentLog {
 
-    private static final Path LOG_FILE = Paths.get("data", "log.json");
+    private static final Path LOG_FILE = AppDataPaths.dataFile("log.json");
     private static final Type LOG_LIST_TYPE = new TypeToken<List<LogEntry>>() {
     }.getType();
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -90,10 +90,18 @@ public class ConcurrentLog {
     }
 
     private void ensureFileExists() {
-        if (!persistent || file.exists(LOG_FILE)) {
+        if (!persistent) {
             return;
         }
 
-        file.saveList(LOG_FILE, List.of(), LOG_LIST_TYPE);
+        try {
+            Files.createDirectories(LOG_FILE.getParent());
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("No se pudo preparar el archivo de bitacora.", ex);
+        }
+
+        if (!file.exists(LOG_FILE)) {
+            file.saveList(LOG_FILE, List.of(), LOG_LIST_TYPE);
+        }
     }
 }

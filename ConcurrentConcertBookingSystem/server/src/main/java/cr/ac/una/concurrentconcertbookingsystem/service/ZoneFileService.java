@@ -5,8 +5,8 @@ import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
 import cr.ac.una.concurrentconcertbookingsystem.model.SeatStatus;
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
 import java.lang.reflect.Type;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 
@@ -19,10 +19,10 @@ public class ZoneFileService {
 
     private static final Type ZONE_TYPE = new TypeToken<Zone>() {
     }.getType();
-    private static final Path DATA_DIRECTORY = Paths.get("data");
-    private static final Path VIP_FILE = DATA_DIRECTORY.resolve("vip.json");
-    private static final Path PREFERENTIAL_FILE = DATA_DIRECTORY.resolve("preferencial.json");
-    private static final Path BASIC_FILE = DATA_DIRECTORY.resolve("general.json");
+    private static final Path DATA_DIRECTORY = AppDataPaths.dataDirectory();
+    private static final Path VIP_FILE = AppDataPaths.dataFile("vip.json");
+    private static final Path PREFERENTIAL_FILE = AppDataPaths.dataFile("preferencial.json");
+    private static final Path BASIC_FILE = AppDataPaths.dataFile("general.json");
 
     private final File file = new File();
 
@@ -60,6 +60,12 @@ public class ZoneFileService {
     }
 
     private void ensureFileExists() {
+        try {
+            Files.createDirectories(DATA_DIRECTORY);
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("No se pudo preparar la carpeta de datos del servidor.", ex);
+        }
+
         ensureZoneFile(VIP_FILE, "VIP", 5, 10);
         ensureZoneFile(PREFERENTIAL_FILE, "Preferencial", 10, 15);
         ensureZoneFile(BASIC_FILE, "General", 20, 20);
