@@ -2,6 +2,8 @@ package cr.ac.una.concurrentconcertbookingsystem.simulation;
 
 import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
+import cr.ac.una.concurrentconcertbookingsystem.model.ReservationStatus;
+import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
 import cr.ac.una.concurrentconcertbookingsystem.model.SeatStatus;
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
 import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
@@ -11,6 +13,7 @@ import cr.ac.una.concurrentconcertbookingsystem.service.ConcurrentLog;
 import cr.ac.una.concurrentconcertbookingsystem.service.ReservationManager;
 import cr.ac.una.concurrentconcertbookingsystem.service.ReservationResult;
 import cr.ac.una.concurrentconcertbookingsystem.service.UserManager;
+import java.time.Clock;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -71,14 +74,20 @@ public final class TcpConcurrencySimulation {
             scenarioSameSeatToggleContention();
             scenarioMultiZoneSelectionAndTtlReset();
             scenarioCancellationReleasesSeats();
+            scenarioCancellationWhileAnotherClientModifies();
             scenarioPurchaseBeforeExpiration();
             scenarioZoneSaturationConsistency();
+            scenarioReleaseOnExit();
+            scenarioAbruptClientCloseResolvedByTtl();
+            scenarioStructuredLogs();
             printRecentLogs(new ConcertBookingClient(CLIENT_HOST, PORT).getLogs());
             printHeader("Resultado final");
             System.out.println("tcp_concurrency=OK");
         } finally {
             server.stop();
         }
+
+        scenarioStartupCleanup();
     }
 
     private static void scenarioSameSeatToggleContention() throws Exception {
@@ -172,6 +181,8 @@ public final class TcpConcurrencySimulation {
         ReservationResult cancelResult = ownerClient.cancelReservation(activeReservation.getReservationId(), owner);
         assertCondition(cancelResult.successful(),
                 "La cancelacion debio liberar todos los asientos temporales.");
+        assertCondition(ownerClient.getActiveReservation(owner).isEmpty(),
+                "Una reserva cancelada no debio permanecer activa para el usuario.");
 
         Zone preferential = requireZone("Preferencial");
         assertCondition(preferential.findSeatById("A1").getStatus() == SeatStatus.AVAILABLE,
@@ -207,6 +218,8 @@ public final class TcpConcurrencySimulation {
         long successCount = attempts.stream().filter(PurchaseAttempt::successful).count();
         assertCondition(successCount == 1L,
                 "Solo una confirmacion debio completar la compra antes del vencimiento.");
+        assertCondition(client.getActiveReservation(username).isEmpty(),
+                "Una reserva comprada no debio seguir apareciendo como activa.");
 
         Zone general = requireZone("General");
         assertCondition(general.findSeatById("A3").getStatus() == SeatStatus.SOLD,
@@ -219,6 +232,70 @@ public final class TcpConcurrencySimulation {
                 "Ningun cliente debio poder bloquear un asiento ya vendido.");
 
         attempts.forEach(TcpConcurrencySimulation::printPurchaseAttempt);
+    }
+
+    private static void scenarioCancellationWhileAnotherClientModifies() throws Exception {
+        printHeader("Escenario 4b: cancelar mientras otro cliente intenta modificar");
+
+        ConcertBookingClient ownerClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+        String owner = "cancel-race-owner";
+        String competitor = "cancel-race-competitor";
+
+        assertCondition(ownerClient.toggleSeat(owner, "General", "B2").successful(),
+                "La reserva base debio bloquear General-B2.");
+        assertCondition(ownerClient.toggleSeat(owner, "General", "B3").successful(),
+                "La reserva base debio bloquear General-B3.");
+
+        Reservation ownerReservation = requireActiveReservation(owner);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch readyLatch = new CountDownLatch(2);
+        CountDownLatch startLatch = new CountDownLatch(1);
+
+        try {
+            Future<ReservationResult> cancelFuture = pool.submit(() -> {
+                readyLatch.countDown();
+                startLatch.await(5, TimeUnit.SECONDS);
+                return ownerClient.cancelReservation(ownerReservation.getReservationId(), owner);
+            });
+
+            Future<ReservationResult> toggleFuture = pool.submit(() -> {
+                ConcertBookingClient competitorClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+                readyLatch.countDown();
+                startLatch.await(5, TimeUnit.SECONDS);
+                return competitorClient.toggleSeat(competitor, "General", "B2");
+            });
+
+            assertCondition(readyLatch.await(5, TimeUnit.SECONDS),
+                    "No fue posible sincronizar la cancelacion concurrente con el toggle competidor.");
+            startLatch.countDown();
+
+            ReservationResult cancelResult = cancelFuture.get(10, TimeUnit.SECONDS);
+            ReservationResult toggleResult = toggleFuture.get(10, TimeUnit.SECONDS);
+            assertCondition(cancelResult.successful(),
+                    "La cancelacion concurrente debio completarse correctamente.");
+            assertCondition(ownerClient.getActiveReservation(owner).isEmpty(),
+                    "La reserva del propietario no debio seguir activa despues de cancelar.");
+
+            Zone general = requireZone("General");
+            Seat seatB2 = general.findSeatById("B2");
+            Seat seatB3 = general.findSeatById("B3");
+            assertCondition(seatB3.getStatus() == SeatStatus.AVAILABLE,
+                    "General-B3 debio liberarse siempre por la cancelacion.");
+            assertCondition(seatB2.getStatus() == SeatStatus.AVAILABLE || seatB2.getStatus() == SeatStatus.RESERVED,
+                    "General-B2 debio quedar disponible o re-reservado por el competidor, nunca en estado inconsistente.");
+
+            if (toggleResult.successful()) {
+                Reservation competitorReservation = requireActiveReservation(competitor);
+                assertCondition(competitorReservation.hasSeat("General", "B2"),
+                        "Si el competidor gano, su reserva debio contener General-B2.");
+                ConcertBookingClient competitorClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+                assertCondition(competitorClient.cancelReservation(competitorReservation.getReservationId(), competitor).successful(),
+                        "La reserva creada por el competidor debio limpiarse al cerrar el escenario.");
+            }
+        } finally {
+            pool.shutdownNow();
+            pool.awaitTermination(5, TimeUnit.SECONDS);
+        }
     }
 
     private static void scenarioZoneSaturationConsistency() {
@@ -250,6 +327,158 @@ public final class TcpConcurrencySimulation {
                 + ", reservados=" + preferential.getReservedSeats()
                 + ", vendidos=" + preferential.getSoldSeats()
                 + ", semaforo=" + preferential.getSemaphoreAvailablePermits());
+    }
+
+    private static void scenarioReleaseOnExit() {
+        printHeader("Escenario 6: cierre del cliente libera la reserva activa");
+
+        ConcertBookingClient ownerClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+        ConcertBookingClient otherClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+        String owner = "exit-owner";
+
+        ReservationResult reserveResult = ownerClient.toggleSeat(owner, "VIP", "B1");
+        assertCondition(reserveResult.successful(),
+                "El cliente a cerrar debio bloquear VIP-B1 antes de salir.");
+        assertCondition(ownerClient.getActiveReservation(owner).isPresent(),
+                "Debio existir una reserva activa antes de simular el cierre del cliente.");
+
+        ownerClient.releaseActiveReservationOnExit(owner);
+
+        assertCondition(ownerClient.getActiveReservation(owner).isEmpty(),
+                "La reserva activa debio desaparecer despues de la liberacion por cierre.");
+
+        Zone vip = requireZone("VIP");
+        assertCondition(vip.findSeatById("B1").getStatus() == SeatStatus.AVAILABLE,
+                "VIP-B1 debio quedar disponible despues del cierre del cliente.");
+
+        ReservationResult reuseResult = otherClient.toggleSeat("exit-observer", "VIP", "B1");
+        assertCondition(reuseResult.successful(),
+                "Otro cliente debio poder reutilizar el asiento liberado por cierre.");
+        printToggleAttempt(new ToggleAttempt("exit-observer", "VIP", "B1", reuseResult));
+
+        Reservation observerReservation = requireActiveReservation("exit-observer");
+        assertCondition(otherClient.cancelReservation(observerReservation.getReservationId(), "exit-observer").successful(),
+                "La reserva usada para comprobar reutilizacion por cierre debio liberarse.");
+    }
+
+    private static void scenarioAbruptClientCloseResolvedByTtl() {
+        printHeader("Escenario 6b: cierre abrupto resuelto por TTL");
+
+        ConcertBookingClient ownerClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+        ConcertBookingClient otherClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+        String owner = "abrupt-owner";
+
+        ReservationResult reserveResult = ownerClient.toggleSeat(owner, "VIP", "B2");
+        assertCondition(reserveResult.successful(),
+                "El cliente abrupto debio bloquear VIP-B2 antes de desaparecer.");
+        assertCondition(ownerClient.getActiveReservation(owner).isPresent(),
+                "La reserva del cliente abrupto debio existir antes de esperar el TTL.");
+
+        sleepSilently(TEST_TTL_MILLIS + 1200L);
+
+        assertCondition(ownerClient.getActiveReservation(owner).isEmpty(),
+                "El TTL debio limpiar la reserva activa del cliente abrupto.");
+
+        Zone vip = requireZone("VIP");
+        assertCondition(vip.findSeatById("B2").getStatus() == SeatStatus.AVAILABLE,
+                "VIP-B2 debio liberarse automaticamente tras el cierre abrupto y el TTL.");
+
+        ReservationResult reuseResult = otherClient.toggleSeat("abrupt-observer", "VIP", "B2");
+        assertCondition(reuseResult.successful(),
+                "Otro cliente debio poder reutilizar el asiento despues de la liberacion por TTL.");
+        Reservation observerReservation = requireActiveReservation("abrupt-observer");
+        assertCondition(otherClient.cancelReservation(observerReservation.getReservationId(), "abrupt-observer").successful(),
+                "La reserva usada para comprobar reutilizacion por TTL debio limpiarse.");
+    }
+
+    private static void scenarioStructuredLogs() {
+        printHeader("Escenario 7: validacion de logs estructurados");
+
+        List<LogEntry> logs = new ConcertBookingClient(CLIENT_HOST, PORT).getLogs();
+        LogEntry seatToggleSelect = findFirstLogByOperation(logs, "SEAT_TOGGLE_SELECT");
+        LogEntry reservationRelease = findFirstSeatReleaseLog(logs);
+        LogEntry clientExitRelease = findFirstLogByOperation(logs, "CLIENT_EXIT_RELEASE");
+
+        assertCondition(seatToggleSelect != null,
+                "La bitacora debio contener al menos un log estructurado de SEAT_TOGGLE_SELECT.");
+        assertCondition(!seatToggleSelect.getTimestamp().isBlank(),
+                "El log de seleccion debio incluir timestamp.");
+        assertCondition(!seatToggleSelect.getThreadName().isBlank(),
+                "El log de seleccion debio incluir el hilo.");
+        assertCondition(!seatToggleSelect.getClient().isBlank(),
+                "El log de seleccion debio incluir el cliente.");
+        assertCondition(!seatToggleSelect.getZone().isBlank(),
+                "El log de seleccion debio incluir la zona.");
+        assertCondition(!seatToggleSelect.getSeatId().isBlank(),
+                "El log de seleccion debio incluir el asiento.");
+        assertCondition(!seatToggleSelect.getNewStatus().isBlank(),
+                "El log de seleccion debio incluir el nuevo estado.");
+        assertCondition(!seatToggleSelect.getResult().isBlank(),
+                "El log de seleccion debio incluir el resultado.");
+
+        assertCondition(reservationRelease != null,
+                "La bitacora debio contener un log estructurado de liberacion de reserva.");
+        assertCondition("AVAILABLE".equals(reservationRelease.getNewStatus()),
+                "La liberacion de reserva debio dejar registro del nuevo estado AVAILABLE.");
+
+        assertCondition(clientExitRelease != null,
+                "La bitacora debio contener un log especifico de liberacion por cierre del cliente.");
+        assertCondition("CLIENT_EXIT_RELEASE".equals(clientExitRelease.getOperation()),
+                "El log de cierre del cliente debio conservar la operacion estructurada.");
+
+        System.out.println("Logs estructurados validados: "
+                + seatToggleSelect.getOperation() + ", "
+                + reservationRelease.getOperation() + ", "
+                + clientExitRelease.getOperation());
+    }
+
+    private static void scenarioStartupCleanup() {
+        printHeader("Escenario 8: limpieza de arranque de reservas transitorias");
+
+        ConcurrentLog startupLog = ConcurrentLog.inMemory();
+        Zone startupZone = Zone.create("General", 1, 2);
+        String reservationId = "RES-STARTUP-CLEAN";
+        String timestamp = "2026-06-01T10:15:30Z";
+        Seat reservedSeat = startupZone.findSeatById("A1");
+        boolean reserved = reservedSeat.reserve("startup-user", reservationId, timestamp);
+        assertCondition(reserved, "El asiento base del escenario de limpieza debio poder reservarse.");
+
+        Reservation lingeringReservation = new Reservation(
+                reservationId,
+                "startup-user",
+                "General",
+                List.of("A1"),
+                Map.of("General", List.of("A1")),
+                ReservationStatus.ACTIVE,
+                timestamp,
+                "2026-06-01T10:17:30Z",
+                TEST_TTL_MILLIS
+        );
+
+        ReservationManager startupManager = new ReservationManager(
+                List.of(startupZone),
+                List.of(lingeringReservation),
+                startupLog,
+                TEST_TTL_MILLIS
+        );
+
+        try {
+            Zone cleanedZone = startupManager.getZoneSnapshot("General")
+                    .orElseThrow(() -> new IllegalStateException("La zona de limpieza no fue encontrada."));
+            assertCondition(cleanedZone.findSeatById("A1").getStatus() == SeatStatus.AVAILABLE,
+                    "El arranque debio liberar los asientos temporales previos.");
+            assertCondition(startupManager.findActiveReservationByUsername("startup-user").isEmpty(),
+                    "El arranque no debio conservar reservas activas viejas.");
+
+            LogEntry startupCleanupLog = findFirstLogByOperation(startupLog.getEntriesNewestFirst(), "STARTUP_CLEANUP");
+            assertCondition(startupCleanupLog != null,
+                    "La limpieza de arranque debio registrarse en la bitacora.");
+
+            System.out.println("Startup cleanup validado: asiento=" + cleanedZone.findSeatById("A1").getStatus()
+                    + ", reservaActiva=" + startupManager.findActiveReservationByUsername("startup-user").isPresent());
+        } finally {
+            startupManager.close();
+        }
     }
 
     private static List<ToggleAttempt> runConcurrentToggleAttempts(
@@ -354,6 +583,26 @@ public final class TcpConcurrencySimulation {
         return new ConcertBookingClient(CLIENT_HOST, PORT)
                 .getActiveReservation(username)
                 .orElseThrow(() -> new IllegalStateException("No se encontro la reserva activa de " + username + "."));
+    }
+
+    private static LogEntry findFirstLogByOperation(List<LogEntry> logs, String operation) {
+        for (LogEntry entry : logs) {
+            if (operation.equals(entry.getOperation())) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    private static LogEntry findFirstSeatReleaseLog(List<LogEntry> logs) {
+        for (LogEntry entry : logs) {
+            if ("RESERVATION_RELEASE".equals(entry.getOperation())
+                    && "AVAILABLE".equals(entry.getNewStatus())
+                    && !entry.getSeatId().isBlank()) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     private static Zone requireZone(String zoneName) {

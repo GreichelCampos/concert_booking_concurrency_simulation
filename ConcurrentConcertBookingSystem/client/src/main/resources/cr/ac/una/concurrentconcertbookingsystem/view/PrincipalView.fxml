@@ -140,7 +140,7 @@
 
                                         <VBox spacing="12.0" styleClass="zone-card zone-general" minWidth="260.0" prefWidth="260.0">
                                             <children>
-                                                <Label styleClass="zone-title" text="Zona básica" />
+                                                <Label styleClass="zone-title" text="Zona general" />
                                                 <Separator />
                                                 <Label fx:id="basicAvailableLabel" styleClass="zone-stat" text="Disponibles: 0" />
                                                 <Label fx:id="basicReservedLabel" styleClass="zone-stat" text="Reservados: 0" />

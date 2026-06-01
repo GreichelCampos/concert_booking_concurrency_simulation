@@ -121,7 +121,7 @@
                                                 <Button disable="true"
                                                         prefWidth="32.0"
                                                         prefHeight="32.0"
-                                                        style="-fx-background-color: #c6dafc; -fx-background-radius: 10; -fx-border-color: #668fd6; -fx-border-radius: 10;" />
+                                                        style="-fx-background-color: linear-gradient(to right, #c6dafc 0%, #c6dafc 50%, #d9d9df 50%, #d9d9df 100%); -fx-background-radius: 10; -fx-border-color: #8e9cb6; -fx-border-radius: 10;" />
                                                 <Label text="Reservado" styleClass="card-description" />
                                             </children>
                                         </HBox>

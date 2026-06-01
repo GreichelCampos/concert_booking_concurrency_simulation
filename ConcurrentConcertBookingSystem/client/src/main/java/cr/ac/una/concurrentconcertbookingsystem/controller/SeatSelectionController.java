@@ -35,7 +35,7 @@ import javafx.util.Duration;
 public class SeatSelectionController extends Controller implements Initializable {
 
     private static final String DEFAULT_SELECTION_MESSAGE = "Elija una zona y haga clic sobre los asientos.";
-    private static final double POLLING_INTERVAL_SECONDS = 1.5;
+    private static final double POLLING_INTERVAL_SECONDS = 0.75;
 
     @FXML
     private Label zoneLabel;
@@ -476,14 +476,14 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private String getReservedByOtherSeatStyle() {
-        return "-fx-background-color: #c6dafc;"
-                + "-fx-text-fill: #294a81;"
+        return "-fx-background-color: #d9d9df;"
+                + "-fx-text-fill: #5d5f6d;"
                 + "-fx-font-size: 11px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
-                + "-fx-border-color: #668fd6;"
-                + "-fx-border-width: 2;"
+                + "-fx-border-color: #b3b6c2;"
+                + "-fx-border-width: 1.5;"
                 + "-fx-padding: 2 4 2 4;";
     }
 
