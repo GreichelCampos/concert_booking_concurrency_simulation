@@ -45,7 +45,7 @@ public class UserManager {
 
     public AuthResult authenticateOrRegister(String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            return AuthResult.failure("Debe ingresar usuario y contraseña.");
+            return AuthResult.failure("Debe ingresar usuario y contrasena.");
         }
 
         String normalizedUsername = username.trim();
@@ -59,20 +59,75 @@ public class UserManager {
 
             if (existingUser.isPresent()) {
                 if (!existingUser.get().getPassword().equals(normalizedPassword)) {
-                    concurrentLog.append("Intento fallido de inicio de sesión para el usuario " + normalizedUsername + ".");
-                    return AuthResult.failure("La contraseña no coincide con el usuario ingresado.");
+                    concurrentLog.append(concurrentLog.createEntry(
+                            normalizedUsername,
+                            "AUTH_LOGIN",
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            "REJECTED",
+                            "Intento fallido de inicio de sesion para el usuario " + normalizedUsername + "."
+                    ));
+                    return AuthResult.failure("La contrasena no coincide con el usuario ingresado.");
                 }
 
-                concurrentLog.append("El usuario " + normalizedUsername + " ingresó al sistema.");
-                return AuthResult.success("Inicio de sesión exitoso.", false, existingUser.get());
+                concurrentLog.append(concurrentLog.createEntry(
+                        normalizedUsername,
+                        "AUTH_LOGIN",
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "SUCCESS",
+                        "El usuario " + normalizedUsername + " ingreso al sistema."
+                ));
+                return AuthResult.success("Inicio de sesion exitoso.", false, existingUser.get());
             }
 
             User newUser = userFileService.registerUser(normalizedUsername, normalizedPassword);
-            concurrentLog.append("Se registró un nuevo usuario: " + normalizedUsername + ".");
-            concurrentLog.append("El usuario " + normalizedUsername + " ingresó al sistema.");
+            concurrentLog.append(concurrentLog.createEntry(
+                    normalizedUsername,
+                    "AUTH_REGISTER",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "SUCCESS",
+                    "Se registro un nuevo usuario: " + normalizedUsername + "."
+            ));
+            concurrentLog.append(concurrentLog.createEntry(
+                    normalizedUsername,
+                    "AUTH_LOGIN",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "SUCCESS",
+                    "El usuario " + normalizedUsername + " ingreso al sistema."
+            ));
             return AuthResult.success("Usuario registrado correctamente.", true, newUser);
         } catch (RuntimeException ex) {
-            concurrentLog.append("Ocurrió un error en el acceso al sistema: " + ex.getMessage());
+            concurrentLog.append(concurrentLog.createEntry(
+                    normalizedUsername,
+                    "AUTH_ERROR",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "REJECTED",
+                    "Ocurrio un error en el acceso al sistema: " + ex.getMessage()
+            ));
             return AuthResult.failure(ex.getMessage());
         } finally {
             writeLock.unlock();

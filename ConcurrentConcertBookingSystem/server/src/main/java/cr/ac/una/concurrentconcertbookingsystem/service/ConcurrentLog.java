@@ -22,6 +22,7 @@ public class ConcurrentLog {
     private static final Path LOG_FILE = AppDataPaths.dataFile("log.json");
     private static final Type LOG_LIST_TYPE = new TypeToken<List<LogEntry>>() {
     }.getType();
+    private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
@@ -68,13 +69,12 @@ public class ConcurrentLog {
     }
 
     public void append(String action) {
+        append(buildLegacyEntry(action));
+    }
+
+    public void append(LogEntry entry) {
         logLock.lock();
         try {
-            // Se guarda fecha y hora separadas porque asi se muestran en la
-            // tabla de bitacora de la interfaz.
-            LocalDateTime now = LocalDateTime.now();
-            LogEntry entry = new LogEntry(now.format(DATE_FORMAT), now.format(TIME_FORMAT), action);
-
             if (!persistent) {
                 inMemoryEntries.add(entry);
                 return;
@@ -87,6 +87,43 @@ public class ConcurrentLog {
         } finally {
             logLock.unlock();
         }
+    }
+
+    public LogEntry createEntry(String client, String operation, String zone, String seatId,
+            Integer row, Integer column, String previousStatus, String newStatus,
+            String result, String message) {
+        LocalDateTime now = LocalDateTime.now();
+        return new LogEntry(
+                now.format(TIMESTAMP_FORMAT),
+                now.format(DATE_FORMAT),
+                now.format(TIME_FORMAT),
+                Thread.currentThread().getName(),
+                client,
+                operation,
+                zone,
+                seatId,
+                row,
+                column,
+                previousStatus,
+                newStatus,
+                result,
+                message
+        );
+    }
+
+    private LogEntry buildLegacyEntry(String action) {
+        return createEntry(
+                "SYSTEM",
+                "LEGACY_EVENT",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                "INFO",
+                action
+        );
     }
 
     private void ensureFileExists() {

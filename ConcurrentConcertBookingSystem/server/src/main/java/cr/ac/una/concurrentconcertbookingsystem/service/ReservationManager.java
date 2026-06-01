@@ -1,5 +1,6 @@
 package cr.ac.una.concurrentconcertbookingsystem.service;
 
+import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
 import cr.ac.una.concurrentconcertbookingsystem.model.ReservationStatus;
 import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
@@ -71,6 +72,7 @@ public class ReservationManager implements AutoCloseable {
     private final Clock clock;
     private final long defaultTtlMillis;
     private final boolean persistenceEnabled;
+    private boolean reservationStorageCleanupNeeded;
 
     public static ReservationManager getInstance() {
         return Holder.INSTANCE;
@@ -155,6 +157,13 @@ public class ReservationManager implements AutoCloseable {
                 }
 
                 if (!unavailableSeatIds.isEmpty()) {
+                    for (Seat seat : lockedSeats) {
+                        if (unavailableSeatIds.contains(seat.getSeatId())) {
+                            appendSeatLog(username, "RESERVE_SEATS", zone.getName(), seat, seat.getStatus(),
+                                    seat.getStatus(), "REJECTED",
+                                    "El asiento " + seat.getSeatId() + " ya no estaba disponible para la reserva.");
+                        }
+                    }
                     return ReservationResult.failure(buildUnavailableSeatsMessage(unavailableSeatIds));
                 }
 
@@ -179,10 +188,14 @@ public class ReservationManager implements AutoCloseable {
                             continue;
                         }
 
+                        SeatStatus previousStatus = seat.getStatus();
                         if (!seat.reserve(username, workingReservation.getReservationId(), timestamp)) {
                             throw new IllegalStateException("No fue posible bloquear temporalmente el asiento " + seat.getSeatId() + ".");
                         }
                         workingReservation.addSeat(zone.getName(), seat.getSeatId());
+                        appendSeatLog(username, "RESERVE_SEATS", zone.getName(), seat, previousStatus,
+                                SeatStatus.RESERVED, "SUCCESS",
+                                "Asiento bloqueado temporalmente dentro de una reserva multiple.");
                     }
 
                     workingReservation.restartTtl(ttlMillis, clock);
@@ -190,9 +203,8 @@ public class ReservationManager implements AutoCloseable {
                     persistCurrentState(List.of(zone));
                     scheduleExpiration(workingReservation);
 
-                    concurrentLog.append("Reserva temporal actualizada: usuario=" + username
-                            + ", zonas=" + workingReservation.getSeatsByZone()
-                            + ", reserva=" + workingReservation.getReservationId() + ".");
+                    appendReservationSummaryLog(username, "RESERVATION_UPDATED", workingReservation, "SUCCESS",
+                            "Reserva temporal actualizada.");
                     return ReservationResult.success("Asientos bloqueados temporalmente.", workingReservation);
                 } catch (RuntimeException ex) {
                     rollbackTransaction(previousZoneSnapshots, previousReservationSnapshot);
@@ -252,6 +264,7 @@ public class ReservationManager implements AutoCloseable {
 
                     try {
                         String timestamp = now();
+                        SeatStatus previousStatus = seat.getStatus();
                         if (!seat.releaseReservation(activeReservationId, timestamp)) {
                             throw new IllegalStateException("No fue posible liberar el asiento " + normalizedSeatId + ".");
                         }
@@ -262,20 +275,22 @@ public class ReservationManager implements AutoCloseable {
                             persistCurrentState(List.of(zone));
                             scheduleExpiration(activeReservation);
 
-                            concurrentLog.append("Asiento liberado de reserva temporal: usuario=" + username
-                                    + ", zona=" + zone.getName()
-                                    + ", asiento=" + normalizedSeatId
-                                    + ", reserva=" + activeReservationId + ".");
+                            appendSeatLog(username, "SEAT_TOGGLE_RELEASE", zone.getName(), seat, previousStatus,
+                                    SeatStatus.AVAILABLE, "SUCCESS", "Asiento liberado de reserva temporal.");
                             return ReservationResult.success("Asiento liberado correctamente.", activeReservation);
                         }
 
                         activeReservation.setStatus(ReservationStatus.CANCELLED);
                         activeReservation.setExpiresAt(timestamp);
+                        reservationsById.remove(activeReservationId);
                         persistCurrentState(List.of(zone));
                         cancelScheduledExpiration(activeReservationId);
 
-                        concurrentLog.append("Reserva temporal vaciada por el cliente: usuario=" + username
-                                + ", reserva=" + activeReservationId + ".");
+                        appendSeatLog(username, "SEAT_TOGGLE_RELEASE", zone.getName(), seat, previousStatus,
+                                SeatStatus.AVAILABLE, "CANCELLED",
+                                "Asiento liberado. Ya no quedan asientos en la reserva temporal.");
+                        appendReservationSummaryLog(username, "RESERVATION_EMPTIED", activeReservation, "CANCELLED",
+                                "Reserva temporal vaciada por el cliente.");
                         return ReservationResult.success("Asiento liberado. Ya no quedan asientos en la reserva temporal.", activeReservation);
                     } catch (RuntimeException ex) {
                         rollbackTransaction(previousZoneSnapshots, previousReservationSnapshot);
@@ -284,10 +299,15 @@ public class ReservationManager implements AutoCloseable {
                 }
 
                 if (seat.getStatus() == SeatStatus.SOLD) {
+                    appendSeatLog(username, "SEAT_TOGGLE_SELECT", zone.getName(), seat, SeatStatus.SOLD,
+                            SeatStatus.SOLD, "REJECTED", "El asiento " + normalizedSeatId + " ya fue vendido.");
                     return ReservationResult.failure("El asiento " + normalizedSeatId + " ya fue vendido.");
                 }
 
                 if (seat.getStatus() == SeatStatus.RESERVED) {
+                    appendSeatLog(username, "SEAT_TOGGLE_SELECT", zone.getName(), seat, SeatStatus.RESERVED,
+                            SeatStatus.RESERVED, "REJECTED",
+                            "El asiento " + normalizedSeatId + " esta bloqueado temporalmente por otro cliente.");
                     return ReservationResult.failure("El asiento " + normalizedSeatId + " esta bloqueado temporalmente por otro cliente.");
                 }
 
@@ -299,8 +319,12 @@ public class ReservationManager implements AutoCloseable {
                             ? Reservation.temporary(nextReservationId(), username, new LinkedHashMap<>(), ttlMillis, clock)
                             : activeReservation;
                     String timestamp = now();
+                    SeatStatus previousStatus = seat.getStatus();
 
                     if (!seat.reserve(username, workingReservation.getReservationId(), timestamp)) {
+                        appendSeatLog(username, "SEAT_TOGGLE_SELECT", zone.getName(), seat, previousStatus,
+                                seat.getStatus(), "REJECTED",
+                                "El asiento " + normalizedSeatId + " ya no estaba disponible al intentar bloquearlo.");
                         throw new IllegalStateException("El asiento " + normalizedSeatId + " ya no esta disponible.");
                     }
 
@@ -310,10 +334,8 @@ public class ReservationManager implements AutoCloseable {
                     persistCurrentState(List.of(zone));
                     scheduleExpiration(workingReservation);
 
-                    concurrentLog.append("Asiento bloqueado temporalmente: usuario=" + username
-                            + ", zona=" + zone.getName()
-                            + ", asiento=" + normalizedSeatId
-                            + ", reserva=" + workingReservation.getReservationId() + ".");
+                    appendSeatLog(username, "SEAT_TOGGLE_SELECT", zone.getName(), seat, previousStatus,
+                            SeatStatus.RESERVED, "SUCCESS", "Asiento bloqueado temporalmente.");
                     return ReservationResult.success("Asiento bloqueado temporalmente.", workingReservation);
                 } catch (RuntimeException ex) {
                     rollbackTransaction(previousZoneSnapshots, previousReservationSnapshot);
@@ -389,19 +411,22 @@ public class ReservationManager implements AutoCloseable {
                     String timestamp = now();
                     for (ZoneOperationContext context : contexts) {
                         for (Seat seat : context.lockedSeats) {
+                            SeatStatus previousStatus = seat.getStatus();
                             if (!seat.confirmSale(current.getReservationId(), timestamp)) {
                                 throw new IllegalStateException("No fue posible vender el asiento " + seat.getSeatId() + ".");
                             }
+                            appendSeatLog(current.getUsername(), "CONFIRM_PURCHASE", context.zone.getName(), seat,
+                                    previousStatus, SeatStatus.SOLD, "PURCHASED", "Asiento vendido.");
                         }
                     }
 
                     current.setStatus(ReservationStatus.PURCHASED);
+                    reservationsById.remove(current.getReservationId());
                     persistCurrentState(extractZones(contexts));
                     cancelScheduledExpiration(current.getReservationId());
 
-                    concurrentLog.append("Compra confirmada: usuario=" + current.getUsername()
-                            + ", zonas=" + current.getSeatsByZone()
-                            + ", reserva=" + current.getReservationId() + ".");
+                    appendReservationSummaryLog(current.getUsername(), "PURCHASE_CONFIRMED", current, "PURCHASED",
+                            "Compra confirmada.");
                     return ReservationResult.success("Compra realizada con exito.", current);
                 } catch (RuntimeException ex) {
                     rollbackTransaction(previousZoneSnapshots, previousReservationSnapshot);
@@ -417,6 +442,40 @@ public class ReservationManager implements AutoCloseable {
 
     public ReservationResult cancelReservation(String reservationId, String username) {
         return releaseReservation(reservationId, username, ReservationStatus.CANCELLED, false);
+    }
+
+    public ReservationResult releaseActiveReservationOnExit(String username) {
+        if (username == null || username.isBlank()) {
+            return ReservationResult.failure("Debe indicar el usuario del cliente que se cierra.");
+        }
+
+        Reservation activeReservation = findActiveReservationByUsername(username).orElse(null);
+        if (activeReservation == null) {
+            return ReservationResult.success("El cliente no tenia una reserva activa al cerrar.", null);
+        }
+
+        ReservationResult result = releaseReservation(
+                activeReservation.getReservationId(),
+                username,
+                ReservationStatus.CANCELLED,
+                false
+        );
+
+        if (result.successful() && result.reservation() != null) {
+            Reservation releasedReservation = result.reservation();
+            ReservationStatus finalStatus = releasedReservation.getStatus();
+            appendReservationSummaryLog(
+                    username,
+                    "CLIENT_EXIT_RELEASE",
+                    releasedReservation,
+                    mapReservationStatusToResult(finalStatus),
+                    buildClientExitReleaseMessage(releasedReservation, finalStatus)
+            );
+        }
+
+        return result.successful()
+                ? ReservationResult.success("Reserva temporal liberada por cierre del cliente.", result.reservation())
+                : result;
     }
 
     public void releaseExpiredReservations() {
@@ -580,16 +639,22 @@ public class ReservationManager implements AutoCloseable {
             String timestamp = now();
             for (ZoneOperationContext context : contexts) {
                 for (Seat seat : context.lockedSeats) {
+                    SeatStatus previousStatus = seat.getStatus();
                     seat.releaseReservation(reservation.getReservationId(), timestamp);
+                    appendSeatLog(reservation.getUsername(), "RESERVATION_RELEASE", context.zone.getName(), seat,
+                            previousStatus, SeatStatus.AVAILABLE, mapReservationStatusToResult(newStatus),
+                            buildSeatReleaseMessage(newStatus, reservation.getReservationId()));
                 }
             }
 
             reservation.setStatus(newStatus);
             reservation.setExpiresAt(timestamp);
+            reservationsById.remove(reservation.getReservationId());
             persistCurrentState(extractZones(contexts));
             cancelScheduledExpiration(reservation.getReservationId());
 
-            concurrentLog.append(buildReleaseLogMessage(reservation, newStatus));
+            appendReservationSummaryLog(reservation.getUsername(), "RESERVATION_RELEASE", reservation,
+                    mapReservationStatusToResult(newStatus), buildReleaseLogMessage(reservation, newStatus));
             return ReservationResult.success(successMessage, reservation);
         } catch (RuntimeException ex) {
             rollbackTransaction(previousZoneSnapshots, previousReservationSnapshot);
@@ -613,7 +678,11 @@ public class ReservationManager implements AutoCloseable {
             for (Reservation reservation : reservations) {
                 Reservation runtimeReservation = reservation.copy();
                 runtimeReservation.normalizeTtl(defaultTtlMillis);
-                reservationsById.put(runtimeReservation.getReservationId(), runtimeReservation);
+                if (runtimeReservation.isActive()) {
+                    reservationsById.put(runtimeReservation.getReservationId(), runtimeReservation);
+                } else {
+                    reservationStorageCleanupNeeded = true;
+                }
             }
         } finally {
             writeLock.unlock();
@@ -621,7 +690,7 @@ public class ReservationManager implements AutoCloseable {
     }
 
     private void clearTransientStateOnStartup() {
-        boolean reservationTableUpdated = false;
+        boolean reservationTableUpdated = reservationStorageCleanupNeeded;
         List<Zone> updatedZones = new ArrayList<>();
         String timestamp = now();
 
@@ -660,13 +729,8 @@ public class ReservationManager implements AutoCloseable {
         ReentrantReadWriteLock.WriteLock writeLock = reservationTableLock.writeLock();
         writeLock.lock();
         try {
-            for (Reservation reservation : reservationsById.values()) {
-                if (!reservation.isActive()) {
-                    continue;
-                }
-
-                reservation.setStatus(ReservationStatus.EXPIRED);
-                reservation.setExpiresAt(timestamp);
+            if (!reservationsById.isEmpty()) {
+                reservationsById.clear();
                 reservationTableUpdated = true;
             }
         } finally {
@@ -675,8 +739,21 @@ public class ReservationManager implements AutoCloseable {
 
         if (!updatedZones.isEmpty() || reservationTableUpdated) {
             persistCurrentState(updatedZones);
-            concurrentLog.append("Limpieza de arranque: se liberaron bloqueos temporales y reservas activas previas.");
+            concurrentLog.append(concurrentLog.createEntry(
+                    "SYSTEM",
+                    "STARTUP_CLEANUP",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "RELEASED",
+                    "Limpieza de arranque: se liberaron bloqueos temporales y reservas activas previas."
+            ));
         }
+
+        reservationStorageCleanupNeeded = false;
     }
 
     private Optional<Reservation> findActiveReservationByUsernameUnsafe(String username) {
@@ -817,7 +894,18 @@ public class ReservationManager implements AutoCloseable {
             }
             reservationService.saveAll(previousReservations);
         } catch (RuntimeException ignored) {
-            concurrentLog.append("Advertencia: no se pudo revertir completamente el estado persistido despues de un error.");
+            concurrentLog.append(concurrentLog.createEntry(
+                    "SYSTEM",
+                    "ROLLBACK_WARNING",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "INFO",
+                    "Advertencia: no se pudo revertir completamente el estado persistido despues de un error."
+            ));
         }
     }
 
@@ -863,6 +951,69 @@ public class ReservationManager implements AutoCloseable {
         return "Reserva expirada: usuario=" + reservation.getUsername()
                 + ", zonas=" + reservation.getSeatsByZone()
                 + ", reserva=" + reservation.getReservationId() + ".";
+    }
+
+    private String buildClientExitReleaseMessage(Reservation reservation, ReservationStatus status) {
+        if (status == ReservationStatus.EXPIRED) {
+            return "El cliente se cerro, pero la reserva ya habia expirado antes de liberarse.";
+        }
+
+        return "Reserva temporal liberada por cierre normal del cliente.";
+    }
+
+    private String buildSeatReleaseMessage(ReservationStatus status, String reservationId) {
+        return switch (status) {
+            case CANCELLED -> "Asiento liberado por cancelacion de la reserva " + reservationId + ".";
+            case EXPIRED -> "Asiento liberado por expiracion de la reserva " + reservationId + ".";
+            case PURCHASED, ACTIVE -> "Asiento liberado desde la reserva " + reservationId + ".";
+        };
+    }
+
+    private String mapReservationStatusToResult(ReservationStatus status) {
+        return switch (status) {
+            case CANCELLED -> "CANCELLED";
+            case EXPIRED -> "EXPIRED";
+            case PURCHASED -> "PURCHASED";
+            case ACTIVE -> "SUCCESS";
+        };
+    }
+
+    private void appendSeatLog(String client, String operation, String zoneName, Seat seat,
+            SeatStatus previousStatus, SeatStatus newStatus, String result, String message) {
+        concurrentLog.append(buildSeatLogEntry(client, operation, zoneName, seat, previousStatus, newStatus, result, message));
+    }
+
+    private LogEntry buildSeatLogEntry(String client, String operation, String zoneName, Seat seat,
+            SeatStatus previousStatus, SeatStatus newStatus, String result, String message) {
+        return concurrentLog.createEntry(
+                client,
+                operation,
+                zoneName,
+                seat == null ? null : seat.getSeatId(),
+                seat == null ? null : seat.getRow() + 1,
+                seat == null ? null : seat.getColumn() + 1,
+                previousStatus == null ? null : previousStatus.name(),
+                newStatus == null ? null : newStatus.name(),
+                result,
+                message
+        );
+    }
+
+    private void appendReservationSummaryLog(String client, String operation, Reservation reservation,
+            String result, String message) {
+        concurrentLog.append(concurrentLog.createEntry(
+                client,
+                operation,
+                reservation == null ? null : reservation.getZoneName(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                result,
+                message + " reserva=" + (reservation == null ? "-" : reservation.getReservationId())
+                + ", zonas=" + (reservation == null ? "-" : reservation.getSeatsByZone())
+        ));
     }
 
     private String nextReservationId() {

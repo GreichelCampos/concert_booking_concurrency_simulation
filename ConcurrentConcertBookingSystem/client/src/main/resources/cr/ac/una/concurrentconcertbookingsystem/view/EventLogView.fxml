@@ -5,7 +5,6 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
 
 <AnchorPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.EventLogController">
@@ -26,9 +25,18 @@
                <children>
                   <TableView fx:id="tbBitacora" maxWidth="Infinity" VBox.vgrow="ALWAYS">
                      <columns>
-                        <TableColumn fx:id="colFecha" minWidth="140.0" prefWidth="170.0" text="Fecha" />
-                        <TableColumn fx:id="colHora" minWidth="120.0" prefWidth="140.0" text="Hora" />
-                        <TableColumn fx:id="colAccion" minWidth="360.0" prefWidth="640.0" text="Accion" />
+                        <TableColumn fx:id="colTimestamp" minWidth="180.0" prefWidth="210.0" text="Timestamp" />
+                        <TableColumn fx:id="colHilo" minWidth="150.0" prefWidth="180.0" text="Hilo" />
+                        <TableColumn fx:id="colCliente" minWidth="120.0" prefWidth="150.0" text="Cliente" />
+                        <TableColumn fx:id="colOperacion" minWidth="150.0" prefWidth="180.0" text="Operacion" />
+                        <TableColumn fx:id="colZona" minWidth="120.0" prefWidth="140.0" text="Zona" />
+                        <TableColumn fx:id="colAsiento" minWidth="90.0" prefWidth="100.0" text="Asiento" />
+                        <TableColumn fx:id="colFila" minWidth="70.0" prefWidth="80.0" text="Fila" />
+                        <TableColumn fx:id="colColumna" minWidth="90.0" prefWidth="100.0" text="Columna" />
+                        <TableColumn fx:id="colAnterior" minWidth="120.0" prefWidth="140.0" text="Estado anterior" />
+                        <TableColumn fx:id="colNuevo" minWidth="120.0" prefWidth="140.0" text="Estado nuevo" />
+                        <TableColumn fx:id="colResultado" minWidth="120.0" prefWidth="140.0" text="Resultado" />
+                        <TableColumn fx:id="colMensaje" minWidth="320.0" prefWidth="520.0" text="Mensaje" />
                      </columns>
                   </TableView>
                </children>

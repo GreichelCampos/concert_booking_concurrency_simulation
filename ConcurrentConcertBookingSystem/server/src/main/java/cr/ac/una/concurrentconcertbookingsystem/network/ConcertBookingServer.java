@@ -137,11 +137,33 @@ public class ConcertBookingServer {
                 requestExecutor.execute(() -> handleClient(clientSocket));
             } catch (SocketException ex) {
                 if (running.get()) {
-                    concurrentLog.append("El servidor TCP sufrio una interrupcion inesperada: " + ex.getMessage());
+                    concurrentLog.append(concurrentLog.createEntry(
+                            "SYSTEM",
+                            "TCP_ACCEPTOR_INTERRUPTED",
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            "INFO",
+                            "El servidor TCP sufrio una interrupcion inesperada: " + ex.getMessage()
+                    ));
                 }
                 return;
             } catch (IOException ex) {
-                concurrentLog.append("Error al aceptar una conexion TCP: " + ex.getMessage());
+                concurrentLog.append(concurrentLog.createEntry(
+                        "SYSTEM",
+                        "TCP_ACCEPT_ERROR",
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "REJECTED",
+                        "Error al aceptar una conexion TCP: " + ex.getMessage()
+                ));
             }
         }
     }
@@ -168,9 +190,31 @@ public class ConcertBookingServer {
             if (shouldIgnoreConnectionError(ex)) {
                 return;
             }
-            concurrentLog.append("Error al procesar una conexion TCP: " + ex.getMessage());
+            concurrentLog.append(concurrentLog.createEntry(
+                    "SYSTEM",
+                    "TCP_PROCESS_ERROR",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "REJECTED",
+                    "Error al procesar una conexion TCP: " + ex.getMessage()
+            ));
         } catch (ClassNotFoundException ex) {
-            concurrentLog.append("Error al procesar una conexion TCP: " + ex.getMessage());
+            concurrentLog.append(concurrentLog.createEntry(
+                    "SYSTEM",
+                    "TCP_PROCESS_ERROR",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "REJECTED",
+                    "Error al procesar una conexion TCP: " + ex.getMessage()
+            ));
         }
     }
 
@@ -210,6 +254,8 @@ public class ConcertBookingServer {
                 return handleConfirmPurchase(request);
             case CANCEL_RESERVATION:
                 return handleCancelReservation(request);
+            case RELEASE_ACTIVE_RESERVATION_ON_EXIT:
+                return handleReleaseActiveReservationOnExit(request);
             case GET_LOGS:
                 return success("Bitacora consultada correctamente.", "logs",
                         new ArrayList<LogEntry>(concurrentLog.getEntriesNewestFirst()));
@@ -282,6 +328,13 @@ public class ConcertBookingServer {
     private Respuesta handleCancelReservation(ClientRequest request) {
         ReservationResult result = reservationManager.cancelReservation(
                 request.getString("reservationId"),
+                request.getString("username")
+        );
+        return buildReservationResponse(result);
+    }
+
+    private Respuesta handleReleaseActiveReservationOnExit(ClientRequest request) {
+        ReservationResult result = reservationManager.releaseActiveReservationOnExit(
                 request.getString("username")
         );
         return buildReservationResponse(result);

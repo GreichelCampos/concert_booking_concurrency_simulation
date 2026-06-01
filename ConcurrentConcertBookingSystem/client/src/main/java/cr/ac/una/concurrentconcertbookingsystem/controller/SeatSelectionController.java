@@ -293,7 +293,7 @@ public class SeatSelectionController extends Controller implements Initializable
 
     private void updateSelectedCount() {
         int selectedSeats = activeReservation == null ? 0 : activeReservation.getTotalSeatCount();
-        selectedCountLabel.setText("Seleccionados: " + selectedSeats);
+        selectedCountLabel.setText("Reservados: " + selectedSeats);
     }
 
     private void updateZoneSelectorState() {
@@ -343,7 +343,7 @@ public class SeatSelectionController extends Controller implements Initializable
         int selectedInZone = activeReservation == null ? 0 : activeReservation.getSeatsForZone(zone.getName()).size();
         return zone.getName()
                 + "\nDisponibles: " + zone.getAvailableSeats()
-                + " | Seleccionados: " + selectedInZone;
+                + " | Reservados: " + selectedInZone;
     }
 
     private String buildZoneButtonStyle(boolean selectedZone, boolean containsMySeats) {
@@ -388,7 +388,7 @@ public class SeatSelectionController extends Controller implements Initializable
 
     private String translateSeatStatus(SeatStatus status, boolean selectedByMe) {
         if (selectedByMe) {
-            return "Seleccionado";
+            return "Reservado";
         }
 
         return switch (status) {
@@ -476,14 +476,14 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private String getReservedByOtherSeatStyle() {
-        return "-fx-background-color: #f0d6cf;"
-                + "-fx-text-fill: #7a5b63;"
+        return "-fx-background-color: #c6dafc;"
+                + "-fx-text-fill: #294a81;"
                 + "-fx-font-size: 11px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
-                + "-fx-border-color: #ddb0ac;"
-                + "-fx-border-width: 1;"
+                + "-fx-border-color: #668fd6;"
+                + "-fx-border-width: 2;"
                 + "-fx-padding: 2 4 2 4;";
     }
 

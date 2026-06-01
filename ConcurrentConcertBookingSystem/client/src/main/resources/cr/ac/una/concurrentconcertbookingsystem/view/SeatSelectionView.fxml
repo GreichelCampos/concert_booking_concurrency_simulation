@@ -121,17 +121,7 @@
                                                 <Button disable="true"
                                                         prefWidth="32.0"
                                                         prefHeight="32.0"
-                                                        style="-fx-background-color: #c6dafc; -fx-background-radius: 10;" />
-                                                <Label text="Seleccionado" styleClass="card-description" />
-                                            </children>
-                                        </HBox>
-
-                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
-                                            <children>
-                                                <Button disable="true"
-                                                        prefWidth="32.0"
-                                                        prefHeight="32.0"
-                                                        style="-fx-background-color: #f0d6cf; -fx-background-radius: 10; -fx-border-color: #ddb0ac; -fx-border-radius: 10;" />
+                                                        style="-fx-background-color: #c6dafc; -fx-background-radius: 10; -fx-border-color: #668fd6; -fx-border-radius: 10;" />
                                                 <Label text="Reservado" styleClass="card-description" />
                                             </children>
                                         </HBox>

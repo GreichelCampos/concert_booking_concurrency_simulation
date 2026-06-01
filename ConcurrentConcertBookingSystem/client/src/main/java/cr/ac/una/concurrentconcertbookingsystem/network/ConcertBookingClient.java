@@ -25,6 +25,8 @@ public class ConcertBookingClient {
 
     private static final int CONNECT_TIMEOUT_MILLIS = 2_000;
     private static final int READ_TIMEOUT_MILLIS = 5_000;
+    private static final int EXIT_CONNECT_TIMEOUT_MILLIS = 750;
+    private static final int EXIT_READ_TIMEOUT_MILLIS = 1_000;
 
     private static final class Holder {
 
@@ -150,6 +152,24 @@ public class ConcertBookingClient {
         return toReservationResult(response);
     }
 
+    public void releaseActiveReservationOnExit(String username) {
+        if (username == null || username.isBlank()) {
+            return;
+        }
+
+        try {
+            send(
+                    new ClientRequest(RequestType.RELEASE_ACTIVE_RESERVATION_ON_EXIT)
+                            .add("username", username),
+                    EXIT_CONNECT_TIMEOUT_MILLIS,
+                    EXIT_READ_TIMEOUT_MILLIS
+            );
+        } catch (IllegalStateException ignored) {
+            // Si el cliente se esta cerrando y el servidor no responde, el TTL
+            // sigue siendo el respaldo para liberar asientos temporales.
+        }
+    }
+
     public List<LogEntry> getLogs() {
         Respuesta response = send(new ClientRequest(RequestType.GET_LOGS));
         validateResponse(response);
@@ -176,11 +196,15 @@ public class ConcertBookingClient {
     }
 
     private Respuesta send(ClientRequest request) {
+        return send(request, CONNECT_TIMEOUT_MILLIS, READ_TIMEOUT_MILLIS);
+    }
+
+    private Respuesta send(ClientRequest request, int connectTimeoutMillis, int readTimeoutMillis) {
         try (Socket socket = new Socket()) {
             // Cada operacion abre una conexion corta. Para este proyecto es
             // suficiente y facilita probar varios clientes independientes.
-            socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MILLIS);
-            socket.setSoTimeout(READ_TIMEOUT_MILLIS);
+            socket.connect(new InetSocketAddress(host, port), connectTimeoutMillis);
+            socket.setSoTimeout(readTimeoutMillis);
 
             try (ObjectOutputStream output = new ObjectOutputStream(socket.getOutputStream());
                     ObjectInputStream input = new ObjectInputStream(socket.getInputStream())) {

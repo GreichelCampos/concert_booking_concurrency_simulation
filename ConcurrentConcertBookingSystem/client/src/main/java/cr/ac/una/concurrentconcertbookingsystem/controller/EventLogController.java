@@ -30,22 +30,49 @@ public class EventLogController extends Controller implements Initializable {
     @FXML
     private TableView<LogEntry> tbBitacora;
     @FXML
-    private TableColumn<LogEntry, String> colFecha;
+    private TableColumn<LogEntry, String> colTimestamp;
     @FXML
-    private TableColumn<LogEntry, String> colHora;
+    private TableColumn<LogEntry, String> colHilo;
     @FXML
-    private TableColumn<LogEntry, String> colAccion;
+    private TableColumn<LogEntry, String> colCliente;
+    @FXML
+    private TableColumn<LogEntry, String> colOperacion;
+    @FXML
+    private TableColumn<LogEntry, String> colZona;
+    @FXML
+    private TableColumn<LogEntry, String> colAsiento;
+    @FXML
+    private TableColumn<LogEntry, Integer> colFila;
+    @FXML
+    private TableColumn<LogEntry, Integer> colColumna;
+    @FXML
+    private TableColumn<LogEntry, String> colAnterior;
+    @FXML
+    private TableColumn<LogEntry, String> colNuevo;
+    @FXML
+    private TableColumn<LogEntry, String> colResultado;
+    @FXML
+    private TableColumn<LogEntry, String> colMensaje;
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
     private final Mensaje mensaje = new Mensaje();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        colFecha.setCellValueFactory(new PropertyValueFactory<>("date"));
-        colHora.setCellValueFactory(new PropertyValueFactory<>("time"));
-        colAccion.setCellValueFactory(new PropertyValueFactory<>("action"));
-        colAccion.setCellFactory(column -> createWrappingCell());
-        tbBitacora.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        colTimestamp.setCellValueFactory(new PropertyValueFactory<>("timestamp"));
+        colHilo.setCellValueFactory(new PropertyValueFactory<>("threadName"));
+        colCliente.setCellValueFactory(new PropertyValueFactory<>("client"));
+        colOperacion.setCellValueFactory(new PropertyValueFactory<>("operation"));
+        colZona.setCellValueFactory(new PropertyValueFactory<>("zone"));
+        colAsiento.setCellValueFactory(new PropertyValueFactory<>("seatId"));
+        colFila.setCellValueFactory(new PropertyValueFactory<>("row"));
+        colColumna.setCellValueFactory(new PropertyValueFactory<>("column"));
+        colAnterior.setCellValueFactory(new PropertyValueFactory<>("previousStatus"));
+        colNuevo.setCellValueFactory(new PropertyValueFactory<>("newStatus"));
+        colResultado.setCellValueFactory(new PropertyValueFactory<>("result"));
+        colMensaje.setCellValueFactory(new PropertyValueFactory<>("message"));
+        colMensaje.setCellFactory(column -> createWrappingCell(colMensaje));
+        tbBitacora.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         tbBitacora.setFixedCellSize(-1);
     }
 
@@ -70,12 +97,12 @@ public class EventLogController extends Controller implements Initializable {
         mensaje.showModal(Alert.AlertType.ERROR, "Bitacora", getStage(), message);
     }
 
-    private TableCell<LogEntry, String> createWrappingCell() {
+    private TableCell<LogEntry, String> createWrappingCell(TableColumn<LogEntry, String> targetColumn) {
         return new TableCell<>() {
             private final Text text = new Text();
 
             {
-                text.wrappingWidthProperty().bind(colAccion.widthProperty().subtract(24));
+                text.wrappingWidthProperty().bind(targetColumn.widthProperty().subtract(24));
                 setGraphic(text);
                 setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
                 setPrefHeight(Control.USE_COMPUTED_SIZE);

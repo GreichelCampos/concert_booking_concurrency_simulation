@@ -188,5 +188,196 @@
     "createdAt": "2026-06-01T03:34:45.888262400Z",
     "expiresAt": "2026-06-01T03:34:59.296562900Z",
     "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780286668664-1",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "A5",
+      "B5"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A5",
+        "B5"
+      ]
+    },
+    "status": "PURCHASED",
+    "createdAt": "2026-06-01T04:04:28.666860800Z",
+    "expiresAt": "2026-06-01T04:06:29.757789900Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780287424487-2",
+    "username": "Greichel",
+    "zoneName": "General",
+    "seats": [
+      "C3",
+      "E5",
+      "C11",
+      "D11",
+      "C12"
+    ],
+    "seatsByZone": {
+      "General": [
+        "C3",
+        "E5",
+        "C11",
+        "D11",
+        "C12"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T04:17:04.487882500Z",
+    "expiresAt": "2026-06-01T04:17:58.529792100Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780287510746-3",
+    "username": "Greichel",
+    "zoneName": "General, Preferencial, VIP",
+    "seats": [
+      "A6",
+      "A7",
+      "B4",
+      "C4",
+      "B10",
+      "C10"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A6",
+        "A7"
+      ],
+      "Preferencial": [
+        "B4",
+        "C4"
+      ],
+      "VIP": [
+        "B10",
+        "C10"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T04:18:30.746672800Z",
+    "expiresAt": "2026-06-01T04:18:48.466736Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780287563397-4",
+    "username": "Greichel",
+    "zoneName": "General",
+    "seats": [
+      "A7",
+      "B7",
+      "C7"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A7",
+        "B7",
+        "C7"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T04:19:23.397107600Z",
+    "expiresAt": "2026-06-01T04:19:33.659487800Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780287598413-5",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "C17"
+    ],
+    "seatsByZone": {
+      "General": [
+        "C17"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T04:19:58.413687900Z",
+    "expiresAt": "2026-06-01T04:20:02.628575Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780288433243-6",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "B8",
+      "C8"
+    ],
+    "seatsByZone": {
+      "General": [
+        "B8",
+        "C8"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T04:33:53.243771600Z",
+    "expiresAt": "2026-06-01T04:34:16.562653600Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780288698664-7",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "A14",
+      "B14"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A14",
+        "B14"
+      ]
+    },
+    "status": "EXPIRED",
+    "createdAt": "2026-06-01T04:38:18.664910500Z",
+    "expiresAt": "2026-06-01T04:40:19.761709400Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780288877453-8",
+    "username": "Greichel",
+    "zoneName": "General",
+    "seats": [
+      "A15",
+      "B15"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A15",
+        "B15"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T04:41:17.453883300Z",
+    "expiresAt": "2026-06-01T04:42:02.825641Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780289509716-9",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "A8",
+      "B8",
+      "C8"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A8",
+        "B8",
+        "C8"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T04:51:49.716711100Z",
+    "expiresAt": "2026-06-01T04:52:50.117367600Z",
+    "ttlMillis": 120000
   }
 ]

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Collectors;
 
 /**
  * Persistencia de reservas en JSON.
@@ -60,7 +61,12 @@ public class ReservationService {
         RESERVATION_LOCK.lock();
         try {
             ensureFileExistsInternal();
-            file.save(RESERVATIONS_FILE, reservations, RESERVATION_LIST_TYPE);
+            List<Reservation> activeReservations = reservations == null
+                    ? new ArrayList<>()
+                    : reservations.stream()
+                            .filter(Reservation::isActive)
+                            .collect(Collectors.toCollection(ArrayList::new));
+            file.save(RESERVATIONS_FILE, activeReservations, RESERVATION_LIST_TYPE);
         } finally {
             RESERVATION_LOCK.unlock();
         }
