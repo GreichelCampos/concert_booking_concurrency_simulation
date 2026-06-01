@@ -1,6 +1,6 @@
 package cr.ac.una.concurrentconcertbookingsystem.controller;
 
-import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.model.ZoneSummary;
 import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
 import cr.ac.una.concurrentconcertbookingsystem.util.FlowController;
 import java.net.URL;
@@ -158,11 +158,11 @@ public class PrincipalController extends Controller implements Initializable {
         // la navegacion de JavaFX.
         refreshInProgress = true;
         CompletableFuture
-                .supplyAsync(tcpClient::getZones)
+                .supplyAsync(tcpClient::getZoneSummaries)
                 .whenComplete((zones, throwable) -> Platform.runLater(() -> {
                     refreshInProgress = false;
                     if (throwable == null && zones != null) {
-                        loadZones(zones);
+                        loadZoneSummaries(zones);
                     } else {
                         setUnavailableZoneLabels();
                     }
@@ -199,8 +199,8 @@ public class PrincipalController extends Controller implements Initializable {
         basicSoldLabel.setText("Vendidos: --");
     }
 
-    private void loadZones(List<Zone> zones) {
-        for (Zone zone : zones) {
+    private void loadZoneSummaries(List<ZoneSummary> zones) {
+        for (ZoneSummary zone : zones) {
             switch (zone.getName().toUpperCase()) {
                 case "VIP" -> {
                     vipAvailableLabel.setText("Disponibles: " + zone.getAvailableSeats());

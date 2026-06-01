@@ -5,6 +5,7 @@ import cr.ac.una.concurrentconcertbookingsystem.model.ReservationStatus;
 import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
 import cr.ac.una.concurrentconcertbookingsystem.model.SeatStatus;
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.model.ZoneSummary;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -482,6 +483,25 @@ public class ReservationManager implements AutoCloseable {
         }
         zones.sort(Comparator.comparing(Zone::getName));
         return zones;
+    }
+
+    public List<ZoneSummary> getZoneSummaries() {
+        List<ZoneSummary> summaries = new ArrayList<>();
+        for (Zone zone : zonesByKey.values()) {
+            zone.lockZone();
+            try {
+                summaries.add(new ZoneSummary(
+                        zone.getName(),
+                        zone.getAvailableSeats(),
+                        zone.getReservedSeats(),
+                        zone.getSoldSeats()
+                ));
+            } finally {
+                zone.unlockZone();
+            }
+        }
+        summaries.sort(Comparator.comparing(ZoneSummary::getName));
+        return summaries;
     }
 
     @Override

@@ -208,5 +208,65 @@
     "date": "31/05/2026",
     "time": "21:10:06",
     "action": "Reserva cancelada: usuario\u003dMassi, zonas\u003d{General\u003d[A1]}, reserva\u003dRES-1780283399892-4."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:12:49",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:14:49",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA1, reserva\u003dRES-1780283689624-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:14:50",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA2, reserva\u003dRES-1780283689624-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:15:01",
+    "action": "Reserva cancelada: usuario\u003dMassi, zonas\u003d{General\u003d[A1, A2]}, reserva\u003dRES-1780283689624-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:23:17",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:23:17",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:23:31",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:23:31",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:26:17",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:26:17",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:26:55",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:26:55",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
   }
 ]

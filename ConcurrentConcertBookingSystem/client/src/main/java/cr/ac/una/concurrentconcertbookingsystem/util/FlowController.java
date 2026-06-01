@@ -4,9 +4,8 @@ import cr.ac.una.concurrentconcertbookingsystem.App;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.ResourceBundle;
-import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
 import javafx.animation.PauseTransition;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.effect.Effect;
@@ -73,47 +72,47 @@ public class FlowController {
         FlowController.idioma = idioma;
     }
 
-private FXMLLoader getLoader(String name) {
-    // Si la vista ya fue cargada, se reutiliza el loader para conservar su
-    // controlador y evitar cargar FXML repetidamente.
-    FXMLLoader loader = loaders.get(name);
-    if (loader == null) {
-        synchronized (FlowController.class) {
-            if (loader == null) {
-                try {
-                    loader = new FXMLLoader(App.class.getResource("view/" + name + ".fxml"), idioma);
-                    loader.load();
-                    loaders.put(name, loader);
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                    loader = null;
+    private FXMLLoader getLoader(String name) {
+        // Si la vista ya fue cargada, se reutiliza el loader para conservar su
+        // controlador y evitar cargar FXML repetidamente.
+        FXMLLoader loader = loaders.get(name);
+        if (loader == null) {
+            synchronized (FlowController.class) {
+                if (loader == null) {
+                    try {
+                        loader = new FXMLLoader(App.class.getResource("view/" + name + ".fxml"), idioma);
+                        loader.load();
+                        loaders.put(name, loader);
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                        loader = null;
+                    }
                 }
             }
         }
+        return loader;
     }
-    return loader;
-}
 
-public void preloadView(String viewName) {
-    getLoader(viewName);
-}
-
-public void preloadCenterViews() {
-    preloadView("ReservationView");
-    preloadView("EventLogView");
-}
-
-public void goMain() {
-    try {
-        mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), idioma)));
-        MFXThemeManager.addOn(mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
-        configureMainStage();
-        mainStage.show();
-        Platform.runLater(this::preloadCenterViews);
-    } catch (IOException ex) {
-        ex.printStackTrace();
+    public void preloadView(String viewName) {
+        getLoader(viewName);
     }
-}
+
+    public void preloadCenterViews() {
+        preloadView("ReservationView");
+        preloadView("EventLogView");
+    }
+
+    public void goMain() {
+        try {
+            mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), idioma)));
+            MFXThemeManager.addOn(mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
+            configureMainStage();
+            mainStage.show();
+            deferCenterViewsPreload();
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+    }
 
     public void goViewOnMainStage(String viewName) {
         try {
@@ -139,23 +138,19 @@ public void goMain() {
         goView(viewName, "Center", accion);
     }
 
-public void goView(String viewName, String location, String accion) {
-    if (!"Center".equals(location)) {
-        return;
-    }
+    public void goView(String viewName, String location, String accion) {
+        if (!"Center".equals(location)) {
+            return;
+        }
 
-    VBox vBox = getMainCenterContainer();
-    if (vBox == null) {
-        System.out.println("No se pudo ubicar el centro principal.");
-        return;
-    }
+        VBox vBox = getMainCenterContainer();
+        if (vBox == null) {
+            System.out.println("No se pudo ubicar el centro principal.");
+            return;
+        }
 
-    vBox.getChildren().setAll(createLoadingView());
+        vBox.getChildren().setAll(createLoadingView());
 
-    // La pausa deja mostrar el estado "Cargando modulo..." antes de cambiar el
-    // contenido central.
-    PauseTransition delay = new PauseTransition(Duration.millis(80));
-    delay.setOnFinished(event -> {
         FXMLLoader loader = getLoader(viewName);
 
         if (loader == null) {
@@ -169,29 +164,33 @@ public void goView(String viewName, String location, String accion) {
         Parent viewRoot = loader.getRoot();
         vBox.getChildren().setAll(viewRoot);
         controller.initialize();
-    });
-    delay.play();
-}
-
-private VBox getMainCenterContainer() {
-    if (mainStage == null || mainStage.getScene() == null) {
-        return null;
     }
 
-    AnchorPane root = (AnchorPane) mainStage.getScene().getRoot();
-    BorderPane borderPane = (BorderPane) root.getChildren().get(0);
-    return (VBox) borderPane.getCenter();
-}
+    private VBox getMainCenterContainer() {
+        if (mainStage == null || mainStage.getScene() == null) {
+            return null;
+        }
 
-private VBox createLoadingView() {
-    Label label = new Label("Cargando modulo...");
-    label.getStyleClass().add("content-title");
+        AnchorPane root = (AnchorPane) mainStage.getScene().getRoot();
+        BorderPane borderPane = (BorderPane) root.getChildren().get(0);
+        return (VBox) borderPane.getCenter();
+    }
 
-    VBox loadingBox = new VBox(label);
-    loadingBox.getStyleClass().add("content-area");
-    loadingBox.setAlignment(Pos.CENTER);
-    return loadingBox;
-}
+    private VBox createLoadingView() {
+        Label label = new Label("Cargando modulo...");
+        label.getStyleClass().add("content-title");
+
+        VBox loadingBox = new VBox(label);
+        loadingBox.getStyleClass().add("content-area");
+        loadingBox.setAlignment(Pos.CENTER);
+        return loadingBox;
+    }
+
+    private void deferCenterViewsPreload() {
+        PauseTransition preloadDelay = new PauseTransition(Duration.seconds(1.2));
+        preloadDelay.setOnFinished(event -> preloadCenterViews());
+        preloadDelay.play();
+    }
 
     public void goViewInStage(String viewName, Stage stage) {
         FXMLLoader loader = getLoader(viewName);

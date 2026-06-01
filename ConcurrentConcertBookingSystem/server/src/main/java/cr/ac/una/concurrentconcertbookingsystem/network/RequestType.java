@@ -6,6 +6,7 @@ package cr.ac.una.concurrentconcertbookingsystem.network;
 public enum RequestType {
     CHECK_USER_EXISTS,
     AUTHENTICATE_OR_REGISTER,
+    GET_ZONE_SUMMARIES,
     GET_ZONES,
     GET_ZONE,
     GET_ACTIVE_RESERVATION,

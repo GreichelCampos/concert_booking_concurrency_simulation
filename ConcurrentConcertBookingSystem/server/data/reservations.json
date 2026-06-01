@@ -128,5 +128,24 @@
     "createdAt": "2026-06-01T03:09:59.892512100Z",
     "expiresAt": "2026-06-01T03:10:06.800739300Z",
     "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780283689624-1",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "A1",
+      "A2"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A1",
+        "A2"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T03:14:49.627067100Z",
+    "expiresAt": "2026-06-01T03:15:01.234104400Z",
+    "ttlMillis": 120000
   }
 ]

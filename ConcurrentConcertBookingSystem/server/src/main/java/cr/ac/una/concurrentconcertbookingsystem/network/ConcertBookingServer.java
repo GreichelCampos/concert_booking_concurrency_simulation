@@ -192,6 +192,9 @@ public class ConcertBookingServer {
                 return handleCheckUserExists(request);
             case AUTHENTICATE_OR_REGISTER:
                 return handleAuthenticate(request);
+            case GET_ZONE_SUMMARIES:
+                return success("Resumen de zonas consultado correctamente.", "zoneSummaries",
+                        new ArrayList<>(reservationManager.getZoneSummaries()));
             case GET_ZONES:
                 return success("Zonas consultadas correctamente.", "zones",
                         new ArrayList<>(reservationManager.getZoneSnapshots()));

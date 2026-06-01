@@ -4,6 +4,7 @@ import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
 import cr.ac.una.concurrentconcertbookingsystem.model.User;
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.model.ZoneSummary;
 import cr.ac.una.concurrentconcertbookingsystem.service.ReservationResult;
 import cr.ac.una.concurrentconcertbookingsystem.util.Respuesta;
 import java.io.IOException;
@@ -82,6 +83,25 @@ public class ConcertBookingClient {
         @SuppressWarnings("unchecked")
         List<Zone> zones = (List<Zone>) response.getResultado("zones");
         return zones == null ? List.of() : new ArrayList<>(zones);
+    }
+
+    public List<ZoneSummary> getZoneSummaries() {
+        try {
+            Respuesta response = send(new ClientRequest(RequestType.GET_ZONE_SUMMARIES));
+            validateResponse(response);
+            @SuppressWarnings("unchecked")
+            List<ZoneSummary> summaries = (List<ZoneSummary>) response.getResultado("zoneSummaries");
+            return summaries == null ? List.of() : new ArrayList<>(summaries);
+        } catch (IllegalStateException ex) {
+            return getZones().stream()
+                    .map(zone -> new ZoneSummary(
+                    zone.getName(),
+                    zone.getAvailableSeats(),
+                    zone.getReservedSeats(),
+                    zone.getSoldSeats()
+            ))
+                    .toList();
+        }
     }
 
     public Optional<Zone> getZone(String zoneName) {
