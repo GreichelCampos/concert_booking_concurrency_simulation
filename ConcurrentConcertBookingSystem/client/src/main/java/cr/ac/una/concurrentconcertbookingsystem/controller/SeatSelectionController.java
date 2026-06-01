@@ -168,8 +168,8 @@ public class SeatSelectionController extends Controller implements Initializable
         for (Zone zone : zonesSnapshot) {
             Button zoneButton = new Button(buildZoneButtonText(zone));
             zoneButton.setWrapText(true);
-            zoneButton.setPrefWidth(180);
-            zoneButton.setPrefHeight(72);
+            zoneButton.setPrefWidth(210);
+            zoneButton.setPrefHeight(82);
             zoneButton.setStyle(buildZoneButtonStyle(zone.getName().equalsIgnoreCase(selectedZoneName),
                     activeReservation != null && !activeReservation.getSeatsForZone(zone.getName()).isEmpty()));
             zoneButton.setOnAction(event -> {
@@ -196,8 +196,8 @@ public class SeatSelectionController extends Controller implements Initializable
         zoneLabel.setText("Zona activa: " + currentZone.getName());
         Seat[][] matrix = currentZone.getSeatMatrix();
         compactLayout = true;
-        seatGrid.setHgap(8);
-        seatGrid.setVgap(8);
+        seatGrid.setHgap(10);
+        seatGrid.setVgap(10);
         addCompactHeaders(matrix);
 
         for (int row = 0; row < matrix.length; row++) {
@@ -217,12 +217,12 @@ public class SeatSelectionController extends Controller implements Initializable
 
     private Button createSeatButton(String zoneName, Seat seat, boolean selectedByMe) {
         Button seatButton = new Button(compactLayout ? "" : seat.getSeatId());
-        seatButton.setPrefWidth(34);
-        seatButton.setPrefHeight(30);
-        seatButton.setMinWidth(34);
-        seatButton.setMinHeight(30);
-        seatButton.setMaxWidth(34);
-        seatButton.setMaxHeight(30);
+        seatButton.setPrefWidth(42);
+        seatButton.setPrefHeight(36);
+        seatButton.setMinWidth(42);
+        seatButton.setMinHeight(36);
+        seatButton.setMaxWidth(42);
+        seatButton.setMaxHeight(36);
 
         String tooltipText = buildSeatTooltip(seat, selectedByMe);
         seatButton.setTooltip(new Tooltip(tooltipText));

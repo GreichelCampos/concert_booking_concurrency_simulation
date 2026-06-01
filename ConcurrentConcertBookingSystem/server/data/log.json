@@ -268,5 +268,95 @@
     "date": "31/05/2026",
     "time": "21:26:55",
     "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:32:30",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:32:30",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:33:41",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dA13, reserva\u003dRES-1780284821372-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:33:42",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dA14, reserva\u003dRES-1780284821372-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:33:44",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dB15, reserva\u003dRES-1780284821372-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:33:49",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dB15, reserva\u003dRES-1780284821372-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:33:50",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dA14, reserva\u003dRES-1780284821372-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:33:51",
+    "action": "Reserva temporal vaciada por el cliente: usuario\u003dMassi, reserva\u003dRES-1780284821372-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:19",
+    "action": "Intento fallido de inicio de sesión para el usuario Greichel."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:25",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:25",
+    "action": "Error al procesar una conexion TCP: enum constant GET_ZONE_SUMMARIES does not exist in class cr.ac.una.concurrentconcertbookingsystem.network.RequestType"
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:38",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dGreichel, zona\u003dGeneral, asiento\u003dA1, reserva\u003dRES-1780284878598-3."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:39",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dGreichel, zona\u003dGeneral, asiento\u003dA2, reserva\u003dRES-1780284878598-3."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:45",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA5, reserva\u003dRES-1780284885888-4."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:51",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dB6, reserva\u003dRES-1780284885888-4."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:58",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA5, reserva\u003dRES-1780284885888-4."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:34:59",
+    "action": "Reserva temporal vaciada por el cliente: usuario\u003dMassi, reserva\u003dRES-1780284885888-4."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:35:04",
+    "action": "Compra confirmada: usuario\u003dGreichel, zonas\u003d{General\u003d[A1, A2]}, reserva\u003dRES-1780284878598-3."
   }
 ]

@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="620.0" prefWidth="920.0" stylesheets="@Style.css"
+<AnchorPane prefHeight="760.0" prefWidth="1140.0" styleClass="seat-selection-screen" stylesheets="@Style.css"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.SeatSelectionController">
@@ -19,115 +19,142 @@
     <children>
         <VBox spacing="20.0"
               styleClass="content-area"
-              AnchorPane.topAnchor="25.0"
-              AnchorPane.bottomAnchor="25.0"
-              AnchorPane.leftAnchor="30.0"
-              AnchorPane.rightAnchor="30.0">
+              AnchorPane.topAnchor="24.0"
+              AnchorPane.bottomAnchor="24.0"
+              AnchorPane.leftAnchor="24.0"
+              AnchorPane.rightAnchor="24.0">
 
             <children>
-                <VBox spacing="6.0">
+                <VBox spacing="6.0" styleClass="reservation-header">
                     <children>
-                        <Label text="Seleccion de asientos" styleClass="content-title" />
+                        <Label text="Seleccion de asientos" styleClass="content-title reservation-title" />
                         <Label fx:id="zoneLabel"
                                text="Seleccione una zona para ver su matriz."
-                               styleClass="content-subtitle" />
+                               styleClass="content-subtitle reservation-subtitle" />
                     </children>
                 </VBox>
 
-                <VBox spacing="20.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+                <VBox spacing="18.0" styleClass="seat-selection-shell" VBox.vgrow="ALWAYS">
                     <children>
-                        <VBox spacing="10.0">
+                        <HBox alignment="CENTER_LEFT" spacing="18.0">
                             <children>
-                                <Label text="Zonas del concierto" styleClass="card-title" />
-                                <HBox fx:id="zoneSelectorContainer" spacing="12.0" />
-                            </children>
-                        </VBox>
-
-                        <HBox spacing="12.0">
-                            <children>
-                                <Label text="Cada clic consulta y bloquea o libera el asiento inmediatamente en el servidor."
-                                       styleClass="card-description" />
+                                <VBox spacing="6.0">
+                                    <children>
+                                        <Label text="Zonas del concierto" styleClass="card-title" />
+                                        <Label text="Cambie de zona y seleccione asientos con bloqueo inmediato."
+                                               styleClass="card-description"
+                                               wrapText="true" />
+                                    </children>
+                                </VBox>
                                 <Region HBox.hgrow="ALWAYS" />
-                                <Label fx:id="selectedCountLabel"
-                                       text="Seleccionados: 0"
-                                       styleClass="status-label" />
+                                <VBox alignment="CENTER_RIGHT" spacing="4.0" styleClass="seat-selection-counter">
+                                    <children>
+                                        <Label text="Resumen actual" styleClass="reservation-pill-title" />
+                                        <Label fx:id="selectedCountLabel"
+                                               text="Seleccionados: 0"
+                                               styleClass="status-label seat-selection-counter-value" />
+                                    </children>
+                                </VBox>
                             </children>
                         </HBox>
 
-                        <Label fx:id="selectionMessageLabel"
-                               styleClass="card-description"
-                               text="Elija una zona y haga clic sobre los asientos."
-                               wrapText="true" />
+                        <HBox fx:id="zoneSelectorContainer" spacing="14.0" />
 
-                        <Separator />
-
-                        <ScrollPane fitToWidth="true"
-                                    fitToHeight="true"
-                                    pannable="true"
-                                    VBox.vgrow="ALWAYS">
-                            <content>
-                                <GridPane fx:id="seatGrid"
-                                          hgap="10.0"
-                                          vgap="10.0" />
-                            </content>
-                        </ScrollPane>
-
-                        <Separator />
-
-                        <FlowPane hgap="18.0" vgap="12.0">
+                        <HBox alignment="CENTER_LEFT" spacing="14.0">
                             <children>
-                                <HBox spacing="8.0">
-                                    <children>
-                                        <Button disable="true"
-                                                prefWidth="32.0"
-                                                prefHeight="32.0"
-                                                style="-fx-background-color: #d9efce; -fx-background-radius: 10;" />
-                                        <Label text="Disponible" styleClass="card-description" />
-                                    </children>
-                                </HBox>
-
-                                <HBox spacing="8.0">
-                                    <children>
-                                        <Button disable="true"
-                                                prefWidth="32.0"
-                                                prefHeight="32.0"
-                                                style="-fx-background-color: #c6dafc; -fx-background-radius: 10;" />
-                                        <Label text="Seleccionado" styleClass="card-description" />
-                                    </children>
-                                </HBox>
-
-                                <HBox spacing="8.0">
-                                    <children>
-                                        <Button disable="true"
-                                                prefWidth="32.0"
-                                                prefHeight="32.0"
-                                                style="-fx-background-color: #f0d6cf; -fx-background-radius: 10; -fx-border-color: #ddb0ac; -fx-border-radius: 10;" />
-                                        <Label text="Reservado" styleClass="card-description" />
-                                    </children>
-                                </HBox>
-
-                                <HBox spacing="8.0">
-                                    <children>
-                                        <Button disable="true"
-                                                prefWidth="32.0"
-                                                prefHeight="32.0"
-                                                style="-fx-background-color: #bcaec8; -fx-background-radius: 10; -fx-border-color: #8c7aa0; -fx-border-radius: 10;" />
-                                        <Label text="Vendido" styleClass="card-description" />
-                                    </children>
-                                </HBox>
+                                <Label fx:id="selectionMessageLabel"
+                                       styleClass="card-description seat-selection-message"
+                                       text="Elija una zona y haga clic sobre los asientos."
+                                       wrapText="true"
+                                       HBox.hgrow="ALWAYS" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label text="Bloqueo asincronico"
+                                       styleClass="seat-selection-badge" />
                             </children>
-                        </FlowPane>
+                        </HBox>
 
-                        <HBox spacing="15.0">
+                        <VBox spacing="12.0" styleClass="seat-map-shell" VBox.vgrow="ALWAYS">
                             <children>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                    <children>
+                                        <Label text="Mapa de asientos" styleClass="card-title" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label text="Desplazate dentro de la matriz si la zona es mas grande."
+                                               styleClass="card-description" />
+                                    </children>
+                                </HBox>
+
+                                <Separator />
+
+                                <ScrollPane fitToWidth="true"
+                                            fitToHeight="true"
+                                            pannable="true"
+                                            prefViewportHeight="430.0"
+                                            prefViewportWidth="980.0"
+                                            styleClass="seat-map-scroll"
+                                            VBox.vgrow="ALWAYS">
+                                    <content>
+                                        <GridPane fx:id="seatGrid"
+                                                  hgap="10.0"
+                                                  vgap="10.0" />
+                                    </content>
+                                </ScrollPane>
+                            </children>
+                        </VBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="18.0">
+                            <children>
+                                <FlowPane hgap="18.0" vgap="12.0" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button disable="true"
+                                                        prefWidth="32.0"
+                                                        prefHeight="32.0"
+                                                        style="-fx-background-color: #d9efce; -fx-background-radius: 10;" />
+                                                <Label text="Disponible" styleClass="card-description" />
+                                            </children>
+                                        </HBox>
+
+                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button disable="true"
+                                                        prefWidth="32.0"
+                                                        prefHeight="32.0"
+                                                        style="-fx-background-color: #c6dafc; -fx-background-radius: 10;" />
+                                                <Label text="Seleccionado" styleClass="card-description" />
+                                            </children>
+                                        </HBox>
+
+                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button disable="true"
+                                                        prefWidth="32.0"
+                                                        prefHeight="32.0"
+                                                        style="-fx-background-color: #f0d6cf; -fx-background-radius: 10; -fx-border-color: #ddb0ac; -fx-border-radius: 10;" />
+                                                <Label text="Reservado" styleClass="card-description" />
+                                            </children>
+                                        </HBox>
+
+                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button disable="true"
+                                                        prefWidth="32.0"
+                                                        prefHeight="32.0"
+                                                        style="-fx-background-color: #bcaec8; -fx-background-radius: 10; -fx-border-color: #8c7aa0; -fx-border-radius: 10;" />
+                                                <Label text="Vendido" styleClass="card-description" />
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </FlowPane>
+
                                 <Button fx:id="closeButton"
                                         onAction="#handleClose"
-                                        prefWidth="120.0"
+                                        prefWidth="140.0"
                                         text="Listo"
                                         styleClass="hero-button" />
                             </children>
                         </HBox>
-
                     </children>
                 </VBox>
             </children>
