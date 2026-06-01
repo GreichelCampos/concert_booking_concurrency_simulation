@@ -8,11 +8,10 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="620.0" prefWidth="900.0" stylesheets="@Style.css"
+<AnchorPane prefHeight="620.0" prefWidth="920.0" stylesheets="@Style.css"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.SeatSelectionController">
@@ -28,30 +27,36 @@
             <children>
                 <VBox spacing="6.0">
                     <children>
-                        <Label text="Selección de asientos" styleClass="content-title" />
+                        <Label text="Seleccion de asientos" styleClass="content-title" />
                         <Label fx:id="zoneLabel"
-                               text="Zona: VIP"
+                               text="Seleccione una zona para ver su matriz."
                                styleClass="content-subtitle" />
                     </children>
                 </VBox>
 
                 <VBox spacing="20.0" styleClass="content-card" VBox.vgrow="ALWAYS">
                     <children>
+                        <VBox spacing="10.0">
+                            <children>
+                                <Label text="Zonas del concierto" styleClass="card-title" />
+                                <HBox fx:id="zoneSelectorContainer" spacing="12.0" />
+                            </children>
+                        </VBox>
 
                         <HBox spacing="12.0">
                             <children>
-                                <Label text="Elija los asientos disponibles que desea reservar."
+                                <Label text="Cada clic consulta y bloquea o libera el asiento inmediatamente en el servidor."
                                        styleClass="card-description" />
                                 <Region HBox.hgrow="ALWAYS" />
                                 <Label fx:id="selectedCountLabel"
-                                       text="Elegidos: 0"
+                                       text="Seleccionados: 0"
                                        styleClass="status-label" />
                             </children>
                         </HBox>
 
                         <Label fx:id="selectionMessageLabel"
                                styleClass="card-description"
-                               text="Elija los asientos disponibles que desea reservar."
+                               text="Elija una zona y haga clic sobre los asientos."
                                wrapText="true" />
 
                         <Separator />
@@ -86,8 +91,18 @@
                                         <Button disable="true"
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
-                                                style="-fx-background-color: #efc9c4; -fx-background-radius: 10;" />
-                                        <Label text="Reservado" styleClass="card-description" />
+                                                style="-fx-background-color: #c6dafc; -fx-background-radius: 10;" />
+                                        <Label text="Seleccionado por mi cliente" styleClass="card-description" />
+                                    </children>
+                                </HBox>
+
+                                <HBox spacing="8.0">
+                                    <children>
+                                        <Button disable="true"
+                                                prefWidth="32.0"
+                                                prefHeight="32.0"
+                                                style="-fx-background-color: #d6d9df; -fx-background-radius: 10;" />
+                                        <Label text="Bloqueado por otro cliente" styleClass="card-description" />
                                     </children>
                                 </HBox>
 
@@ -105,16 +120,16 @@
 
                         <HBox spacing="15.0">
                             <children>
-                                <Button fx:id="confirmButton"
-                                        onAction="#handleConfirm"
-                                        prefWidth="120.0"
-                                        text="Aceptar"
+                                <Button fx:id="refreshButton"
+                                        onAction="#handleRefresh"
+                                        prefWidth="140.0"
+                                        text="Refrescar"
                                         styleClass="hero-button" />
 
                                 <Button fx:id="closeButton"
                                         onAction="#handleClose"
                                         prefWidth="120.0"
-                                        text="Cerrar"
+                                        text="Listo"
                                         styleClass="hero-button" />
                             </children>
                         </HBox>

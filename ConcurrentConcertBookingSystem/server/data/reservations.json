@@ -1,1 +1,13 @@
-﻿[]
+[
+  {
+    "reservationId": "RES-1780281038575-1",
+    "username": "Massi",
+    "zoneName": null,
+    "seats": [],
+    "seatsByZone": {},
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T02:30:38.577276100Z",
+    "expiresAt": "2026-06-01T02:31:22.842344500Z",
+    "ttlMillis": 120000
+  }
+]

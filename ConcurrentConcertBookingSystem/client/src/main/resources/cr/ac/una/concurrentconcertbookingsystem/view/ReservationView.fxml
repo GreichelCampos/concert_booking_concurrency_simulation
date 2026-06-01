@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
@@ -18,14 +17,14 @@
         <VBox fillWidth="true" spacing="20.0" styleClass="content-area" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
 
             <padding>
-                <javafx.geometry.Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
+                <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
             </padding>
 
             <children>
                 <VBox spacing="6.0">
                     <children>
-                        <Label styleClass="content-title" text="Gestión de Reservas" />
-                        <Label styleClass="content-subtitle" text="Administra reservas, compras y cancelaciones de asientos." />
+                        <Label styleClass="content-title" text="Gestion de Reservas" />
+                        <Label styleClass="content-subtitle" text="Selecciona asientos por zonas con bloqueo inmediato y sincronizacion visual." />
                     </children>
                 </VBox>
 
@@ -44,8 +43,8 @@
 
                         <VBox spacing="8.0">
                             <children>
-                                <Label styleClass="card-title" text="Zona" />
-                                <ComboBox fx:id="zoneComboBox" maxWidth="1.7976931348623157E308" promptText="Seleccione una zona" />
+                                <Label styleClass="card-title" text="Zonas incluidas" />
+                                <Label fx:id="zonesSummaryLabel" styleClass="card-description" text="Sin zonas seleccionadas" wrapText="true" />
                             </children>
                         </VBox>
 
@@ -66,7 +65,7 @@
 
                         <FlowPane hgap="15.0" maxWidth="Infinity" prefWrapLength="820.0" vgap="15.0">
                             <children>
-                                <Button fx:id="selectSeatsButton" maxWidth="Infinity" onAction="#handleSelectSeats" prefWidth="170.0" styleClass="hero-button" text="Seleccionar asientos" />
+                                <Button fx:id="selectSeatsButton" maxWidth="Infinity" onAction="#handleSelectSeats" prefWidth="190.0" styleClass="hero-button" text="Gestionar asientos" />
 
                                 <Button fx:id="buyButton" maxWidth="Infinity" onAction="#handleBuy" prefWidth="120.0" styleClass="hero-button" text="Comprar" />
 

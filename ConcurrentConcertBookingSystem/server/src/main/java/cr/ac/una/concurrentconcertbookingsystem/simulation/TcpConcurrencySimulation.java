@@ -14,10 +14,9 @@ import cr.ac.una.concurrentconcertbookingsystem.service.UserManager;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -27,9 +26,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Simulacion de prueba para validar el comportamiento concurrente por TCP.
- * Ejecuta varios clientes al mismo tiempo y verifica que no se dupliquen
- * reservas ni compras.
+ * Simulacion TCP enfocada en el flujo final del proyecto:
+ * clic por asiento, reserva multi-zona, TTL reiniciable y compra/cancelacion.
  */
 public final class TcpConcurrencySimulation {
 
@@ -46,13 +44,15 @@ public final class TcpConcurrencySimulation {
         ConcurrentLog log = ConcurrentLog.inMemory();
         ReservationManager manager = new ReservationManager(
                 List.of(
-                        Zone.create("VIP", 2, 5),
-                        Zone.create("GENERAL", 2, 5)
+                        Zone.create("VIP", 2, 4),
+                        Zone.create("Preferencial", 2, 3),
+                        Zone.create("General", 2, 4)
                 ),
                 List.of(),
                 log,
                 TEST_TTL_MILLIS
         );
+
         ConcertBookingServer server = new ConcertBookingServer(
                 manager,
                 UserManager.getInstance(),
@@ -68,10 +68,11 @@ public final class TcpConcurrencySimulation {
 
         try {
             printHeader("Inicio de prueba TCP concurrente");
-            scenarioSameSeatContention();
-            scenarioOverlappingMultiSeatReservations();
-            scenarioTtlExpirationAndReuse();
-            scenarioConcurrentPurchaseRace();
+            scenarioSameSeatToggleContention();
+            scenarioMultiZoneSelectionAndTtlReset();
+            scenarioCancellationReleasesSeats();
+            scenarioPurchaseBeforeExpiration();
+            scenarioZoneSaturationConsistency();
             printRecentLogs(new ConcertBookingClient(CLIENT_HOST, PORT).getLogs());
             printHeader("Resultado final");
             System.out.println("tcp_concurrency=OK");
@@ -80,184 +81,198 @@ public final class TcpConcurrencySimulation {
         }
     }
 
-    private static void scenarioSameSeatContention() throws Exception {
-        printHeader("Escenario 1: competencia por el mismo asiento");
+    private static void scenarioSameSeatToggleContention() throws Exception {
+        printHeader("Escenario 1: dos clientes hacen clic en el mismo asiento");
 
-        List<ReserveAttempt> attempts = runConcurrentReserveAttempts(
+        List<ToggleAttempt> attempts = runConcurrentToggleAttempts(
                 "VIP",
-                List.of(
-                        List.of("A1"),
-                        List.of("A1"),
-                        List.of("A1"),
-                        List.of("A1"),
-                        List.of("A1"),
-                        List.of("A1")
-                ),
-                "same-seat-user-"
+                "A1",
+                List.of("same-seat-user-1", "same-seat-user-2", "same-seat-user-3")
         );
 
-        long successCount = attempts.stream().filter(ReserveAttempt::successful).count();
+        long successCount = attempts.stream().filter(ToggleAttempt::successful).count();
         assertCondition(successCount == 1L,
-                "Solo un cliente debe reservar A1, pero hubo " + successCount + " exitos.");
+                "Solo un cliente debe bloquear A1 con clic inmediato, pero hubo " + successCount + " exitos.");
 
         Zone vip = requireZone("VIP");
         assertCondition(vip.findSeatById("A1").getStatus() == SeatStatus.RESERVED,
-                "El asiento A1 debio quedar reservado.");
-        assertCondition(vip.getReservedSeats() == 1,
-                "La zona VIP debio tener exactamente 1 asiento reservado y tiene " + vip.getReservedSeats() + ".");
+                "El asiento VIP-A1 debio quedar bloqueado temporalmente.");
 
-        attempts.forEach(TcpConcurrencySimulation::printAttempt);
-        System.out.println("Estado VIP tras escenario 1: disponibles=" + vip.getAvailableSeats()
-                + ", reservados=" + vip.getReservedSeats()
-                + ", vendidos=" + vip.getSoldSeats());
+        attempts.forEach(TcpConcurrencySimulation::printToggleAttempt);
+        System.out.println("Estado VIP-A1 tras escenario 1: " + vip.findSeatById("A1").getStatus());
     }
 
-    private static void scenarioOverlappingMultiSeatReservations() throws Exception {
-        printHeader("Escenario 2: reservas multi-asiento con traslape");
-
-        Zone vipBefore = requireZone("VIP");
-        int reservedBefore = vipBefore.getReservedSeats();
-
-        List<ReserveAttempt> attempts = runConcurrentReserveAttempts(
-                "VIP",
-                List.of(
-                        List.of("A2", "A3"),
-                        List.of("A3", "A4"),
-                        List.of("A4", "A5"),
-                        List.of("A2", "A5"),
-                        List.of("B1", "B2")
-                ),
-                "overlap-user-"
-        );
-
-        Set<String> reservedSeatsBySuccessfulReservations = new LinkedHashSet<>();
-        for (ReserveAttempt attempt : attempts) {
-            if (!attempt.successful()) {
-                continue;
-            }
-            for (String seatId : attempt.seatIds()) {
-                boolean added = reservedSeatsBySuccessfulReservations.add(seatId);
-                assertCondition(added,
-                        "El asiento " + seatId + " aparecio en dos reservas exitosas distintas.");
-            }
-        }
-
-        assertCondition(!reservedSeatsBySuccessfulReservations.isEmpty(),
-                "Al menos una reserva multi-asiento debio completar con exito.");
-
-        Zone vipAfter = requireZone("VIP");
-        int expectedReservedSeats = reservedBefore + reservedSeatsBySuccessfulReservations.size();
-        assertCondition(vipAfter.getReservedSeats() == expectedReservedSeats,
-                "La zona VIP debio reflejar " + expectedReservedSeats
-                + " asientos reservados, pero tiene " + vipAfter.getReservedSeats() + ".");
-
-        attempts.forEach(TcpConcurrencySimulation::printAttempt);
-        System.out.println("Asientos reservados con exito en escenario 2: " + reservedSeatsBySuccessfulReservations);
-        System.out.println("Estado VIP tras escenario 2: disponibles=" + vipAfter.getAvailableSeats()
-                + ", reservados=" + vipAfter.getReservedSeats()
-                + ", vendidos=" + vipAfter.getSoldSeats());
-    }
-
-    private static void scenarioTtlExpirationAndReuse() {
-        printHeader("Escenario 3: expiracion TTL y reutilizacion");
+    private static void scenarioMultiZoneSelectionAndTtlReset() {
+        printHeader("Escenario 2: reserva multi-zona con reinicio de TTL");
 
         ConcertBookingClient client = new ConcertBookingClient(CLIENT_HOST, PORT);
-        String firstUser = "ttl-owner";
-        String secondUser = "ttl-reuser";
+        String username = "multi-zone-user";
 
-        ReservationResult firstReservation = client.reserveSeats(firstUser, "GENERAL", List.of("A1"));
-        assertCondition(firstReservation.successful(),
-                "La primera reserva TTL debio crearse correctamente.");
-        printAttempt(new ReserveAttempt(firstUser, List.of("A1"), firstReservation));
+        ReservationResult firstToggle = client.toggleSeat(username, "VIP", "A2");
+        assertCondition(firstToggle.successful() && firstToggle.reservation() != null,
+                "El primer toggle en VIP debio crear la reserva temporal.");
+        printToggleAttempt(new ToggleAttempt(username, "VIP", "A2", firstToggle));
 
-        sleepSilently(TEST_TTL_MILLIS + 1500L);
+        sleepSilently(3500L);
 
-        ReservationResult secondReservation = client.reserveSeats(secondUser, "GENERAL", List.of("A1"));
-        assertCondition(secondReservation.successful(),
-                "El asiento GENERAL-A1 debio liberarse tras el TTL para un nuevo cliente.");
-        printAttempt(new ReserveAttempt(secondUser, List.of("A1"), secondReservation));
+        ReservationResult secondToggle = client.toggleSeat(username, "General", "B1");
+        assertCondition(secondToggle.successful() && secondToggle.reservation() != null,
+                "El segundo toggle en otra zona debio mantener una sola reserva activa.");
+        printToggleAttempt(new ToggleAttempt(username, "General", "B1", secondToggle));
 
-        Optional<Reservation> firstActiveReservation = client.getActiveReservation(firstUser);
-        assertCondition(firstActiveReservation.isEmpty(),
-                "La reserva original del escenario TTL debio expirar.");
+        Reservation reservationAfterSecondToggle = requireActiveReservation(username);
+        assertCondition(reservationAfterSecondToggle.hasSeat("VIP", "A2"),
+                "La reserva debio mantener VIP-A2.");
+        assertCondition(reservationAfterSecondToggle.hasSeat("General", "B1"),
+                "La reserva debio agregar General-B1.");
+        assertCondition(reservationAfterSecondToggle.getSeatsByZone().size() == 2,
+                "La reserva temporal debio contener dos zonas distintas.");
 
-        Zone general = requireZone("GENERAL");
-        assertCondition(general.findSeatById("A1").getStatus() == SeatStatus.RESERVED,
-                "El asiento GENERAL-A1 debio quedar reservado por el segundo cliente.");
-        assertCondition(general.getReservedSeats() == 1,
-                "La zona GENERAL debio tener exactamente 1 asiento reservado tras reutilizar A1.");
+        sleepSilently(3500L);
+        assertCondition(client.getActiveReservation(username).isPresent(),
+                "El TTL debio reiniciarse al agregar un asiento en otra zona.");
 
-        System.out.println("Estado GENERAL tras escenario 3: disponibles=" + general.getAvailableSeats()
-                + ", reservados=" + general.getReservedSeats()
-                + ", vendidos=" + general.getSoldSeats());
+        ReservationResult thirdToggle = client.toggleSeat(username, "General", "B1");
+        assertCondition(thirdToggle.successful(),
+                "Quitar un asiento tambien debio ser una operacion valida.");
+        printToggleAttempt(new ToggleAttempt(username, "General", "B1", thirdToggle));
+
+        sleepSilently(3500L);
+        Reservation reservationAfterRemoval = requireActiveReservation(username);
+        assertCondition(reservationAfterRemoval.hasSeat("VIP", "A2"),
+                "La reserva debio conservar VIP-A2 despues de quitar General-B1.");
+        assertCondition(!reservationAfterRemoval.hasSeat("General", "B1"),
+                "General-B1 debio salir de la reserva despues del toggle.");
+
+        sleepSilently(2500L);
+        assertCondition(client.getActiveReservation(username).isEmpty(),
+                "La reserva temporal debio expirar despues del ultimo reinicio de TTL.");
+
+        Zone vip = requireZone("VIP");
+        Zone general = requireZone("General");
+        assertCondition(vip.findSeatById("A2").getStatus() == SeatStatus.AVAILABLE,
+                "VIP-A2 debio liberarse al expirar la reserva.");
+        assertCondition(general.findSeatById("B1").getStatus() == SeatStatus.AVAILABLE,
+                "General-B1 debio quedar disponible tras haber sido removido.");
     }
 
-    private static void scenarioConcurrentPurchaseRace() throws Exception {
-        printHeader("Escenario 4: competencia por confirmar la misma compra");
+    private static void scenarioCancellationReleasesSeats() {
+        printHeader("Escenario 3: cancelar libera la reserva completa");
+
+        ConcertBookingClient ownerClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+        ConcertBookingClient otherClient = new ConcertBookingClient(CLIENT_HOST, PORT);
+        String owner = "cancel-owner";
+
+        assertCondition(ownerClient.toggleSeat(owner, "Preferencial", "A1").successful(),
+                "El usuario propietario debio bloquear Preferencial-A1.");
+        assertCondition(ownerClient.toggleSeat(owner, "Preferencial", "A2").successful(),
+                "El usuario propietario debio bloquear Preferencial-A2.");
+
+        Reservation activeReservation = requireActiveReservation(owner);
+        ReservationResult cancelResult = ownerClient.cancelReservation(activeReservation.getReservationId(), owner);
+        assertCondition(cancelResult.successful(),
+                "La cancelacion debio liberar todos los asientos temporales.");
+
+        Zone preferential = requireZone("Preferencial");
+        assertCondition(preferential.findSeatById("A1").getStatus() == SeatStatus.AVAILABLE,
+                "Preferencial-A1 debio volver a disponible.");
+        assertCondition(preferential.findSeatById("A2").getStatus() == SeatStatus.AVAILABLE,
+                "Preferencial-A2 debio volver a disponible.");
+
+        ReservationResult reuseResult = otherClient.toggleSeat("cancel-observer", "Preferencial", "A1");
+        assertCondition(reuseResult.successful(),
+                "Otro cliente debio poder reutilizar el asiento despues de cancelar.");
+        printToggleAttempt(new ToggleAttempt("cancel-observer", "Preferencial", "A1", reuseResult));
+
+        Reservation observerReservation = requireActiveReservation("cancel-observer");
+        assertCondition(otherClient.cancelReservation(observerReservation.getReservationId(), "cancel-observer").successful(),
+                "La reserva usada para comprobar reutilizacion debio liberarse antes del siguiente escenario.");
+    }
+
+    private static void scenarioPurchaseBeforeExpiration() throws Exception {
+        printHeader("Escenario 4: confirmar justo antes del vencimiento sin doble venta");
 
         ConcertBookingClient client = new ConcertBookingClient(CLIENT_HOST, PORT);
-        ReservationResult reservationResult = client.reserveSeats("purchase-owner", "GENERAL", List.of("A2", "A3"));
-        assertCondition(reservationResult.successful() && reservationResult.reservation() != null,
-                "La reserva base para la compra concurrente debio crearse.");
+        String username = "purchase-owner";
 
-        String reservationId = reservationResult.reservation().getReservationId();
-        Zone generalBefore = requireZone("GENERAL");
-        int soldBefore = generalBefore.getSoldSeats();
-        int reservedBefore = generalBefore.getReservedSeats();
+        assertCondition(client.toggleSeat(username, "General", "A3").successful(),
+                "La reserva base para compra debio bloquear General-A3.");
+        assertCondition(client.toggleSeat(username, "General", "A4").successful(),
+                "La reserva base para compra debio bloquear General-A4.");
 
-        List<PurchaseAttempt> attempts = runConcurrentPurchaseAttempts(reservationId, "purchase-owner", 4);
+        Reservation reservation = requireActiveReservation(username);
+        sleepSilently(TEST_TTL_MILLIS - 700L);
+
+        List<PurchaseAttempt> attempts = runConcurrentPurchaseAttempts(reservation.getReservationId(), username, 3);
         long successCount = attempts.stream().filter(PurchaseAttempt::successful).count();
-
         assertCondition(successCount == 1L,
-                "Solo una confirmacion de compra debio completarse, pero hubo " + successCount + " exitos.");
+                "Solo una confirmacion debio completar la compra antes del vencimiento.");
 
-        Zone generalAfter = requireZone("GENERAL");
-        assertCondition(generalAfter.getSoldSeats() == soldBefore + 2,
-                "La zona GENERAL debio incrementar vendidos en 2 tras la compra ganadora.");
-        assertCondition(generalAfter.getReservedSeats() == reservedBefore - 2,
-                "La zona GENERAL debio reducir reservados en 2 tras la compra ganadora.");
-        assertCondition(generalAfter.findSeatById("A2").getStatus() == SeatStatus.SOLD,
-                "El asiento A2 debio quedar vendido.");
-        assertCondition(generalAfter.findSeatById("A3").getStatus() == SeatStatus.SOLD,
-                "El asiento A3 debio quedar vendido.");
+        Zone general = requireZone("General");
+        assertCondition(general.findSeatById("A3").getStatus() == SeatStatus.SOLD,
+                "General-A3 debio quedar vendido.");
+        assertCondition(general.findSeatById("A4").getStatus() == SeatStatus.SOLD,
+                "General-A4 debio quedar vendido.");
+
+        ReservationResult rejectedToggle = client.toggleSeat("late-buyer", "General", "A3");
+        assertCondition(!rejectedToggle.successful(),
+                "Ningun cliente debio poder bloquear un asiento ya vendido.");
 
         attempts.forEach(TcpConcurrencySimulation::printPurchaseAttempt);
-        System.out.println("Estado GENERAL tras escenario 4: disponibles=" + generalAfter.getAvailableSeats()
-                + ", reservados=" + generalAfter.getReservedSeats()
-                + ", vendidos=" + generalAfter.getSoldSeats());
     }
 
-    private static List<ReserveAttempt> runConcurrentReserveAttempts(
+    private static void scenarioZoneSaturationConsistency() {
+        printHeader("Escenario 5: saturacion de una zona y consistencia");
+
+        ConcertBookingClient client = new ConcertBookingClient(CLIENT_HOST, PORT);
+        String[] users = {"sat-user-1", "sat-user-2", "sat-user-3", "sat-user-4", "sat-user-5", "sat-user-6"};
+        String[] seats = {"A1", "A2", "A3", "B1", "B2", "B3"};
+
+        for (int index = 0; index < seats.length; index++) {
+            ReservationResult result = client.toggleSeat(users[index], "Preferencial", seats[index]);
+            assertCondition(result.successful(),
+                    "Debio poder bloquearse " + seats[index] + " para saturar la zona Preferencial.");
+        }
+
+        Zone preferential = requireZone("Preferencial");
+        assertCondition(preferential.getAvailableSeats() == 0,
+                "La zona Preferencial debio quedar saturada sin asientos disponibles.");
+        assertCondition(preferential.getReservedSeats() == seats.length,
+                "La matriz y el conteo reservado debieron coincidir al saturar la zona.");
+        assertCondition(preferential.getSemaphoreAvailablePermits() == 0,
+                "El semaforo de disponibilidad debio quedar en cero.");
+
+        ReservationResult rejectedToggle = client.toggleSeat("sat-extra", "Preferencial", "B3");
+        assertCondition(!rejectedToggle.successful(),
+                "Un nuevo clic sobre una zona saturada debio ser rechazado.");
+
+        System.out.println("Estado Preferencial saturada: disponibles=" + preferential.getAvailableSeats()
+                + ", reservados=" + preferential.getReservedSeats()
+                + ", vendidos=" + preferential.getSoldSeats()
+                + ", semaforo=" + preferential.getSemaphoreAvailablePermits());
+    }
+
+    private static List<ToggleAttempt> runConcurrentToggleAttempts(
             String zoneName,
-            List<List<String>> seatGroups,
-            String usernamePrefix) throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(seatGroups.size());
-        CountDownLatch readyLatch = new CountDownLatch(seatGroups.size());
+            String seatId,
+            List<String> usernames) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(usernames.size());
+        CountDownLatch readyLatch = new CountDownLatch(usernames.size());
         CountDownLatch startLatch = new CountDownLatch(1);
-        List<Future<ReserveAttempt>> futures = new ArrayList<>();
+        List<Future<ToggleAttempt>> futures = new ArrayList<>();
 
         try {
-            // readyLatch espera a que todos los clientes esten preparados y
-            // startLatch los suelta juntos para provocar competencia real.
-            for (int index = 0; index < seatGroups.size(); index++) {
-                final int userNumber = index + 1;
-                final List<String> seatIds = new ArrayList<>(seatGroups.get(index));
-                futures.add(pool.submit(createReserveTask(
-                        usernamePrefix + userNumber,
-                        zoneName,
-                        seatIds,
-                        readyLatch,
-                        startLatch
-                )));
+            for (String username : usernames) {
+                futures.add(pool.submit(createToggleTask(username, zoneName, seatId, readyLatch, startLatch)));
             }
 
             boolean allReady = readyLatch.await(5, TimeUnit.SECONDS);
-            assertCondition(allReady, "No todos los clientes de prueba quedaron listos a tiempo.");
+            assertCondition(allReady, "No todos los clientes del toggle quedaron listos a tiempo.");
             startLatch.countDown();
 
-            List<ReserveAttempt> attempts = new ArrayList<>();
-            for (Future<ReserveAttempt> future : futures) {
-                attempts.add(getFutureResult(future));
+            List<ToggleAttempt> attempts = new ArrayList<>();
+            for (Future<ToggleAttempt> future : futures) {
+                attempts.add(getToggleFutureResult(future));
             }
             return attempts;
         } finally {
@@ -266,18 +281,18 @@ public final class TcpConcurrencySimulation {
         }
     }
 
-    private static Callable<ReserveAttempt> createReserveTask(
+    private static Callable<ToggleAttempt> createToggleTask(
             String username,
             String zoneName,
-            List<String> seatIds,
+            String seatId,
             CountDownLatch readyLatch,
             CountDownLatch startLatch) {
         return () -> {
             ConcertBookingClient client = new ConcertBookingClient(CLIENT_HOST, PORT);
             readyLatch.countDown();
             startLatch.await(5, TimeUnit.SECONDS);
-            ReservationResult result = client.reserveSeats(username, zoneName, seatIds);
-            return new ReserveAttempt(username, seatIds, result);
+            ReservationResult result = client.toggleSeat(username, zoneName, seatId);
+            return new ToggleAttempt(username, zoneName, seatId, result);
         };
     }
 
@@ -291,8 +306,6 @@ public final class TcpConcurrencySimulation {
         List<Future<PurchaseAttempt>> futures = new ArrayList<>();
 
         try {
-            // Varias confirmaciones apuntan a la misma reserva; solo una debe
-            // convertir los asientos a vendidos.
             for (int index = 0; index < contenders; index++) {
                 final int attemptNumber = index + 1;
                 futures.add(pool.submit(() -> {
@@ -319,12 +332,12 @@ public final class TcpConcurrencySimulation {
         }
     }
 
-    private static ReserveAttempt getFutureResult(Future<ReserveAttempt> future) throws Exception {
+    private static ToggleAttempt getToggleFutureResult(Future<ToggleAttempt> future) throws Exception {
         try {
             return future.get(10, TimeUnit.SECONDS);
         } catch (ExecutionException ex) {
             Throwable cause = ex.getCause() == null ? ex : ex.getCause();
-            throw new IllegalStateException("Una tarea concurrente fallo: " + cause.getMessage(), cause);
+            throw new IllegalStateException("Una tarea concurrente de toggle fallo: " + cause.getMessage(), cause);
         }
     }
 
@@ -337,6 +350,12 @@ public final class TcpConcurrencySimulation {
         }
     }
 
+    private static Reservation requireActiveReservation(String username) {
+        return new ConcertBookingClient(CLIENT_HOST, PORT)
+                .getActiveReservation(username)
+                .orElseThrow(() -> new IllegalStateException("No se encontro la reserva activa de " + username + "."));
+    }
+
     private static Zone requireZone(String zoneName) {
         return new ConcertBookingClient(CLIENT_HOST, PORT)
                 .getZone(zoneName)
@@ -345,7 +364,7 @@ public final class TcpConcurrencySimulation {
 
     private static void printRecentLogs(List<LogEntry> logs) {
         printHeader("Bitacora reciente");
-        int limit = Math.min(8, logs.size());
+        int limit = Math.min(10, logs.size());
         for (int index = 0; index < limit; index++) {
             LogEntry entry = logs.get(index);
             System.out.println(entry.getDate() + " " + entry.getTime() + " | " + entry.getAction());
@@ -353,20 +372,19 @@ public final class TcpConcurrencySimulation {
         System.out.println("total_logs=" + logs.size());
     }
 
-    private static void printAttempt(ReserveAttempt attempt) {
+    private static void printToggleAttempt(ToggleAttempt attempt) {
         String reservationId = attempt.reservation() == null ? "-" : attempt.reservation().getReservationId();
-        String outcome = attempt.successful() ? "OK" : "FAIL";
-        System.out.println(outcome
+        System.out.println((attempt.successful() ? "OK" : "FAIL")
                 + " | user=" + attempt.username()
-                + " | seats=" + attempt.seatIds()
+                + " | zone=" + attempt.zoneName()
+                + " | seat=" + attempt.seatId()
                 + " | reservation=" + reservationId
                 + " | message=" + attempt.message());
     }
 
     private static void printPurchaseAttempt(PurchaseAttempt attempt) {
         String reservationId = attempt.reservation() == null ? "-" : attempt.reservation().getReservationId();
-        String outcome = attempt.successful() ? "OK" : "FAIL";
-        System.out.println(outcome
+        System.out.println((attempt.successful() ? "OK" : "FAIL")
                 + " | purchase-attempt=" + attempt.attemptNumber()
                 + " | reservation=" + reservationId
                 + " | message=" + attempt.message());
@@ -391,25 +409,7 @@ public final class TcpConcurrencySimulation {
         }
     }
 
-    private static final class ReserveAttempt {
-
-        private final String username;
-        private final List<String> seatIds;
-        private final ReservationResult result;
-
-        private ReserveAttempt(String username, List<String> seatIds, ReservationResult result) {
-            this.username = username;
-            this.seatIds = new ArrayList<>(seatIds);
-            this.result = result;
-        }
-
-        private String username() {
-            return username;
-        }
-
-        private List<String> seatIds() {
-            return new ArrayList<>(seatIds);
-        }
+    private record ToggleAttempt(String username, String zoneName, String seatId, ReservationResult result) {
 
         private boolean successful() {
             return result.successful();
@@ -424,30 +424,18 @@ public final class TcpConcurrencySimulation {
         }
     }
 
-    private static final class PurchaseAttempt {
-
-        private final int attemptNumber;
-        private final ReservationResult result;
-
-        private PurchaseAttempt(int attemptNumber, ReservationResult result) {
-            this.attemptNumber = attemptNumber;
-            this.result = result;
-        }
-
-        private int attemptNumber() {
-            return attemptNumber;
-        }
+    private record PurchaseAttempt(int attemptNumber, ReservationResult result) {
 
         private boolean successful() {
             return result.successful();
         }
 
-        private String message() {
-            return result.message();
-        }
-
         private Reservation reservation() {
             return result.reservation();
+        }
+
+        private String message() {
+            return result.message();
         }
     }
 }

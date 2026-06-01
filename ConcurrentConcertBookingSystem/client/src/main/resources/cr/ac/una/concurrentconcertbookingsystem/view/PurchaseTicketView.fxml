@@ -31,7 +31,7 @@
 
                         <HBox alignment="CENTER_LEFT" spacing="12.0">
                             <children>
-                                <Label styleClass="ticket-label" text="Zona" />
+                                <Label styleClass="ticket-label" text="Zonas" />
                                 <Region HBox.hgrow="ALWAYS" />
                                 <Label fx:id="zoneValueLabel" styleClass="ticket-value" text="VIP" />
                             </children>

@@ -100,6 +100,14 @@ public class ConcertBookingClient {
         return Optional.ofNullable((Reservation) response.getResultado("reservation"));
     }
 
+    public ReservationResult toggleSeat(String username, String zoneName, String seatId) {
+        Respuesta response = send(new ClientRequest(RequestType.TOGGLE_SEAT)
+                .add("username", username)
+                .add("zoneName", zoneName)
+                .add("seatId", seatId));
+        return toReservationResult(response);
+    }
+
     public ReservationResult reserveSeats(String username, String zoneName, List<String> seatIds) {
         Respuesta response = send(new ClientRequest(RequestType.RESERVE_SEATS)
                 .add("username", username)

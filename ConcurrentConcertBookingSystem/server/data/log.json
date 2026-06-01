@@ -1,1 +1,37 @@
-﻿[]
+[
+  {
+    "date": "31/05/2026",
+    "time": "20:29:58",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:30:38",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA4, reserva\u003dRES-1780281038575-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:30:41",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA3, reserva\u003dRES-1780281038575-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:30:43",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA2, reserva\u003dRES-1780281038575-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:31:14",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA4, reserva\u003dRES-1780281038575-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:31:18",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA2, reserva\u003dRES-1780281038575-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:31:22",
+    "action": "Reserva temporal vaciada por el cliente: usuario\u003dMassi, reserva\u003dRES-1780281038575-1."
+  }
+]

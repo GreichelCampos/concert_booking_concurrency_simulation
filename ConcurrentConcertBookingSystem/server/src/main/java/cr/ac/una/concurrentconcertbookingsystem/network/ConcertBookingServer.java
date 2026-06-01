@@ -199,6 +199,8 @@ public class ConcertBookingServer {
                 return handleGetZone(request);
             case GET_ACTIVE_RESERVATION:
                 return handleGetActiveReservation(request);
+            case TOGGLE_SEAT:
+                return handleToggleSeat(request);
             case RESERVE_SEATS:
                 return handleReserve(request);
             case CONFIRM_PURCHASE:
@@ -244,6 +246,15 @@ public class ConcertBookingServer {
                 .findActiveReservationByUsername(request.getString("username"))
                 .orElse(null);
         return success("Consulta de reserva completada.", "reservation", reservation);
+    }
+
+    private Respuesta handleToggleSeat(ClientRequest request) {
+        ReservationResult result = reservationManager.toggleSeat(
+                request.getString("username"),
+                request.getString("zoneName"),
+                request.getString("seatId")
+        );
+        return buildReservationResponse(result);
     }
 
     @SuppressWarnings("unchecked")

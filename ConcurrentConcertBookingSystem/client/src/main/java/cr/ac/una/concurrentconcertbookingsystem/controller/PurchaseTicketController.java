@@ -3,6 +3,9 @@ package cr.ac.una.concurrentconcertbookingsystem.controller;
 import cr.ac.una.concurrentconcertbookingsystem.model.PurchaseTicketData;
 import cr.ac.una.concurrentconcertbookingsystem.util.AppContext;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.time.format.DateTimeFormatter;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -55,9 +58,7 @@ public class PurchaseTicketController extends Controller implements Initializabl
         motivationalLabel.setText(ticketData.getMotivationalMessage());
         nameValueLabel.setText(defaultValue(ticketData.getUsername()));
         zoneValueLabel.setText(defaultValue(ticketData.getZoneName()));
-        seatsValueLabel.setText(ticketData.getSeats().isEmpty()
-                ? "Sin asientos registrados"
-                : ticketData.getSeats().stream().collect(Collectors.joining(", ")));
+        seatsValueLabel.setText(formatSeats(ticketData));
 
         if (ticketData.getPurchasedAt() != null) {
             dateValueLabel.setText(ticketData.getPurchasedAt().format(DATE_FORMAT));
@@ -85,5 +86,25 @@ public class PurchaseTicketController extends Controller implements Initializabl
 
     private String defaultValue(String value) {
         return value == null || value.isBlank() ? "No disponible" : value;
+    }
+
+    private String formatSeats(PurchaseTicketData ticketData) {
+        Map<String, List<String>> seatsByZone = ticketData.getSeatsByZone();
+        if (!seatsByZone.isEmpty()) {
+            List<String> segments = new ArrayList<>();
+            for (Map.Entry<String, List<String>> entry : seatsByZone.entrySet()) {
+                if (entry.getValue() == null || entry.getValue().isEmpty()) {
+                    continue;
+                }
+                segments.add(entry.getKey() + ": " + String.join(", ", entry.getValue()));
+            }
+            if (!segments.isEmpty()) {
+                return String.join(" | ", segments);
+            }
+        }
+
+        return ticketData.getSeats().isEmpty()
+                ? "Sin asientos registrados"
+                : ticketData.getSeats().stream().collect(Collectors.joining(", "));
     }
 }
