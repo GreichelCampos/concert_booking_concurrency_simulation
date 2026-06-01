@@ -6,7 +6,6 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -14,76 +13,101 @@
 <AnchorPane id="AnchorPane" minHeight="720.0" minWidth="900.0" prefHeight="720.0" prefWidth="1080.0" stylesheets="@Style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cr.ac.una.concurrentconcertbookingsystem.controller.ReservationController">
 
     <children>
-        <VBox fillWidth="true" spacing="20.0" styleClass="content-area" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <VBox fillWidth="true" spacing="22.0" styleClass="content-area reservation-screen" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
 
             <padding>
-                <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
+                <Insets bottom="26.0" left="28.0" right="28.0" top="26.0" />
             </padding>
 
             <children>
-                <VBox spacing="6.0">
+                <VBox spacing="8.0" styleClass="reservation-header">
                     <children>
-                        <Label styleClass="content-title" text="Gestion de Reservas" />
-                        <Label styleClass="content-subtitle" text="Selecciona asientos por zonas con bloqueo inmediato y sincronizacion visual." />
+                        <Label styleClass="reservation-eyebrow" text="Panel de operacion" />
+                        <Label styleClass="content-title reservation-title" text="Gestion de Reservas" />
+                        <Label styleClass="content-subtitle reservation-subtitle" text="Controla la reserva activa, supervisa el tiempo restante y gestiona la seleccion de asientos desde una interfaz centralizada." wrapText="true" />
                     </children>
                 </VBox>
 
-                <VBox maxWidth="Infinity" spacing="20.0" styleClass="content-card" VBox.vgrow="ALWAYS">
+                <VBox maxWidth="Infinity" spacing="20.0" styleClass="content-card reservation-shell" VBox.vgrow="ALWAYS">
                     <children>
-
-                        <HBox spacing="20.0">
+                        <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="reservation-topbar">
                             <children>
-                                <Label fx:id="userLabel" styleClass="card-description" text="Usuario: Massiel" />
+                                <VBox spacing="4.0" styleClass="reservation-pill reservation-user-pill">
+                                    <children>
+                                        <Label styleClass="reservation-pill-title" text="Usuario conectado" />
+                                        <Label fx:id="userLabel" styleClass="reservation-pill-value" text="Usuario: Massiel" />
+                                    </children>
+                                </VBox>
+
                                 <Region HBox.hgrow="ALWAYS" />
-                                <Label fx:id="eventStatusLabel" styleClass="status-label" text="Evento: ACTIVO" />
+
+                                <VBox spacing="4.0" styleClass="reservation-pill reservation-event-pill">
+                                    <children>
+                                        <Label styleClass="reservation-pill-title" text="Estado del evento" />
+                                        <Label fx:id="eventStatusLabel" styleClass="reservation-pill-value reservation-event-value" text="Evento: ACTIVO" />
+                                    </children>
+                                </VBox>
                             </children>
                         </HBox>
 
-                        <Separator />
-
-                        <VBox spacing="8.0">
+                        <HBox spacing="18.0" VBox.vgrow="ALWAYS">
                             <children>
-                                <Label styleClass="card-title" text="Zonas incluidas" />
-                                <Label fx:id="zonesSummaryLabel" styleClass="card-description" text="Sin zonas seleccionadas" wrapText="true" />
+                                <VBox spacing="18.0" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <VBox spacing="10.0" styleClass="reservation-summary-card reservation-summary-card-strong">
+                                            <children>
+                                                <Label styleClass="reservation-summary-title" text="Estado de la reserva" />
+                                                <Label fx:id="reservationStatusLabel" styleClass="reservation-summary-value reservation-status-value" text="Sin reserva activa" wrapText="true" />
+                                                <Label fx:id="reservationCountdownLabel" styleClass="reservation-summary-caption reservation-timer-value" text="Tiempo restante: --:--" wrapText="true" />
+                                            </children>
+                                        </VBox>
+
+                                        <VBox spacing="10.0" styleClass="reservation-section" VBox.vgrow="ALWAYS">
+                                            <children>
+                                                <Label styleClass="card-title reservation-section-title" text="Detalle de asientos" />
+                                                <Label styleClass="reservation-field-label" text="Seleccion actual" />
+                                                <TextField fx:id="selectedSeatsField" editable="false" maxWidth="1.7976931348623157E308" promptText="No hay asientos seleccionados" styleClass="reservation-readonly-field" />
+                                                <Label styleClass="reservation-helper-text" text="Los asientos se agregan o liberan desde la ventana de seleccion, y el servidor valida cada operacion en tiempo real." wrapText="true" />
+                                            </children>
+                                        </VBox>
+
+                                        <VBox spacing="10.0" styleClass="reservation-message-box">
+                                            <children>
+                                                <Label styleClass="reservation-message-title" text="Mensaje del sistema" />
+                                                <Label fx:id="systemMessageLabel" maxWidth="1.7976931348623157E308" styleClass="reservation-message-text" text="Listo." wrapText="true" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+
+                                <VBox prefWidth="310.0" spacing="18.0">
+                                    <children>
+                                        <VBox spacing="10.0" styleClass="reservation-summary-card">
+                                            <children>
+                                                <Label styleClass="reservation-summary-title" text="Zonas incluidas" />
+                                                <Label fx:id="zonesSummaryLabel" styleClass="reservation-summary-value reservation-summary-value-compact" text="Sin zonas seleccionadas" wrapText="true" />
+                                                <Label styleClass="reservation-summary-caption" text="Visualiza las zonas comprometidas en la reserva temporal actual." wrapText="true" />
+                                            </children>
+                                        </VBox>
+
+                                        <VBox spacing="14.0" styleClass="reservation-action-panel">
+                                            <children>
+                                                <Label styleClass="reservation-action-title" text="Acciones" />
+                                                <Label styleClass="reservation-action-caption" text="Selecciona la operacion que deseas realizar sobre la reserva actual." wrapText="true" />
+
+                                                <Button fx:id="selectSeatsButton" maxWidth="1.7976931348623157E308" onAction="#handleSelectSeats" prefHeight="46.0" styleClass="reservation-primary-button" text="Gestionar asientos" />
+
+                                                <Separator />
+
+                                                <Button fx:id="buyButton" maxWidth="1.7976931348623157E308" onAction="#handleBuy" prefHeight="42.0" styleClass="reservation-secondary-button" text="Confirmar compra" />
+
+                                                <Button fx:id="cancelReservationButton" maxWidth="1.7976931348623157E308" onAction="#handleCancelReservation" prefHeight="42.0" styleClass="reservation-danger-button" text="Cancelar reserva" />
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
                             </children>
-                        </VBox>
-
-                        <VBox spacing="8.0">
-                            <children>
-                                <Label styleClass="card-title" text="Asientos de la reserva" />
-                                <TextField fx:id="selectedSeatsField" editable="false" maxWidth="1.7976931348623157E308" promptText="No hay asientos seleccionados" />
-                            </children>
-                        </VBox>
-
-                        <VBox spacing="8.0">
-                            <children>
-                                <Label styleClass="card-title" text="Estado de la reserva" />
-                                <Label fx:id="reservationStatusLabel" styleClass="status-label" text="Sin reserva activa" />
-                                <Label fx:id="reservationCountdownLabel" styleClass="card-description" text="Tiempo restante: --:--" wrapText="true" />
-                            </children>
-                        </VBox>
-
-                        <FlowPane hgap="15.0" maxWidth="Infinity" prefWrapLength="820.0" vgap="15.0">
-                            <children>
-                                <Button fx:id="selectSeatsButton" maxWidth="Infinity" onAction="#handleSelectSeats" prefWidth="190.0" styleClass="hero-button" text="Gestionar asientos" />
-
-                                <Button fx:id="buyButton" maxWidth="Infinity" onAction="#handleBuy" prefWidth="120.0" styleClass="hero-button" text="Comprar" />
-
-                                <Button fx:id="cancelReservationButton" maxWidth="Infinity" onAction="#handleCancelReservation" prefWidth="180.0" styleClass="hero-button" text="Cancelar reserva" />
-                            </children>
-                        </FlowPane>
-
-                        <HBox maxWidth="Infinity" />
-
-                        <Separator />
-
-                        <VBox spacing="8.0" VBox.vgrow="ALWAYS">
-                            <children>
-                                <Label styleClass="card-title" text="Mensaje del sistema" />
-                                <Label fx:id="systemMessageLabel" maxWidth="1.7976931348623157E308" styleClass="card-description" text="Listo." wrapText="true" />
-                            </children>
-                        </VBox>
-
+                        </HBox>
                     </children>
                 </VBox>
             </children>

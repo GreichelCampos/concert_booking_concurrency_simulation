@@ -739,3 +739,284 @@
     -fx-min-width: 28px;
     -fx-alignment: center;
 }
+
+.reservation-screen {
+    -fx-background-color:
+        radial-gradient(center 100% 0%, radius 42%, rgba(255, 220, 229, 0.16), transparent 58%),
+        radial-gradient(center 0% 100%, radius 46%, rgba(214, 194, 255, 0.14), transparent 60%),
+        linear-gradient(to bottom right, #fffaf8, #f8f2ff);
+}
+
+.reservation-header {
+    -fx-padding: 2px 0 4px 0;
+}
+
+.reservation-eyebrow {
+    -fx-background-color: linear-gradient(to right, rgba(255, 214, 224, 0.78), rgba(220, 198, 255, 0.74));
+    -fx-background-radius: 999px;
+    -fx-padding: 6px 12px 6px 12px;
+    -fx-text-fill: #855a8f;
+    -fx-font-size: 11px;
+    -fx-font-weight: 900;
+    -fx-max-width: 140px;
+    -fx-alignment: center;
+}
+
+.reservation-title {
+    -fx-text-fill: #5f4378;
+}
+
+.reservation-subtitle {
+    -fx-text-fill: #8a7798;
+    -fx-font-size: 14px;
+}
+
+.reservation-shell {
+    -fx-background-color:
+        radial-gradient(center 100% 0%, radius 64%, rgba(255, 214, 224, 0.12), transparent 68%),
+        radial-gradient(center 0% 100%, radius 50%, rgba(214, 198, 255, 0.10), transparent 64%),
+        linear-gradient(to bottom right, rgba(255, 252, 250, 0.98), rgba(250, 244, 255, 0.98));
+    -fx-background-radius: 28px;
+    -fx-border-radius: 28px;
+    -fx-border-color: rgba(241, 223, 244, 0.98);
+    -fx-border-width: 1px;
+    -fx-padding: 24px;
+    -fx-effect: dropshadow(gaussian, rgba(67, 87, 139, 0.12), 26, 0.18, 0, 8);
+}
+
+.reservation-topbar {
+    -fx-background-color: linear-gradient(to right, rgba(255, 251, 249, 0.98), rgba(249, 243, 255, 0.98));
+    -fx-background-radius: 22px;
+    -fx-border-radius: 22px;
+    -fx-border-color: rgba(236, 220, 242, 0.95);
+    -fx-border-width: 1px;
+    -fx-padding: 14px 16px 14px 16px;
+}
+
+.reservation-pill {
+    -fx-background-color: rgba(255, 253, 251, 0.82);
+    -fx-background-radius: 16px;
+    -fx-padding: 10px 14px 10px 14px;
+}
+
+.reservation-user-pill {
+    -fx-border-color: rgba(232, 214, 238, 0.95);
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+}
+
+.reservation-event-pill {
+    -fx-background-color: linear-gradient(to right, rgba(255, 236, 241, 0.98), rgba(247, 236, 255, 0.98));
+    -fx-border-color: rgba(230, 198, 237, 0.95);
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
+}
+
+.reservation-pill-title {
+    -fx-text-fill: #8b7899;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+}
+
+.reservation-pill-value {
+    -fx-text-fill: #5f4a70;
+    -fx-font-size: 16px;
+    -fx-font-weight: 900;
+}
+
+.reservation-event-value {
+    -fx-text-fill: #b06abf;
+}
+
+.reservation-summary-card {
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 253, 251, 0.98), rgba(251, 246, 255, 0.98));
+    -fx-background-radius: 22px;
+    -fx-border-radius: 22px;
+    -fx-border-color: rgba(236, 222, 242, 0.98);
+    -fx-border-width: 1px;
+    -fx-padding: 18px;
+}
+
+.reservation-summary-card-strong {
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 247, 250, 0.98), rgba(245, 238, 255, 0.98));
+    -fx-border-color: rgba(228, 206, 239, 0.98);
+}
+
+.reservation-summary-title {
+    -fx-text-fill: #8e7799;
+    -fx-font-size: 12px;
+    -fx-font-weight: 900;
+}
+
+.reservation-summary-value {
+    -fx-text-fill: #5f4378;
+    -fx-font-size: 20px;
+    -fx-font-weight: 900;
+}
+
+.reservation-summary-value-compact {
+    -fx-font-size: 17px;
+    -fx-line-spacing: 2px;
+}
+
+.reservation-status-value {
+    -fx-text-fill: #7a558e;
+}
+
+.reservation-summary-caption {
+    -fx-text-fill: #8d7b9b;
+    -fx-font-size: 12.5px;
+}
+
+.reservation-timer-value {
+    -fx-font-weight: 800;
+    -fx-text-fill: #7f6892;
+}
+
+.reservation-section {
+    -fx-background-color: rgba(255, 250, 248, 0.86);
+    -fx-background-radius: 22px;
+    -fx-padding: 18px;
+    -fx-border-color: rgba(237, 223, 241, 0.96);
+    -fx-border-radius: 22px;
+    -fx-border-width: 1px;
+}
+
+.reservation-section-title {
+    -fx-text-fill: #654b7d;
+    -fx-font-size: 18px;
+}
+
+.reservation-field-label {
+    -fx-text-fill: #8b7696;
+    -fx-font-size: 12px;
+    -fx-font-weight: 900;
+}
+
+.reservation-readonly-field {
+    -fx-background-color: rgba(255, 250, 248, 0.98);
+    -fx-border-color: #e8cfe0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 14px;
+    -fx-background-radius: 14px;
+    -fx-padding: 10px 14px 10px 14px;
+    -fx-prompt-text-fill: #b09dbf;
+    -fx-text-fill: #5d496b;
+    -fx-font-size: 13px;
+}
+
+.reservation-helper-text {
+    -fx-text-fill: #8c7a9b;
+    -fx-font-size: 12px;
+}
+
+.reservation-primary-button,
+.reservation-secondary-button,
+.reservation-danger-button {
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-padding: 10px 18px 10px 18px;
+    -fx-cursor: hand;
+}
+
+.reservation-primary-button {
+    -fx-background-color: linear-gradient(to right, #eea9bf, #c8a8f5);
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(186, 133, 203, 0.24), 16, 0.16, 0, 4);
+    -fx-border-color: transparent;
+}
+
+.reservation-primary-button:hover {
+    -fx-background-color: linear-gradient(to right, #e79cb4, #bf9cf0);
+}
+
+.reservation-primary-button:pressed {
+    -fx-background-color: linear-gradient(to right, #db8fab, #af8ce4);
+}
+
+.reservation-secondary-button {
+    -fx-background-color: linear-gradient(to right, rgba(255, 226, 234, 0.96), rgba(226, 205, 255, 0.96));
+    -fx-text-fill: #6d4f82;
+    -fx-effect: dropshadow(gaussian, rgba(186, 133, 203, 0.18), 14, 0.14, 0, 4);
+    -fx-border-color: rgba(228, 206, 239, 0.98);
+    -fx-border-width: 1px;
+}
+
+.reservation-secondary-button:hover {
+    -fx-background-color: linear-gradient(to right, rgba(247, 214, 224, 0.98), rgba(218, 191, 255, 0.98));
+}
+
+.reservation-secondary-button:pressed {
+    -fx-background-color: linear-gradient(to right, rgba(238, 197, 209, 0.98), rgba(203, 177, 241, 0.98));
+}
+
+.reservation-danger-button {
+    -fx-background-color: rgba(255, 248, 246, 0.68);
+    -fx-text-fill: #8a5b88;
+    -fx-border-color: rgba(218, 196, 235, 0.95);
+    -fx-border-width: 1.2px;
+    -fx-effect: none;
+}
+
+.reservation-danger-button:hover {
+    -fx-background-color: rgba(255, 244, 248, 0.88);
+}
+
+.reservation-danger-button:pressed {
+    -fx-background-color: rgba(246, 232, 244, 0.94);
+}
+
+.reservation-primary-button:disabled,
+.reservation-secondary-button:disabled,
+.reservation-danger-button:disabled {
+    -fx-background-color: linear-gradient(to right, rgba(243, 237, 244, 0.96), rgba(238, 232, 244, 0.96));
+    -fx-text-fill: #b9acc4;
+    -fx-border-color: rgba(226, 217, 232, 0.96);
+    -fx-border-width: 1px;
+    -fx-effect: none;
+    -fx-opacity: 1;
+}
+
+.reservation-action-panel {
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 252, 250, 0.98), rgba(249, 243, 255, 0.98));
+    -fx-background-radius: 22px;
+    -fx-border-radius: 22px;
+    -fx-border-color: rgba(236, 222, 242, 0.98);
+    -fx-border-width: 1px;
+    -fx-padding: 18px;
+}
+
+.reservation-action-title {
+    -fx-text-fill: #654b7d;
+    -fx-font-size: 17px;
+    -fx-font-weight: 900;
+}
+
+.reservation-action-caption {
+    -fx-text-fill: #8d7b9b;
+    -fx-font-size: 12px;
+    -fx-line-spacing: 2px;
+}
+
+.reservation-message-box {
+    -fx-background-color: linear-gradient(to right, rgba(255, 250, 248, 0.98), rgba(249, 243, 255, 0.98));
+    -fx-background-radius: 22px;
+    -fx-border-radius: 22px;
+    -fx-border-color: rgba(236, 222, 242, 0.98);
+    -fx-border-width: 1px;
+    -fx-padding: 18px;
+}
+
+.reservation-message-title {
+    -fx-text-fill: #654b7d;
+    -fx-font-size: 16px;
+    -fx-font-weight: 900;
+}
+
+.reservation-message-text {
+    -fx-text-fill: #8c7a9b;
+    -fx-font-size: 13px;
+    -fx-line-spacing: 2px;
+}

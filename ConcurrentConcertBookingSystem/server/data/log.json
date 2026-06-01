@@ -33,5 +33,180 @@
     "date": "31/05/2026",
     "time": "20:31:22",
     "action": "Reserva temporal vaciada por el cliente: usuario\u003dMassi, reserva\u003dRES-1780281038575-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:48:57",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:49:48",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA1, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:49:50",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA2, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:49:51",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA3, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:49:58",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA8, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:49:59",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA8, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:50:01",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA3, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:50:02",
+    "action": "Asiento liberado de reserva temporal: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA2, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:50:03",
+    "action": "Reserva temporal vaciada por el cliente: usuario\u003dMassi, reserva\u003dRES-1780282188758-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:52:52",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:55:12",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "20:59:49",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:01:02",
+    "action": "Intento fallido de inicio de sesión para el usuario Greichel."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:01:06",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:02:16",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dGreichel, zona\u003dGeneral, asiento\u003dA1, reserva\u003dRES-1780282936423-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:02:17",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dGreichel, zona\u003dGeneral, asiento\u003dA2, reserva\u003dRES-1780282936423-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:02:23",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dGreichel, zona\u003dGeneral, asiento\u003dA3, reserva\u003dRES-1780282936423-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:02:24",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dGreichel, zona\u003dGeneral, asiento\u003dA4, reserva\u003dRES-1780282936423-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:02:30",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dA8, reserva\u003dRES-1780282950996-3."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:02:37",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dGreichel, zona\u003dVIP, asiento\u003dB10, reserva\u003dRES-1780282936423-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:03:08",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dA6, reserva\u003dRES-1780282950996-3."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:03:16",
+    "action": "Compra confirmada: usuario\u003dMassi, zonas\u003d{Preferencial\u003d[A8, A6]}, reserva\u003dRES-1780282950996-3."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:04:37",
+    "action": "Reserva expirada: usuario\u003dGreichel, zonas\u003d{General\u003d[A1, A2, A3, A4], VIP\u003d[B10]}, reserva\u003dRES-1780282936423-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:05:57",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:06:19",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dA1, reserva\u003dRES-1780283179265-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:06:22",
+    "action": "Reserva temporal vaciada por el cliente: usuario\u003dMassi, reserva\u003dRES-1780283179265-1."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:06:45",
+    "action": "Intento fallido de inicio de sesión para el usuario Greichel."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:06:48",
+    "action": "El usuario Greichel ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:07:08",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dPreferencial, asiento\u003dA1, reserva\u003dRES-1780283228598-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:08:08",
+    "action": "Reserva cancelada: usuario\u003dMassi, zonas\u003d{Preferencial\u003d[A1]}, reserva\u003dRES-1780283228598-2."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:08:12",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA4, reserva\u003dRES-1780283292433-3."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:08:20",
+    "action": "Reserva cancelada: usuario\u003dMassi, zonas\u003d{General\u003d[A4]}, reserva\u003dRES-1780283292433-3."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:09:37",
+    "action": "El usuario Massi ingresó al sistema."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:09:59",
+    "action": "Asiento bloqueado temporalmente: usuario\u003dMassi, zona\u003dGeneral, asiento\u003dA1, reserva\u003dRES-1780283399892-4."
+  },
+  {
+    "date": "31/05/2026",
+    "time": "21:10:06",
+    "action": "Reserva cancelada: usuario\u003dMassi, zonas\u003d{General\u003d[A1]}, reserva\u003dRES-1780283399892-4."
   }
 ]

@@ -92,7 +92,7 @@
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
                                                 style="-fx-background-color: #c6dafc; -fx-background-radius: 10;" />
-                                        <Label text="Seleccionado por mi cliente" styleClass="card-description" />
+                                        <Label text="Seleccionado" styleClass="card-description" />
                                     </children>
                                 </HBox>
 
@@ -101,8 +101,8 @@
                                         <Button disable="true"
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
-                                                style="-fx-background-color: #d6d9df; -fx-background-radius: 10;" />
-                                        <Label text="Bloqueado por otro cliente" styleClass="card-description" />
+                                                style="-fx-background-color: #f0d6cf; -fx-background-radius: 10; -fx-border-color: #ddb0ac; -fx-border-radius: 10;" />
+                                        <Label text="Reservado" styleClass="card-description" />
                                     </children>
                                 </HBox>
 
@@ -111,7 +111,7 @@
                                         <Button disable="true"
                                                 prefWidth="32.0"
                                                 prefHeight="32.0"
-                                                style="-fx-background-color: #d7d2dc; -fx-background-radius: 10;" />
+                                                style="-fx-background-color: #bcaec8; -fx-background-radius: 10; -fx-border-color: #8c7aa0; -fx-border-radius: 10;" />
                                         <Label text="Vendido" styleClass="card-description" />
                                     </children>
                                 </HBox>
@@ -120,12 +120,6 @@
 
                         <HBox spacing="15.0">
                             <children>
-                                <Button fx:id="refreshButton"
-                                        onAction="#handleRefresh"
-                                        prefWidth="140.0"
-                                        text="Refrescar"
-                                        styleClass="hero-button" />
-
                                 <Button fx:id="closeButton"
                                         onAction="#handleClose"
                                         prefWidth="120.0"

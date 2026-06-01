@@ -46,8 +46,6 @@ public class SeatSelectionController extends Controller implements Initializable
     @FXML
     private GridPane seatGrid;
     @FXML
-    private Button refreshButton;
-    @FXML
     private Button closeButton;
     @FXML
     private HBox zoneSelectorContainer;
@@ -62,6 +60,8 @@ public class SeatSelectionController extends Controller implements Initializable
     private boolean pollingRefreshInFlight;
     private boolean toggleInProgress;
     private boolean compactLayout;
+    private String lastZoneSelectorSignature = "";
+    private String lastRenderedZoneSignature = "";
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -84,16 +84,10 @@ public class SeatSelectionController extends Controller implements Initializable
 
         if (currentUsername == null) {
             zoneLabel.setText("No hay un usuario activo.");
-            refreshButton.setDisable(true);
             seatGrid.getChildren().clear();
             return;
         }
 
-        refreshFromServer(false);
-    }
-
-    @FXML
-    private void handleRefresh(ActionEvent event) {
         refreshFromServer(false);
     }
 
@@ -113,7 +107,6 @@ public class SeatSelectionController extends Controller implements Initializable
         }
 
         pollingRefreshInFlight = true;
-        refreshButton.setDisable(true);
 
         if (!backgroundRefresh) {
             selectionMessageLabel.setText("Actualizando estado desde el servidor...");
@@ -125,7 +118,6 @@ public class SeatSelectionController extends Controller implements Initializable
                     pollingRefreshInFlight = false;
 
                     if (throwable != null || state == null) {
-                        refreshButton.setDisable(false);
                         if (!backgroundRefresh) {
                             selectionMessageLabel.setText("No fue posible consultar el estado del servidor.");
                         }
@@ -153,8 +145,18 @@ public class SeatSelectionController extends Controller implements Initializable
             selectedZoneName = resolvePreferredZone();
         }
 
-        rebuildZoneSelector();
-        renderCurrentZone();
+        String zoneSelectorSignature = buildZoneSelectorSignature();
+        if (!zoneSelectorSignature.equals(lastZoneSelectorSignature)) {
+            rebuildZoneSelector();
+            lastZoneSelectorSignature = zoneSelectorSignature;
+        }
+
+        String currentZoneSignature = buildCurrentZoneSignature();
+        if (!currentZoneSignature.equals(lastRenderedZoneSignature)) {
+            renderCurrentZone();
+            lastRenderedZoneSignature = currentZoneSignature;
+        }
+
         updateSelectedCount();
         restoreSelectionMessage();
         updateZoneSelectorState();
@@ -172,6 +174,8 @@ public class SeatSelectionController extends Controller implements Initializable
                     activeReservation != null && !activeReservation.getSeatsForZone(zone.getName()).isEmpty()));
             zoneButton.setOnAction(event -> {
                 selectedZoneName = zone.getName();
+                lastZoneSelectorSignature = "";
+                lastRenderedZoneSignature = "";
                 rebuildZoneSelector();
                 renderCurrentZone();
                 restoreSelectionMessage();
@@ -258,9 +262,7 @@ public class SeatSelectionController extends Controller implements Initializable
         }
 
         toggleInProgress = true;
-        refreshButton.setDisable(true);
         selectionMessageLabel.setText("Procesando " + zoneName + " - " + seatId + "...");
-        renderCurrentZone();
         updateZoneSelectorState();
 
         CompletableFuture
@@ -296,7 +298,8 @@ public class SeatSelectionController extends Controller implements Initializable
 
     private void updateZoneSelectorState() {
         boolean disableActions = currentUsername == null || pollingRefreshInFlight || toggleInProgress;
-        refreshButton.setDisable(currentUsername == null || pollingRefreshInFlight);
+        closeButton.setDisable(toggleInProgress);
+        seatGrid.setDisable(disableActions);
 
         for (javafx.scene.Node node : zoneSelectorContainer.getChildren()) {
             node.setDisable(disableActions);
@@ -385,12 +388,12 @@ public class SeatSelectionController extends Controller implements Initializable
 
     private String translateSeatStatus(SeatStatus status, boolean selectedByMe) {
         if (selectedByMe) {
-            return "Seleccionado por mi cliente";
+            return "Seleccionado";
         }
 
         return switch (status) {
             case AVAILABLE -> "Disponible";
-            case RESERVED -> "Bloqueado temporalmente por otro cliente";
+            case RESERVED -> "Reservado";
             case SOLD -> "Vendido";
         };
     }
@@ -434,6 +437,8 @@ public class SeatSelectionController extends Controller implements Initializable
         }
         pollingRefreshInFlight = false;
         toggleInProgress = false;
+        lastZoneSelectorSignature = "";
+        lastRenderedZoneSignature = "";
     }
 
     private String currentUser() {
@@ -471,27 +476,74 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private String getReservedByOtherSeatStyle() {
-        return "-fx-background-color: #d6d9df;"
-                + "-fx-text-fill: #59606d;"
+        return "-fx-background-color: #f0d6cf;"
+                + "-fx-text-fill: #7a5b63;"
                 + "-fx-font-size: 11px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
-                + "-fx-border-color: #a8afb9;"
+                + "-fx-border-color: #ddb0ac;"
                 + "-fx-border-width: 1;"
                 + "-fx-padding: 2 4 2 4;";
     }
 
     private String getSoldSeatStyle() {
-        return "-fx-background-color: #d7d2dc;"
-                + "-fx-text-fill: #5d4b6d;"
+        return "-fx-background-color: #bcaec8;"
+                + "-fx-text-fill: #4f3f60;"
                 + "-fx-font-size: 11px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
-                + "-fx-border-color: #c3bbc9;"
+                + "-fx-border-color: #8c7aa0;"
                 + "-fx-border-width: 1;"
                 + "-fx-padding: 2 4 2 4;";
+    }
+
+    private String buildZoneSelectorSignature() {
+        StringBuilder builder = new StringBuilder();
+        builder.append(selectedZoneName == null ? "" : selectedZoneName).append('|');
+
+        for (Zone zone : zonesSnapshot) {
+            int selectedInZone = activeReservation == null ? 0 : activeReservation.getSeatsForZone(zone.getName()).size();
+            builder.append(zone.getName())
+                    .append(':')
+                    .append(zone.getAvailableSeats())
+                    .append(':')
+                    .append(selectedInZone)
+                    .append(';');
+        }
+        return builder.toString();
+    }
+
+    private String buildCurrentZoneSignature() {
+        Zone currentZone = resolveZoneSnapshot(selectedZoneName);
+        if (currentZone == null || currentZone.getSeatMatrix() == null) {
+            return "NO_ZONE";
+        }
+
+        StringBuilder builder = new StringBuilder(currentZone.getName()).append('|');
+        List<String> selectedSeats = activeReservation == null
+                ? List.of()
+                : activeReservation.getSeatsForZone(currentZone.getName());
+        builder.append(String.join(",", selectedSeats)).append('|');
+
+        for (Seat[] row : currentZone.getSeatMatrix()) {
+            if (row == null) {
+                continue;
+            }
+            for (Seat seat : row) {
+                if (seat == null) {
+                    continue;
+                }
+                builder.append(seat.getSeatId())
+                        .append(':')
+                        .append(seat.getStatus())
+                        .append(':')
+                        .append(seat.getReservationId() == null ? "-" : seat.getReservationId())
+                        .append(';');
+            }
+        }
+        return builder.toString();
     }
 
     private record SelectionState(List<Zone> zones, Reservation activeReservation) {

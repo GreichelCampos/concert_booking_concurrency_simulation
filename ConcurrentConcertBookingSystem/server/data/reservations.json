@@ -9,5 +9,124 @@
     "createdAt": "2026-06-01T02:30:38.577276100Z",
     "expiresAt": "2026-06-01T02:31:22.842344500Z",
     "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780282188758-1",
+    "username": "Massi",
+    "zoneName": null,
+    "seats": [],
+    "seatsByZone": {},
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T02:49:48.768976100Z",
+    "expiresAt": "2026-06-01T02:50:03.665893400Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780282936423-2",
+    "username": "Greichel",
+    "zoneName": "General, VIP",
+    "seats": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "B10"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "VIP": [
+        "B10"
+      ]
+    },
+    "status": "EXPIRED",
+    "createdAt": "2026-06-01T03:02:16.423786100Z",
+    "expiresAt": "2026-06-01T03:04:37.708048Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780282950996-3",
+    "username": "Massi",
+    "zoneName": "Preferencial",
+    "seats": [
+      "A8",
+      "A6"
+    ],
+    "seatsByZone": {
+      "Preferencial": [
+        "A8",
+        "A6"
+      ]
+    },
+    "status": "PURCHASED",
+    "createdAt": "2026-06-01T03:02:30.996409Z",
+    "expiresAt": "2026-06-01T03:05:08.120744800Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780283179265-1",
+    "username": "Massi",
+    "zoneName": null,
+    "seats": [],
+    "seatsByZone": {},
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T03:06:19.268474100Z",
+    "expiresAt": "2026-06-01T03:06:22.260515Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780283228598-2",
+    "username": "Massi",
+    "zoneName": "Preferencial",
+    "seats": [
+      "A1"
+    ],
+    "seatsByZone": {
+      "Preferencial": [
+        "A1"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T03:07:08.598466500Z",
+    "expiresAt": "2026-06-01T03:08:08.650590400Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780283292433-3",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "A4"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A4"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T03:08:12.433840300Z",
+    "expiresAt": "2026-06-01T03:08:20.739994900Z",
+    "ttlMillis": 120000
+  },
+  {
+    "reservationId": "RES-1780283399892-4",
+    "username": "Massi",
+    "zoneName": "General",
+    "seats": [
+      "A1"
+    ],
+    "seatsByZone": {
+      "General": [
+        "A1"
+      ]
+    },
+    "status": "CANCELLED",
+    "createdAt": "2026-06-01T03:09:59.892512100Z",
+    "expiresAt": "2026-06-01T03:10:06.800739300Z",
+    "ttlMillis": 120000
   }
 ]
