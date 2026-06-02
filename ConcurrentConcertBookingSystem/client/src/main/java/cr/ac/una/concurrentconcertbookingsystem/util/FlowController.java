@@ -324,12 +324,16 @@ public class FlowController {
 
     private void configureMainStage() {
         Rectangle2D visualBounds = Screen.getPrimary().getVisualBounds();
-        mainStage.setMinWidth(1100);
-        mainStage.setMinHeight(720);
-        mainStage.setX(visualBounds.getMinX());
-        mainStage.setY(visualBounds.getMinY());
-        mainStage.setWidth(visualBounds.getWidth());
-        mainStage.setHeight(visualBounds.getHeight());
-        mainStage.setMaximized(true);
+        double initialWidth = Math.min(1280, visualBounds.getWidth());
+        double initialHeight = Math.min(720, visualBounds.getHeight());
+        double minWidth = Math.min(980, visualBounds.getWidth());
+        double minHeight = Math.min(600, visualBounds.getHeight());
+
+        mainStage.setMinWidth(minWidth);
+        mainStage.setMinHeight(minHeight);
+        mainStage.setMaximized(false);
+        mainStage.setWidth(initialWidth);
+        mainStage.setHeight(initialHeight);
+        mainStage.centerOnScreen();
     }
 }
