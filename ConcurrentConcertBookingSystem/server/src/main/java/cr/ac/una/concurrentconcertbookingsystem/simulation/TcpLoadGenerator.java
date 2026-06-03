@@ -1,0 +1,803 @@
+package cr.ac.una.concurrentconcertbookingsystem.simulation;
+
+import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
+import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
+import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
+import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
+import cr.ac.una.concurrentconcertbookingsystem.network.TcpConnectionSettings;
+import cr.ac.una.concurrentconcertbookingsystem.service.AppDataPaths;
+import cr.ac.una.concurrentconcertbookingsystem.service.ReservationResult;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Random;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Generador de carga TCP para la Fase III.
+ * Permite ejecutar muchas transacciones concurrentes reales contra el
+ * servidor, con asientos conflictivos intencionales y reporte detallado.
+ */
+public final class TcpLoadGenerator {
+
+    private static final int DEFAULT_WORKERS = 32;
+    private static final String DEFAULT_ZONE = "ALEATORIA";
+    private static final int DEFAULT_HOT_SEATS = 5;
+    private static final int DEFAULT_CONFLICT_PERCENTAGE = 70;
+    private static final int DEFAULT_FOLLOW_UP_DELAY_MILLIS = 20;
+    private static final int MAX_FOLLOW_UP_DELAY_MILLIS = 80;
+    private static final DateTimeFormatter REPORT_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern(
+            "yyyyMMdd-HHmmss", Locale.ROOT
+    ).withZone(ZoneId.systemDefault());
+
+    private TcpLoadGenerator() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (containsFlag(args, "--help")) {
+            printUsage();
+            return;
+        }
+
+        LoadGeneratorConfig config = args == null || args.length == 0
+                ? promptInteractiveConfig()
+                : parseArgs(args);
+
+        execute(config);
+    }
+
+    public static LoadGeneratorConfig defaultConfig(String host, int port) {
+        return new LoadGeneratorConfig(
+                host,
+                port,
+                100,
+                DEFAULT_WORKERS,
+                DEFAULT_ZONE,
+                DEFAULT_HOT_SEATS,
+                DEFAULT_CONFLICT_PERCENTAGE,
+                FollowUpMode.RANDOM
+        );
+    }
+
+    public static LoadTestReport execute(LoadGeneratorConfig config) throws Exception {
+        return runLoadTest(config);
+    }
+
+    public static String buildConsoleSummary(LoadTestReport report) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("[LOAD-GENERATOR] Inicio de prueba de carga TCP").append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] host=").append(report.config().host())
+                .append(" puerto=").append(report.config().port())
+                .append(" zona=").append(report.config().zoneName())
+                .append(" transacciones=").append(report.config().totalRequests())
+                .append(" workers=").append(report.config().workerThreads())
+                .append(" conflicto%=").append(report.config().conflictPercentage())
+                .append(" asientosConflictivos=").append(report.hotSeats())
+                .append(" modo=").append(report.config().mode().displayName())
+                .append(System.lineSeparator())
+                .append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] Resumen").append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] transacciones=").append(report.config().totalRequests())
+                .append(" solicitudesTcp=").append(report.summary().totalTcpRequests())
+                .append(" workers=").append(report.config().workerThreads())
+                .append(" zona=").append(report.zoneName())
+                .append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] reservasExitosas=").append(report.summary().toggleSuccess())
+                .append(" rechazadas=").append(report.summary().rejected())
+                .append(" reservadas=").append(report.summary().reserved())
+                .append(" canceladas=").append(report.summary().cancelled())
+                .append(" compradas=").append(report.summary().purchased())
+                .append(" errores=").append(report.summary().errors())
+                .append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] totalMilisegundos=").append(report.summary().suiteDurationMillis())
+                .append(" promedioMilisegundos=")
+                .append(String.format(Locale.US, "%.2f", report.summary().avgDurationMillis()))
+                .append(" p50=").append(report.summary().p50())
+                .append(" p95=").append(report.summary().p95())
+                .append(" max=").append(report.summary().max())
+                .append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] Reporte CSV generado en: ").append(report.reportFile().toAbsolutePath());
+        return builder.toString();
+    }
+
+    private static LoadTestReport runLoadTest(LoadGeneratorConfig config) throws Exception {
+        ConcertBookingClient bootstrapClient = new ConcertBookingClient(config.host(), config.port());
+        if (!bootstrapClient.isServerReachable()) {
+            throw new IllegalStateException("No fue posible alcanzar el servidor TCP en "
+                    + config.host() + ":" + config.port() + ".");
+        }
+
+        List<ZonePool> zonePools = resolveZonePools(bootstrapClient, config.zoneName(), config.hotSeatCount());
+        if (zonePools.isEmpty()) {
+            throw new IllegalStateException("No se encontraron zonas disponibles para la prueba de carga.");
+        }
+        List<String> hotSeats = zonePools.stream()
+                .flatMap(zonePool -> zonePool.hotSeats().stream().map(seatId -> zonePool.zoneName() + ":" + seatId))
+                .toList();
+
+        ExecutorService pool = Executors.newFixedThreadPool(config.workerThreads());
+        CountDownLatch readyLatch = new CountDownLatch(Math.min(config.totalRequests(), config.workerThreads()));
+        CountDownLatch startLatch = new CountDownLatch(1);
+        List<Future<TransactionRecord>> futures = new ArrayList<>(config.totalRequests());
+        AtomicInteger sequence = new AtomicInteger(0);
+        long suiteStartNanos = System.nanoTime();
+        Instant suiteStartedAt = Instant.now();
+
+        try {
+            for (int index = 0; index < config.totalRequests(); index++) {
+                futures.add(pool.submit(createTask(config, zonePools, readyLatch, startLatch, sequence)));
+            }
+
+            boolean allReady = readyLatch.await(15, TimeUnit.SECONDS);
+            if (!allReady) {
+                throw new IllegalStateException("No fue posible preparar los workers iniciales del generador a tiempo.");
+            }
+
+            startLatch.countDown();
+
+            List<TransactionRecord> records = new ArrayList<>(config.totalRequests());
+            for (Future<TransactionRecord> future : futures) {
+                records.add(getTaskResult(future));
+            }
+
+            long suiteDurationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - suiteStartNanos);
+            Instant suiteFinishedAt = Instant.now();
+            LoadTestSummary summary = buildSummary(config, records, suiteDurationMillis, resolveSummaryZoneName(config, zonePools));
+            Path reportFile = writeCsvReport(config, records, suiteStartedAt, suiteFinishedAt, suiteDurationMillis);
+            LoadTestReport report = new LoadTestReport(
+                    config,
+                    resolveSummaryZoneName(config, zonePools),
+                    new ArrayList<>(hotSeats),
+                    records,
+                    summary,
+                    suiteStartedAt,
+                    suiteFinishedAt,
+                    reportFile
+            );
+            System.out.println();
+            System.out.println(buildConsoleSummary(report));
+            return report;
+        } finally {
+            pool.shutdownNow();
+            pool.awaitTermination(10, TimeUnit.SECONDS);
+        }
+    }
+
+    private static Callable<TransactionRecord> createTask(LoadGeneratorConfig config,
+            List<ZonePool> zonePools,
+            CountDownLatch readyLatch,
+            CountDownLatch startLatch,
+            AtomicInteger sequence) {
+        return () -> {
+            int transactionNumber = sequence.incrementAndGet();
+            String username = "load-user-" + transactionNumber;
+            ZonePool zonePool = chooseZonePool(zonePools);
+            String seatId = chooseSeat(config, zonePool);
+            boolean hotSeat = zonePool.hotSeats().contains(seatId);
+            FollowUpMode effectiveMode = chooseEffectiveMode(config.mode());
+            ConcertBookingClient client = new ConcertBookingClient(config.host(), config.port());
+            readyLatch.countDown();
+            startLatch.await(15, TimeUnit.SECONDS);
+
+            Instant startedAt = Instant.now();
+            long startedNanos = System.nanoTime();
+            int tcpRequestsExecuted = 0;
+            String reservationId = null;
+            String finalStatus = "FALLIDA";
+            String detailMessage;
+            boolean toggleSuccessful = false;
+            boolean followUpSuccessful = false;
+            String followUpAction = "NINGUNA";
+
+            try {
+                tcpRequestsExecuted++;
+                ReservationResult toggleResult = client.toggleSeat(username, zonePool.zoneName(), seatId);
+                toggleSuccessful = toggleResult.successful();
+                detailMessage = sanitize(toggleResult.message());
+                Reservation reservation = toggleResult.reservation();
+                reservationId = reservation == null ? null : reservation.getReservationId();
+
+                if (!toggleSuccessful || reservationId == null || effectiveMode == FollowUpMode.TOGGLE_ONLY) {
+                    finalStatus = toggleSuccessful ? "RESERVADA" : "RECHAZADA";
+                } else {
+                    sleepSilently(ThreadLocalRandom.current().nextInt(
+                            DEFAULT_FOLLOW_UP_DELAY_MILLIS,
+                            MAX_FOLLOW_UP_DELAY_MILLIS + 1
+                    ));
+
+                    ReservationResult followUpResult;
+                    if (effectiveMode == FollowUpMode.TOGGLE_AND_CANCEL) {
+                        followUpAction = "CANCELAR";
+                        tcpRequestsExecuted++;
+                        followUpResult = client.cancelReservation(reservationId, username);
+                        finalStatus = followUpResult.successful() ? "CANCELADA" : "RESERVADA";
+                    } else {
+                        followUpAction = "COMPRAR";
+                        tcpRequestsExecuted++;
+                        followUpResult = client.confirmPurchase(reservationId, username);
+                        finalStatus = followUpResult.successful() ? "COMPRADA" : "RESERVADA";
+                    }
+
+                    followUpSuccessful = followUpResult.successful();
+                    detailMessage = sanitize(detailMessage + " | " + followUpAction + ": " + followUpResult.message());
+                }
+            } catch (Exception ex) {
+                detailMessage = sanitize("Excepcion durante la transaccion: " + ex.getMessage());
+                finalStatus = "ERROR";
+            }
+
+            long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
+            Instant finishedAt = Instant.now();
+
+            return new TransactionRecord(
+                    transactionNumber,
+                    username,
+                    zonePool.zoneName(),
+                    seatId,
+                    hotSeat,
+                    effectiveMode.displayName(),
+                    startedAt.toString(),
+                    finishedAt.toString(),
+                    durationMillis,
+                    tcpRequestsExecuted,
+                    toggleSuccessful,
+                    followUpAction,
+                    followUpSuccessful,
+                    reservationId,
+                    finalStatus,
+                    detailMessage
+            );
+        };
+    }
+
+    private static TransactionRecord getTaskResult(Future<TransactionRecord> future) throws Exception {
+        try {
+            return future.get(60, TimeUnit.SECONDS);
+        } catch (ExecutionException ex) {
+            Throwable cause = ex.getCause() == null ? ex : ex.getCause();
+            throw new IllegalStateException("Una tarea del generador de carga fallo: " + cause.getMessage(), cause);
+        }
+    }
+
+    private static LoadTestSummary buildSummary(LoadGeneratorConfig config,
+            List<TransactionRecord> records,
+            long suiteDurationMillis,
+            String zoneName) {
+        long toggleSuccess = records.stream().filter(TransactionRecord::toggleSuccessful).count();
+        long rejected = records.stream().filter(record -> "RECHAZADA".equals(record.finalStatus())).count();
+        long purchased = records.stream().filter(record -> "COMPRADA".equals(record.finalStatus())).count();
+        long cancelled = records.stream().filter(record -> "CANCELADA".equals(record.finalStatus())).count();
+        long reserved = records.stream().filter(record -> "RESERVADA".equals(record.finalStatus())).count();
+        long errors = records.stream().filter(record -> "ERROR".equals(record.finalStatus())).count();
+        long totalTcpRequests = records.stream().mapToLong(TransactionRecord::tcpRequestsExecuted).sum();
+        double avgDuration = records.stream()
+                .mapToLong(TransactionRecord::durationMillis)
+                .average()
+                .orElse(0.0);
+
+        List<Long> durations = records.stream()
+                .map(TransactionRecord::durationMillis)
+                .sorted()
+                .toList();
+        return new LoadTestSummary(
+                zoneName,
+                toggleSuccess,
+                rejected,
+                reserved,
+                cancelled,
+                purchased,
+                errors,
+                totalTcpRequests,
+                suiteDurationMillis,
+                avgDuration,
+                percentile(durations, 0.50),
+                percentile(durations, 0.95),
+                durations.isEmpty() ? 0 : durations.get(durations.size() - 1)
+        );
+    }
+
+    private static Path writeCsvReport(LoadGeneratorConfig config,
+            List<TransactionRecord> records,
+            Instant suiteStartedAt,
+            Instant suiteFinishedAt,
+            long suiteDurationMillis) throws IOException {
+        Path reportDirectory = AppDataPaths.dataDirectory().resolve("reports");
+        Files.createDirectories(reportDirectory);
+
+        String fileName = "tcp-load-report-" + REPORT_TIMESTAMP_FORMAT.format(suiteStartedAt) + ".csv";
+        Path reportFile = reportDirectory.resolve(fileName);
+        List<String> lines = new ArrayList<>();
+        lines.add("suite_started_at,suite_finished_at,host,port,zone,total_transactions,worker_threads,conflict_percentage,hot_seat_count,mode,total_suite_millis");
+        lines.add(csvRow(
+                suiteStartedAt.toString(),
+                suiteFinishedAt.toString(),
+                config.host(),
+                String.valueOf(config.port()),
+                config.zoneName(),
+                String.valueOf(config.totalRequests()),
+                String.valueOf(config.workerThreads()),
+                String.valueOf(config.conflictPercentage()),
+                String.valueOf(config.hotSeatCount()),
+                config.mode().displayName(),
+                String.valueOf(suiteDurationMillis)
+        ));
+        lines.add("");
+        lines.add("transaction_number,username,zone,seat_id,hot_seat,mode,started_at,finished_at,duration_millis,tcp_requests_executed,toggle_successful,follow_up_action,follow_up_successful,reservation_id,final_status,detail_message");
+
+        records.stream()
+                .sorted(Comparator.comparingInt(TransactionRecord::transactionNumber))
+                .forEach(record -> lines.add(csvRow(
+                String.valueOf(record.transactionNumber()),
+                record.username(),
+                record.zoneName(),
+                record.seatId(),
+                String.valueOf(record.hotSeat()),
+                record.mode(),
+                record.startedAt(),
+                record.finishedAt(),
+                String.valueOf(record.durationMillis()),
+                String.valueOf(record.tcpRequestsExecuted()),
+                String.valueOf(record.toggleSuccessful()),
+                record.followUpAction(),
+                String.valueOf(record.followUpSuccessful()),
+                nullable(record.reservationId()),
+                record.finalStatus(),
+                record.detailMessage()
+        )));
+
+        Files.write(reportFile, lines, StandardCharsets.UTF_8);
+        return reportFile;
+    }
+
+    private static LoadGeneratorConfig promptInteractiveConfig() throws IOException {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        String host = askString(reader,
+                "Host del servidor [" + TcpConnectionSettings.resolveClientHost() + "]: ",
+                TcpConnectionSettings.resolveClientHost());
+        int port = askInt(reader,
+                "Puerto del servidor [" + TcpConnectionSettings.resolvePort() + "]: ",
+                TcpConnectionSettings.resolvePort(),
+                1);
+        int totalRequests = askInt(reader, "Cantidad de transacciones concurrentes (ej. 100, 200, 500): ", 100, 1);
+        int workers = askInt(reader,
+                "Cantidad de hilos workers [" + recommendedWorkers(totalRequests) + "]: ",
+                recommendedWorkers(totalRequests),
+                1);
+        String zoneName = askString(reader, "Zona objetivo [" + DEFAULT_ZONE + "]: ", DEFAULT_ZONE);
+        int hotSeatCount = askInt(reader,
+                "Cantidad de asientos conflictivos [" + DEFAULT_HOT_SEATS + "]: ",
+                DEFAULT_HOT_SEATS,
+                1);
+        int conflictPercentage = askInt(reader,
+                "Porcentaje de solicitudes conflictivas 0-100 [" + DEFAULT_CONFLICT_PERCENTAGE + "]: ",
+                DEFAULT_CONFLICT_PERCENTAGE,
+                0,
+                100);
+        FollowUpMode mode = askMode(reader);
+
+        return new LoadGeneratorConfig(
+                host,
+                port,
+                totalRequests,
+                workers,
+                zoneName,
+                hotSeatCount,
+                conflictPercentage,
+                mode
+        );
+    }
+
+    private static LoadGeneratorConfig parseArgs(String[] args) {
+        String host = TcpConnectionSettings.resolveClientHost();
+        int port = TcpConnectionSettings.resolvePort();
+        Integer totalRequests = null;
+        Integer workerThreads = null;
+        String zoneName = DEFAULT_ZONE;
+        int hotSeatCount = DEFAULT_HOT_SEATS;
+        int conflictPercentage = DEFAULT_CONFLICT_PERCENTAGE;
+        FollowUpMode mode = FollowUpMode.TOGGLE_AND_CANCEL;
+
+        for (int index = 0; index < args.length; index++) {
+            String arg = args[index];
+            switch (arg) {
+                case "--host":
+                    host = requireValue(args, ++index, arg);
+                    break;
+                case "--port":
+                    port = parsePositiveInt(requireValue(args, ++index, arg), "port");
+                    break;
+                case "--requests":
+                    totalRequests = parsePositiveInt(requireValue(args, ++index, arg), "requests");
+                    break;
+                case "--workers":
+                    workerThreads = parsePositiveInt(requireValue(args, ++index, arg), "workers");
+                    break;
+                case "--zone":
+                    zoneName = requireValue(args, ++index, arg);
+                    break;
+                case "--hot-seats":
+                    hotSeatCount = parsePositiveInt(requireValue(args, ++index, arg), "hot-seats");
+                    break;
+                case "--conflict-percentage":
+                    conflictPercentage = parseRangeInt(requireValue(args, ++index, arg), "conflict-percentage", 0, 100);
+                    break;
+                case "--mode":
+                    mode = FollowUpMode.fromInput(requireValue(args, ++index, arg));
+                    break;
+                default:
+                    throw new IllegalArgumentException("Argumento no reconocido: " + arg);
+            }
+        }
+
+        if (totalRequests == null) {
+            throw new IllegalArgumentException("Debe indicar --requests cuando use argumentos.");
+        }
+
+        return new LoadGeneratorConfig(
+                host,
+                port,
+                totalRequests,
+                workerThreads == null ? recommendedWorkers(totalRequests) : workerThreads,
+                zoneName,
+                hotSeatCount,
+                conflictPercentage,
+                mode
+        );
+    }
+
+    private static String requireValue(String[] args, int index, String flag) {
+        if (index >= args.length) {
+            throw new IllegalArgumentException("Falta el valor para " + flag + ".");
+        }
+        return args[index];
+    }
+
+    private static int askInt(BufferedReader reader, String prompt, int defaultValue, int minValue) throws IOException {
+        while (true) {
+            System.out.print(prompt);
+            String line = reader.readLine();
+            if (line == null || line.isBlank()) {
+                return defaultValue;
+            }
+
+            try {
+                int value = Integer.parseInt(line.trim());
+                if (value < minValue) {
+                    System.out.println("Debe ingresar un valor mayor o igual a " + minValue + ".");
+                    continue;
+                }
+                return value;
+            } catch (NumberFormatException ex) {
+                System.out.println("Valor invalido. Ingrese un numero entero.");
+            }
+        }
+    }
+
+    private static int askInt(BufferedReader reader, String prompt,
+            int defaultValue, int minValue, int maxValue) throws IOException {
+        while (true) {
+            int value = askInt(reader, prompt, defaultValue, minValue);
+            if (value > maxValue) {
+                System.out.println("Debe ingresar un valor entre " + minValue + " y " + maxValue + ".");
+                continue;
+            }
+            return value;
+        }
+    }
+
+    private static String askString(BufferedReader reader, String prompt, String defaultValue) throws IOException {
+        System.out.print(prompt);
+        String line = reader.readLine();
+        if (line == null || line.isBlank()) {
+            return defaultValue;
+        }
+        return line.trim();
+    }
+
+    private static FollowUpMode askMode(BufferedReader reader) throws IOException {
+        while (true) {
+            System.out.print("Modo [1=solo_reservar, 2=reservar_y_cancelar, 3=reservar_y_comprar] [2]: ");
+            String line = reader.readLine();
+            if (line == null || line.isBlank() || "2".equals(line.trim())) {
+                return FollowUpMode.TOGGLE_AND_CANCEL;
+            }
+            if ("1".equals(line.trim())) {
+                return FollowUpMode.TOGGLE_ONLY;
+            }
+            if ("3".equals(line.trim())) {
+                return FollowUpMode.TOGGLE_AND_PURCHASE;
+            }
+
+            try {
+                return FollowUpMode.fromInput(line.trim());
+            } catch (IllegalArgumentException ex) {
+                System.out.println(ex.getMessage());
+            }
+        }
+    }
+
+    private static int parsePositiveInt(String value, String fieldName) {
+        return parseRangeInt(value, fieldName, 1, Integer.MAX_VALUE);
+    }
+
+    private static int parseRangeInt(String value, String fieldName, int minValue, int maxValue) {
+        try {
+            int parsed = Integer.parseInt(value.trim());
+            if (parsed < minValue || parsed > maxValue) {
+                throw new IllegalArgumentException("El valor de " + fieldName
+                        + " debe estar entre " + minValue + " y " + maxValue + ".");
+            }
+            return parsed;
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("El valor de " + fieldName + " debe ser numerico.", ex);
+        }
+    }
+
+    private static List<String> extractSeatIds(Zone zone) {
+        List<String> seatIds = new ArrayList<>();
+        Seat[][] matrix = zone.getSeatMatrix();
+        if (matrix == null) {
+            return seatIds;
+        }
+
+        for (Seat[] row : matrix) {
+            if (row == null) {
+                continue;
+            }
+            for (Seat seat : row) {
+                if (seat != null) {
+                    seatIds.add(seat.getSeatId());
+                }
+            }
+        }
+        return seatIds;
+    }
+
+    private static List<ZonePool> resolveZonePools(ConcertBookingClient client, String requestedZone, int hotSeatCount) {
+        List<Zone> zones = client.getZones();
+        List<ZonePool> pools = new ArrayList<>();
+
+        for (Zone zone : zones) {
+            if (!DEFAULT_ZONE.equalsIgnoreCase(requestedZone)
+                    && !zone.getName().equalsIgnoreCase(requestedZone)) {
+                continue;
+            }
+
+            List<String> seatIds = extractSeatIds(zone);
+            if (seatIds.isEmpty()) {
+                continue;
+            }
+
+            List<String> hotSeats = new ArrayList<>(seatIds.subList(0, Math.min(hotSeatCount, seatIds.size())));
+            pools.add(new ZonePool(zone.getName(), seatIds, hotSeats));
+        }
+        return pools;
+    }
+
+    private static String resolveSummaryZoneName(LoadGeneratorConfig config, List<ZonePool> zonePools) {
+        return DEFAULT_ZONE.equalsIgnoreCase(config.zoneName())
+                ? "ALEATORIA (" + zonePools.size() + " zonas)"
+                : config.zoneName();
+    }
+
+    private static ZonePool chooseZonePool(List<ZonePool> zonePools) {
+        return zonePools.get(ThreadLocalRandom.current().nextInt(zonePools.size()));
+    }
+
+    private static String chooseSeat(LoadGeneratorConfig config, ZonePool zonePool) {
+        Random random = ThreadLocalRandom.current();
+        boolean conflictPick = !zonePool.hotSeats().isEmpty() && random.nextInt(100) < config.conflictPercentage();
+        List<String> source = conflictPick ? zonePool.hotSeats() : zonePool.allSeatIds();
+        return source.get(random.nextInt(source.size()));
+    }
+
+    private static FollowUpMode chooseEffectiveMode(FollowUpMode mode) {
+        if (mode != FollowUpMode.RANDOM) {
+            return mode;
+        }
+
+        int value = ThreadLocalRandom.current().nextInt(3);
+        return switch (value) {
+            case 0 -> FollowUpMode.TOGGLE_ONLY;
+            case 1 -> FollowUpMode.TOGGLE_AND_CANCEL;
+            default -> FollowUpMode.TOGGLE_AND_PURCHASE;
+        };
+    }
+
+    private static int recommendedWorkers(int totalRequests) {
+        return Math.max(1, Math.min(totalRequests, DEFAULT_WORKERS));
+    }
+
+    private static long percentile(List<Long> sortedDurations, double percentile) {
+        if (sortedDurations == null || sortedDurations.isEmpty()) {
+            return 0L;
+        }
+
+        int index = (int) Math.ceil(percentile * sortedDurations.size()) - 1;
+        index = Math.max(0, Math.min(index, sortedDurations.size() - 1));
+        return sortedDurations.get(index);
+    }
+
+    private static void sleepSilently(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static boolean containsFlag(String[] args, String flag) {
+        if (args == null) {
+            return false;
+        }
+
+        for (String arg : args) {
+            if (flag.equalsIgnoreCase(arg)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String sanitize(String value) {
+        if (value == null || value.isBlank()) {
+            return "-";
+        }
+        return value.replace("\r", " ").replace("\n", " ").trim();
+    }
+
+    private static String nullable(String value) {
+        return value == null ? "-" : value;
+    }
+
+    private static String csvRow(String... columns) {
+        List<String> escaped = new ArrayList<>(columns.length);
+        for (String column : columns) {
+            String safeValue = column == null ? "" : column;
+            escaped.add("\"" + safeValue.replace("\"", "\"\"") + "\"");
+        }
+        return String.join(",", escaped);
+    }
+
+    private static void printUsage() {
+        System.out.println("Uso interactivo:");
+        System.out.println("  java ... cr.ac.una.concurrentconcertbookingsystem.simulation.TcpLoadGenerator");
+        System.out.println();
+        System.out.println("Uso por argumentos:");
+        System.out.println("  java ... TcpLoadGenerator --requests 500 [--workers 32] [--zone General]");
+        System.out.println("       [--host 192.168.1.50] [--port 5050] [--hot-seats 5]");
+        System.out.println("       [--conflict-percentage 70] [--mode toggle_and_cancel]");
+        System.out.println();
+        System.out.println("Modos:");
+        System.out.println("  toggle_only         Hace solo el intento de reservar el asiento.");
+        System.out.println("  toggle_and_cancel   Reserva y luego cancela. Recomendado para carga sostenida.");
+        System.out.println("  toggle_and_purchase Reserva y luego confirma compra.");
+    }
+
+    public record LoadGeneratorConfig(
+            String host,
+            int port,
+            int totalRequests,
+            int workerThreads,
+            String zoneName,
+            int hotSeatCount,
+            int conflictPercentage,
+            FollowUpMode mode) {
+    }
+
+    public record TransactionRecord(
+            int transactionNumber,
+            String username,
+            String zoneName,
+            String seatId,
+            boolean hotSeat,
+            String mode,
+            String startedAt,
+            String finishedAt,
+            long durationMillis,
+            int tcpRequestsExecuted,
+            boolean toggleSuccessful,
+            String followUpAction,
+            boolean followUpSuccessful,
+            String reservationId,
+            String finalStatus,
+            String detailMessage) {
+    }
+
+    public record LoadTestSummary(
+            String zoneName,
+            long toggleSuccess,
+            long rejected,
+            long reserved,
+            long cancelled,
+            long purchased,
+            long errors,
+            long totalTcpRequests,
+            long suiteDurationMillis,
+            double avgDurationMillis,
+            long p50,
+            long p95,
+            long max) {
+    }
+
+    public record LoadTestReport(
+            LoadGeneratorConfig config,
+            String zoneName,
+            List<String> hotSeats,
+            List<TransactionRecord> records,
+            LoadTestSummary summary,
+            Instant startedAt,
+            Instant finishedAt,
+            Path reportFile) {
+    }
+
+    private record ZonePool(String zoneName, List<String> allSeatIds, List<String> hotSeats) {
+    }
+
+    public enum FollowUpMode {
+        RANDOM,
+        TOGGLE_ONLY,
+        TOGGLE_AND_CANCEL,
+        TOGGLE_AND_PURCHASE;
+
+        public String displayName() {
+            return switch (this) {
+                case RANDOM -> "ALEATORIO";
+                case TOGGLE_ONLY -> "SOLO_RESERVAR";
+                case TOGGLE_AND_CANCEL -> "RESERVAR_Y_CANCELAR";
+                case TOGGLE_AND_PURCHASE -> "RESERVAR_Y_COMPRAR";
+            };
+        }
+
+        public static FollowUpMode fromInput(String input) {
+            String normalized = Optional.ofNullable(input)
+                    .orElse("")
+                    .trim()
+                    .replace('-', '_')
+                    .replace(' ', '_')
+                    .toUpperCase(Locale.ROOT);
+
+            for (FollowUpMode mode : values()) {
+                if (mode.name().equals(normalized)) {
+                    return mode;
+                }
+            }
+
+            if ("SOLO_RESERVAR".equals(normalized)) {
+                return TOGGLE_ONLY;
+            }
+            if ("ALEATORIO".equals(normalized)) {
+                return RANDOM;
+            }
+            if ("RESERVAR_Y_CANCELAR".equals(normalized)) {
+                return TOGGLE_AND_CANCEL;
+            }
+            if ("RESERVAR_Y_COMPRAR".equals(normalized)) {
+                return TOGGLE_AND_PURCHASE;
+            }
+
+            throw new IllegalArgumentException("Modo invalido: " + input
+                    + ". Use random, toggle_only, toggle_and_cancel, toggle_and_purchase,"
+                    + " aleatorio, solo_reservar, reservar_y_cancelar o reservar_y_comprar.");
+        }
+    }
+}
