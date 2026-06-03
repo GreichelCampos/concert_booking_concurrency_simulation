@@ -216,7 +216,9 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private Button createSeatButton(String zoneName, Seat seat, boolean selectedByMe) {
-        Button seatButton = new Button(compactLayout ? "" : seat.getSeatId());
+        boolean soldToMe = seat.getStatus() == SeatStatus.SOLD && currentUsername != null
+                && currentUsername.equals(seat.getReservedBy());
+        Button seatButton = new Button(resolveSeatButtonText(seat, selectedByMe, soldToMe));
         seatButton.setPrefWidth(42);
         seatButton.setPrefHeight(36);
         seatButton.setMinWidth(42);
@@ -224,7 +226,7 @@ public class SeatSelectionController extends Controller implements Initializable
         seatButton.setMaxWidth(42);
         seatButton.setMaxHeight(36);
 
-        String tooltipText = buildSeatTooltip(seat, selectedByMe);
+        String tooltipText = buildSeatTooltip(seat, selectedByMe, soldToMe);
         seatButton.setTooltip(new Tooltip(tooltipText));
         seatButton.setOnMouseEntered(event -> selectionMessageLabel.setText(tooltipText));
         seatButton.setOnMouseExited(event -> restoreSelectionMessage());
@@ -236,6 +238,12 @@ public class SeatSelectionController extends Controller implements Initializable
         if (selectedByMe) {
             seatButton.setStyle(getSelectedByMeSeatStyle());
             seatButton.setOnAction(event -> toggleSeat(zoneName, seat.getSeatId()));
+            return seatButton;
+        }
+
+        if (soldToMe) {
+            seatButton.setStyle(getSoldByMeSeatStyle());
+            seatButton.setDisable(true);
             return seatButton;
         }
 
@@ -382,19 +390,43 @@ public class SeatSelectionController extends Controller implements Initializable
                 + "-fx-padding: 10 14 10 14;";
     }
 
-    private String buildSeatTooltip(Seat seat, boolean selectedByMe) {
-        return "Asiento " + seat.getSeatId() + " - " + translateSeatStatus(seat.getStatus(), selectedByMe);
+    private String buildSeatTooltip(Seat seat, boolean selectedByMe, boolean soldToMe) {
+        return "Asiento " + seat.getSeatId() + " - " + translateSeatStatus(seat.getStatus(), selectedByMe, soldToMe);
     }
 
-    private String translateSeatStatus(SeatStatus status, boolean selectedByMe) {
+    private String translateSeatStatus(SeatStatus status, boolean selectedByMe, boolean soldToMe) {
         if (selectedByMe) {
-            return "Reservado";
+            return "Reservado por mi";
+        }
+
+        if (soldToMe) {
+            return "Comprado por mi";
         }
 
         return switch (status) {
             case AVAILABLE -> "Disponible";
-            case RESERVED -> "Reservado";
-            case SOLD -> "Vendido";
+            case RESERVED -> "Reservado por otro cliente";
+            case SOLD -> "Vendido a otro cliente";
+        };
+    }
+
+    private String resolveSeatButtonText(Seat seat, boolean selectedByMe, boolean soldToMe) {
+        if (!compactLayout) {
+            return seat.getSeatId();
+        }
+
+        if (selectedByMe) {
+            return "MIO";
+        }
+
+        if (soldToMe) {
+            return "COM";
+        }
+
+        return switch (seat.getStatus()) {
+            case AVAILABLE -> "";
+            case RESERVED -> "OTR";
+            case SOLD -> "VEN";
         };
     }
 
@@ -452,7 +484,7 @@ public class SeatSelectionController extends Controller implements Initializable
     private String getAvailableSeatStyle() {
         return "-fx-background-color: #d9efce;"
                 + "-fx-text-fill: #4c613e;"
-                + "-fx-font-size: 11px;"
+                + "-fx-font-size: 10px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
@@ -465,24 +497,26 @@ public class SeatSelectionController extends Controller implements Initializable
     private String getSelectedByMeSeatStyle() {
         return "-fx-background-color: #c6dafc;"
                 + "-fx-text-fill: #294a81;"
-                + "-fx-font-size: 11px;"
+                + "-fx-font-size: 9px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
                 + "-fx-border-color: #668fd6;"
-                + "-fx-border-width: 2;"
+                + "-fx-border-width: 2.5;"
                 + "-fx-padding: 2 4 2 4;"
+                + "-fx-effect: dropshadow(gaussian, rgba(102, 143, 214, 0.18), 8, 0.12, 0, 1);"
                 + "-fx-cursor: hand;";
     }
 
     private String getReservedByOtherSeatStyle() {
         return "-fx-background-color: #d9d9df;"
                 + "-fx-text-fill: #5d5f6d;"
-                + "-fx-font-size: 11px;"
+                + "-fx-font-size: 9px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
-                + "-fx-border-color: #b3b6c2;"
+                + "-fx-border-color: #8f93a5;"
+                + "-fx-border-style: segments(4, 4);"
                 + "-fx-border-width: 1.5;"
                 + "-fx-padding: 2 4 2 4;";
     }
@@ -490,13 +524,27 @@ public class SeatSelectionController extends Controller implements Initializable
     private String getSoldSeatStyle() {
         return "-fx-background-color: #bcaec8;"
                 + "-fx-text-fill: #4f3f60;"
-                + "-fx-font-size: 11px;"
+                + "-fx-font-size: 9px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
                 + "-fx-border-color: #8c7aa0;"
-                + "-fx-border-width: 1;"
+                + "-fx-border-width: 1.5;"
                 + "-fx-padding: 2 4 2 4;";
+    }
+
+    private String getSoldByMeSeatStyle() {
+        return "-fx-background-color: linear-gradient(to bottom, #e2d4fb, #d2bef6);"
+                + "-fx-text-fill: #5c3d85;"
+                + "-fx-font-size: 9px;"
+                + "-fx-font-weight: bold;"
+                + "-fx-background-radius: 10;"
+                + "-fx-border-radius: 10;"
+                + "-fx-border-color: #9a74d0;"
+                + "-fx-border-width: 2.5;"
+                + "-fx-padding: 2 4 2 4;"
+                + "-fx-effect: dropshadow(gaussian, rgba(154, 116, 208, 0.22), 8, 0.12, 0, 1);"
+                + "-fx-opacity: 1;";
     }
 
     private String buildZoneSelectorSignature() {

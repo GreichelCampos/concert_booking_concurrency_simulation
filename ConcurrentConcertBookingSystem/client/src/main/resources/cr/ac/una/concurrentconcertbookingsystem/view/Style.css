@@ -823,6 +823,93 @@
     -fx-background-radius: 999px;
 }
 
+.seat-legend-card {
+    -fx-background-color: linear-gradient(to right, rgba(255, 250, 248, 0.98), rgba(247, 239, 255, 0.98));
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-border-color: rgba(232, 214, 238, 0.95);
+    -fx-border-width: 1px;
+    -fx-padding: 10px 14px 10px 14px;
+    -fx-max-width: 580px;
+}
+
+.seat-legend-title {
+    -fx-text-fill: #654b7d;
+    -fx-font-size: 12px;
+    -fx-font-weight: 900;
+}
+
+.seat-legend-text {
+    -fx-text-fill: #8b7899;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+}
+
+.seat-legend-flow {
+    -fx-alignment: center-left;
+}
+
+.seat-legend-item {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.legend-seat {
+    -fx-font-size: 9px;
+    -fx-font-weight: 900;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-pref-width: 42px;
+    -fx-pref-height: 36px;
+    -fx-min-width: 42px;
+    -fx-min-height: 36px;
+    -fx-max-width: 42px;
+    -fx-max-height: 36px;
+    -fx-padding: 2px 4px 2px 4px;
+    -fx-opacity: 1;
+}
+
+.legend-seat-available {
+    -fx-background-color: #d9efce;
+    -fx-text-fill: #4c613e;
+    -fx-border-color: #9dca87;
+    -fx-border-width: 1px;
+}
+
+.legend-seat-mio {
+    -fx-background-color: #c6dafc;
+    -fx-text-fill: #294a81;
+    -fx-border-color: #668fd6;
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(102, 143, 214, 0.18), 8, 0.12, 0, 1);
+}
+
+.legend-seat-com {
+    -fx-background-color: linear-gradient(to bottom, #e2d4fb, #d2bef6);
+    -fx-text-fill: #5c3d85;
+    -fx-border-color: #9a74d0;
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(154, 116, 208, 0.22), 8, 0.12, 0, 1);
+}
+
+.legend-seat-otr {
+    -fx-background-color: #d9d9df;
+    -fx-text-fill: #5d5f6d;
+    -fx-border-color: #8f93a5;
+    -fx-border-style: segments(4, 4);
+    -fx-border-width: 1.5px;
+}
+
+.legend-seat-ven {
+    -fx-background-color: #bcaec8;
+    -fx-text-fill: #4f3f60;
+    -fx-border-color: #8c7aa0;
+    -fx-border-width: 1.5px;
+}
+
 .reservation-screen {
     -fx-background-color:
         radial-gradient(center 100% 0%, radius 42%, rgba(255, 220, 229, 0.16), transparent 58%),

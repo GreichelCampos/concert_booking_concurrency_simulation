@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import java.lang.String?>
 
 <AnchorPane prefHeight="760.0" prefWidth="1140.0" styleClass="seat-selection-screen" stylesheets="@Style.css"
             xmlns="http://javafx.com/javafx/21"
@@ -104,39 +105,61 @@
 
                         <HBox alignment="CENTER_LEFT" spacing="18.0">
                             <children>
-                                <FlowPane hgap="18.0" vgap="12.0" HBox.hgrow="ALWAYS">
+                                <VBox spacing="10.0" HBox.hgrow="ALWAYS">
                                     <children>
-                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                        <FlowPane hgap="16.0" vgap="10.0" styleClass="seat-legend-flow">
                                             <children>
-                                                <Button disable="true"
-                                                        prefWidth="32.0"
-                                                        prefHeight="32.0"
-                                                        style="-fx-background-color: #d9efce; -fx-background-radius: 10;" />
-                                                <Label text="Disponible" styleClass="card-description" />
-                                            </children>
-                                        </HBox>
+                                                <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="seat-legend-item">
+                                                    <children>
+                                                        <Label text="MIO">
+                                                            <styleClass>
+                                                                <String fx:value="legend-seat" />
+                                                                <String fx:value="legend-seat-mio" />
+                                                            </styleClass>
+                                                        </Label>
+                                                        <Label text="Reservado por mi" styleClass="card-description" />
+                                                    </children>
+                                                </HBox>
 
-                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
-                                            <children>
-                                                <Button disable="true"
-                                                        prefWidth="32.0"
-                                                        prefHeight="32.0"
-                                                        style="-fx-background-color: linear-gradient(to right, #c6dafc 0%, #c6dafc 50%, #d9d9df 50%, #d9d9df 100%); -fx-background-radius: 10; -fx-border-color: #8e9cb6; -fx-border-radius: 10;" />
-                                                <Label text="Reservado" styleClass="card-description" />
-                                            </children>
-                                        </HBox>
+                                                <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="seat-legend-item">
+                                                    <children>
+                                                        <Label text="COM">
+                                                            <styleClass>
+                                                                <String fx:value="legend-seat" />
+                                                                <String fx:value="legend-seat-com" />
+                                                            </styleClass>
+                                                        </Label>
+                                                        <Label text="Comprado por mi" styleClass="card-description" />
+                                                    </children>
+                                                </HBox>
 
-                                        <HBox spacing="8.0" alignment="CENTER_LEFT">
-                                            <children>
-                                                <Button disable="true"
-                                                        prefWidth="32.0"
-                                                        prefHeight="32.0"
-                                                        style="-fx-background-color: #bcaec8; -fx-background-radius: 10; -fx-border-color: #8c7aa0; -fx-border-radius: 10;" />
-                                                <Label text="Vendido" styleClass="card-description" />
+                                                <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="seat-legend-item">
+                                                    <children>
+                                                        <Label text="OTR">
+                                                            <styleClass>
+                                                                <String fx:value="legend-seat" />
+                                                                <String fx:value="legend-seat-otr" />
+                                                            </styleClass>
+                                                        </Label>
+                                                        <Label text="Reservado por otro" styleClass="card-description" />
+                                                    </children>
+                                                </HBox>
+
+                                                <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="seat-legend-item">
+                                                    <children>
+                                                        <Label text="VEN">
+                                                            <styleClass>
+                                                                <String fx:value="legend-seat" />
+                                                                <String fx:value="legend-seat-ven" />
+                                                            </styleClass>
+                                                        </Label>
+                                                        <Label text="Vendido" styleClass="card-description" />
+                                                    </children>
+                                                </HBox>
                                             </children>
-                                        </HBox>
+                                        </FlowPane>
                                     </children>
-                                </FlowPane>
+                                </VBox>
 
                                 <Button fx:id="closeButton"
                                         onAction="#handleClose"
