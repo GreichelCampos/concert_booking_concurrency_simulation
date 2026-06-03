@@ -5,6 +5,7 @@ import cr.ac.una.concurrentconcertbookingsystem.network.ConcertBookingClient;
 import cr.ac.una.concurrentconcertbookingsystem.util.Mensaje;
 import java.net.URL;
 import java.util.List;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 import javafx.application.Platform;
@@ -71,6 +72,11 @@ public class EventLogController extends Controller implements Initializable {
         colNuevo.setCellValueFactory(new PropertyValueFactory<>("newStatus"));
         colResultado.setCellValueFactory(new PropertyValueFactory<>("result"));
         colMensaje.setCellValueFactory(new PropertyValueFactory<>("message"));
+        colHilo.setCellFactory(column -> createWrappingCell(colHilo, this::translateThreadName));
+        colOperacion.setCellFactory(column -> createWrappingCell(colOperacion, this::translateOperation));
+        colAnterior.setCellFactory(column -> createWrappingCell(colAnterior, this::translateStatus));
+        colNuevo.setCellFactory(column -> createWrappingCell(colNuevo, this::translateStatus));
+        colResultado.setCellFactory(column -> createWrappingCell(colResultado, this::translateResult));
         colMensaje.setCellFactory(column -> createWrappingCell(colMensaje));
         tbBitacora.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         tbBitacora.setFixedCellSize(-1);
@@ -98,6 +104,11 @@ public class EventLogController extends Controller implements Initializable {
     }
 
     private TableCell<LogEntry, String> createWrappingCell(TableColumn<LogEntry, String> targetColumn) {
+        return createWrappingCell(targetColumn, item -> item);
+    }
+
+    private TableCell<LogEntry, String> createWrappingCell(TableColumn<LogEntry, String> targetColumn,
+            java.util.function.Function<String, String> formatter) {
         return new TableCell<>() {
             private final Text text = new Text();
 
@@ -118,9 +129,72 @@ public class EventLogController extends Controller implements Initializable {
                     return;
                 }
 
-                text.setText(item);
+                text.setText(formatter.apply(item));
                 setGraphic(text);
             }
         };
+    }
+
+    private String translateThreadName(String threadName) {
+        return switch (normalizeKey(threadName)) {
+            case "CONCERT_BOOKING_SERVER_WORKER" -> "Hilo de atencion TCP";
+            case "CONCERT_BOOKING_SERVER_ACCEPTOR" -> "Hilo receptor TCP";
+            case "RESERVATION_TTL_CLEANER" -> "Liberador por expiracion";
+            case "SERVER_LOAD_GENERATOR_UI" -> "Generador de carga visual";
+            case "CONCERT_BOOKING_SERVER_CONSOLE_SHUTDOWN" -> "Cierre del servidor por consola";
+            default -> threadName;
+        };
+    }
+
+    private String translateOperation(String operation) {
+        return switch (normalizeKey(operation)) {
+            case "AUTH_LOGIN" -> "Inicio de sesion";
+            case "AUTH_REGISTER" -> "Registro de usuario";
+            case "AUTH_REGISTER_OR_LOGIN" -> "Registro o inicio de sesion";
+            case "SEAT_TOGGLE_SELECT" -> "Seleccion de asiento";
+            case "SEAT_TOGGLE_RELEASE" -> "Liberacion de asiento";
+            case "RESERVE_SEATS" -> "Reserva temporal";
+            case "RESERVATION_UPDATED" -> "Reserva actualizada";
+            case "RESERVATION_RELEASE" -> "Liberacion de reserva";
+            case "RESERVATION_EMPTIED" -> "Reserva vaciada";
+            case "CLIENT_EXIT_RELEASE" -> "Liberacion por cierre de cliente";
+            case "CONFIRM_PURCHASE" -> "Confirmacion de compra";
+            case "TCP_ACCEPT_ERROR" -> "Error al aceptar conexion";
+            case "TCP_ACCEPTOR_INTERRUPTED" -> "Interrupcion del servidor TCP";
+            case "TCP_PROCESS_ERROR" -> "Error al procesar conexion";
+            case "STARTUP_CLEANUP" -> "Limpieza de arranque";
+            case "LEGACY_EVENT" -> "Evento heredado";
+            default -> operation;
+        };
+    }
+
+    private String translateStatus(String status) {
+        return switch (normalizeKey(status)) {
+            case "AVAILABLE" -> "Disponible";
+            case "RESERVED" -> "Reservado";
+            case "SOLD" -> "Vendido";
+            case "ACTIVE" -> "Activa";
+            case "PURCHASED" -> "Comprada";
+            case "CANCELLED" -> "Cancelada";
+            case "EXPIRED" -> "Expirada";
+            default -> status;
+        };
+    }
+
+    private String translateResult(String result) {
+        return switch (normalizeKey(result)) {
+            case "SUCCESS" -> "Exito";
+            case "REJECTED" -> "Rechazada";
+            case "INFO" -> "Informativo";
+            case "PURCHASED" -> "Comprada";
+            case "CANCELLED" -> "Cancelada";
+            case "EXPIRED" -> "Expirada";
+            case "RELEASED" -> "Liberada";
+            default -> result;
+        };
+    }
+
+    private String normalizeKey(String value) {
+        return value == null ? "" : value.trim().replace('-', '_').replace(' ', '_').toUpperCase(Locale.ROOT);
     }
 }
