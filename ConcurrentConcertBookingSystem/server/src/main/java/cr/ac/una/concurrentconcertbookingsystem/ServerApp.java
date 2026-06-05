@@ -98,7 +98,7 @@ public class ServerApp extends Application {
 
         Label behaviorLabel = new Label(
                 "La prueba genera automaticamente usuarios, zonas, asientos y acciones.\n"
-                + "Cada usuario elige una zona aleatoria y luego puede reservar, cancelar o comprar.");
+                + "Cada usuario entra de forma gradual durante 30 segundos para que la concurrencia se vea en vivo.");
         behaviorLabel.setWrapText(true);
 
         HBox formRow = new HBox(12, quantityLabel, requestsField);
@@ -114,14 +114,14 @@ public class ServerApp extends Application {
         HBox buttonBar = new HBox(12, runLoadButton, stopButton);
         buttonBar.setAlignment(Pos.CENTER_LEFT);
 
-        statusLabel = new Label("Listo para ejecutar una prueba de carga.");
+        statusLabel = new Label("Listo para ejecutar una prueba visible de 30 segundos.");
         statusLabel.setWrapText(true);
 
         outputArea = new TextArea();
         outputArea.setEditable(false);
         outputArea.setWrapText(true);
         outputArea.setPrefRowCount(18);
-        outputArea.setText("El resumen de la prueba aparecera aqui.\n");
+        outputArea.setText("Los ingresos y resultados de los usuarios apareceran aqui en tiempo real.\n");
 
         VBox root = new VBox(16,
                 headerBox,
@@ -149,19 +149,21 @@ public class ServerApp extends Application {
 
         runLoadButton.setDisable(true);
         stopButton.setDisable(true);
-        statusLabel.setText("Ejecutando prueba de carga...");
+        statusLabel.setText("Ejecutando prueba visible de concurrencia...");
         outputArea.setText("Preparando prueba de carga aleatoria...\n");
+        appendOutput("La simulacion distribuira las entradas durante 30 segundos.\n");
 
         Task<LoadTestReport> task = new Task<>() {
             @Override
             protected LoadTestReport call() throws Exception {
-                return TcpLoadGenerator.execute(config);
+                return TcpLoadGenerator.execute(config, message -> Platform.runLater(() -> appendOutput(message + "\n")));
             }
         };
 
         task.setOnSucceeded(event -> {
             LoadTestReport report = task.getValue();
-            outputArea.setText(TcpLoadGenerator.buildConsoleSummary(report));
+            appendOutput("\nResumen final\n");
+            appendOutput(TcpLoadGenerator.buildConsoleSummary(report));
             statusLabel.setText("Prueba terminada. CSV generado en: " + report.reportFile().toAbsolutePath());
             runLoadButton.setDisable(false);
             stopButton.setDisable(false);
@@ -193,8 +195,13 @@ public class ServerApp extends Application {
                 "ALEATORIA",
                 5,
                 70,
-                FollowUpMode.RANDOM
+                FollowUpMode.RANDOM,
+                30_000
         );
+    }
+
+    private void appendOutput(String text) {
+        outputArea.appendText(text);
     }
 
     private String requireText(String value, String message) {

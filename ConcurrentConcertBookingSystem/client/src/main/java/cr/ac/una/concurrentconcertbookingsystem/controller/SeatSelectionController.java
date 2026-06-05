@@ -509,13 +509,13 @@ public class SeatSelectionController extends Controller implements Initializable
     }
 
     private String getReservedByOtherSeatStyle() {
-        return "-fx-background-color: #d9d9df;"
-                + "-fx-text-fill: #5d5f6d;"
+        return "-fx-background-color: #f8e79a;"
+                + "-fx-text-fill: #6d5811;"
                 + "-fx-font-size: 9px;"
                 + "-fx-font-weight: bold;"
                 + "-fx-background-radius: 10;"
                 + "-fx-border-radius: 10;"
-                + "-fx-border-color: #8f93a5;"
+                + "-fx-border-color: #d4b23c;"
                 + "-fx-border-style: segments(4, 4);"
                 + "-fx-border-width: 1.5;"
                 + "-fx-padding: 2 4 2 4;";

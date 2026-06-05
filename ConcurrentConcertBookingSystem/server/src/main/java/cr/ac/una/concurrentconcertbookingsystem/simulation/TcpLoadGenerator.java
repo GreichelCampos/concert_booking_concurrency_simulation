@@ -43,8 +43,9 @@ public final class TcpLoadGenerator {
     private static final String DEFAULT_ZONE = "ALEATORIA";
     private static final int DEFAULT_HOT_SEATS = 5;
     private static final int DEFAULT_CONFLICT_PERCENTAGE = 70;
-    private static final int DEFAULT_FOLLOW_UP_DELAY_MILLIS = 20;
-    private static final int MAX_FOLLOW_UP_DELAY_MILLIS = 80;
+    private static final int DEFAULT_ARRIVAL_WINDOW_MILLIS = 30_000;
+    private static final int DEFAULT_FOLLOW_UP_DELAY_MILLIS = 350;
+    private static final int MAX_FOLLOW_UP_DELAY_MILLIS = 1_100;
     private static final DateTimeFormatter REPORT_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern(
             "yyyyMMdd-HHmmss", Locale.ROOT
     ).withZone(ZoneId.systemDefault());
@@ -74,12 +75,17 @@ public final class TcpLoadGenerator {
                 DEFAULT_ZONE,
                 DEFAULT_HOT_SEATS,
                 DEFAULT_CONFLICT_PERCENTAGE,
-                FollowUpMode.RANDOM
+                FollowUpMode.RANDOM,
+                DEFAULT_ARRIVAL_WINDOW_MILLIS
         );
     }
 
     public static LoadTestReport execute(LoadGeneratorConfig config) throws Exception {
-        return runLoadTest(config);
+        return execute(config, LoadProgressListener.none());
+    }
+
+    public static LoadTestReport execute(LoadGeneratorConfig config, LoadProgressListener listener) throws Exception {
+        return runLoadTest(config, listener == null ? LoadProgressListener.none() : listener);
     }
 
     public static String buildConsoleSummary(LoadTestReport report) {
@@ -93,6 +99,7 @@ public final class TcpLoadGenerator {
                 .append(" conflicto%=").append(report.config().conflictPercentage())
                 .append(" asientosConflictivos=").append(report.hotSeats())
                 .append(" modo=").append(report.config().mode().displayName())
+                .append(" ventanaLlegadasMs=").append(report.config().arrivalWindowMillis())
                 .append(System.lineSeparator())
                 .append(System.lineSeparator());
         builder.append("[LOAD-GENERATOR] Resumen").append(System.lineSeparator());
@@ -119,7 +126,7 @@ public final class TcpLoadGenerator {
         return builder.toString();
     }
 
-    private static LoadTestReport runLoadTest(LoadGeneratorConfig config) throws Exception {
+    private static LoadTestReport runLoadTest(LoadGeneratorConfig config, LoadProgressListener listener) throws Exception {
         ConcertBookingClient bootstrapClient = new ConcertBookingClient(config.host(), config.port());
         if (!bootstrapClient.isServerReachable()) {
             throw new IllegalStateException("No fue posible alcanzar el servidor TCP en "
@@ -134,17 +141,31 @@ public final class TcpLoadGenerator {
                 .flatMap(zonePool -> zonePool.hotSeats().stream().map(seatId -> zonePool.zoneName() + ":" + seatId))
                 .toList();
 
-        ExecutorService pool = Executors.newFixedThreadPool(config.workerThreads());
-        CountDownLatch readyLatch = new CountDownLatch(Math.min(config.totalRequests(), config.workerThreads()));
+        ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
+        CountDownLatch readyLatch = new CountDownLatch(config.totalRequests());
         CountDownLatch startLatch = new CountDownLatch(1);
         List<Future<TransactionRecord>> futures = new ArrayList<>(config.totalRequests());
         AtomicInteger sequence = new AtomicInteger(0);
+        AtomicInteger startedCounter = new AtomicInteger(0);
+        AtomicInteger completedCounter = new AtomicInteger(0);
         long suiteStartNanos = System.nanoTime();
         Instant suiteStartedAt = Instant.now();
 
         try {
+            listener.onMessage("[LOAD-GENERATOR] Preparando " + config.totalRequests()
+                    + " clientes virtuales con ventana de ingreso de "
+                    + (config.arrivalWindowMillis() / 1000) + " segundos.");
             for (int index = 0; index < config.totalRequests(); index++) {
-                futures.add(pool.submit(createTask(config, zonePools, readyLatch, startLatch, sequence)));
+                futures.add(pool.submit(createTask(
+                        config,
+                        zonePools,
+                        readyLatch,
+                        startLatch,
+                        sequence,
+                        startedCounter,
+                        completedCounter,
+                        listener
+                )));
             }
 
             boolean allReady = readyLatch.await(15, TimeUnit.SECONDS);
@@ -152,6 +173,7 @@ public final class TcpLoadGenerator {
                 throw new IllegalStateException("No fue posible preparar los workers iniciales del generador a tiempo.");
             }
 
+            listener.onMessage("[LOAD-GENERATOR] Todos los clientes estan listos. Iniciando ingreso gradual...");
             startLatch.countDown();
 
             List<TransactionRecord> records = new ArrayList<>(config.totalRequests());
@@ -186,7 +208,10 @@ public final class TcpLoadGenerator {
             List<ZonePool> zonePools,
             CountDownLatch readyLatch,
             CountDownLatch startLatch,
-            AtomicInteger sequence) {
+            AtomicInteger sequence,
+            AtomicInteger startedCounter,
+            AtomicInteger completedCounter,
+            LoadProgressListener listener) {
         return () -> {
             int transactionNumber = sequence.incrementAndGet();
             String username = "load-user-" + transactionNumber;
@@ -197,6 +222,13 @@ public final class TcpLoadGenerator {
             ConcertBookingClient client = new ConcertBookingClient(config.host(), config.port());
             readyLatch.countDown();
             startLatch.await(15, TimeUnit.SECONDS);
+            waitForScheduledArrival(config, transactionNumber);
+
+            int started = startedCounter.incrementAndGet();
+            listener.onMessage("[LOAD-GENERATOR] Usuario " + started + "/" + config.totalRequests()
+                    + " entra: " + username
+                    + " intenta " + zonePool.zoneName() + "-" + seatId
+                    + " en modo " + effectiveMode.displayName() + ".");
 
             Instant startedAt = Instant.now();
             long startedNanos = System.nanoTime();
@@ -247,6 +279,12 @@ public final class TcpLoadGenerator {
 
             long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
             Instant finishedAt = Instant.now();
+            int completed = completedCounter.incrementAndGet();
+            listener.onMessage("[LOAD-GENERATOR] Resultado " + completed + "/" + config.totalRequests()
+                    + ": " + username
+                    + " -> " + zonePool.zoneName() + "-" + seatId
+                    + " => " + finalStatus
+                    + " (" + durationMillis + " ms)");
 
             return new TransactionRecord(
                     transactionNumber,
@@ -326,7 +364,7 @@ public final class TcpLoadGenerator {
         String fileName = "tcp-load-report-" + REPORT_TIMESTAMP_FORMAT.format(suiteStartedAt) + ".csv";
         Path reportFile = reportDirectory.resolve(fileName);
         List<String> lines = new ArrayList<>();
-        lines.add("suite_started_at,suite_finished_at,host,port,zone,total_transactions,worker_threads,conflict_percentage,hot_seat_count,mode,total_suite_millis");
+        lines.add("suite_started_at,suite_finished_at,host,port,zone,total_transactions,worker_threads,conflict_percentage,hot_seat_count,mode,arrival_window_millis,total_suite_millis");
         lines.add(csvRow(
                 suiteStartedAt.toString(),
                 suiteFinishedAt.toString(),
@@ -338,6 +376,7 @@ public final class TcpLoadGenerator {
                 String.valueOf(config.conflictPercentage()),
                 String.valueOf(config.hotSeatCount()),
                 config.mode().displayName(),
+                String.valueOf(config.arrivalWindowMillis()),
                 String.valueOf(suiteDurationMillis)
         ));
         lines.add("");
@@ -402,7 +441,8 @@ public final class TcpLoadGenerator {
                 zoneName,
                 hotSeatCount,
                 conflictPercentage,
-                mode
+                mode,
+                DEFAULT_ARRIVAL_WINDOW_MILLIS
         );
     }
 
@@ -460,7 +500,8 @@ public final class TcpLoadGenerator {
                 zoneName,
                 hotSeatCount,
                 conflictPercentage,
-                mode
+                mode,
+                DEFAULT_ARRIVAL_WINDOW_MILLIS
         );
     }
 
@@ -627,6 +668,17 @@ public final class TcpLoadGenerator {
         return Math.max(1, Math.min(totalRequests, DEFAULT_WORKERS));
     }
 
+    private static void waitForScheduledArrival(LoadGeneratorConfig config, int transactionNumber) {
+        long arrivalWindowMillis = Math.max(0L, config.arrivalWindowMillis());
+        if (arrivalWindowMillis <= 0L || config.totalRequests() <= 1) {
+            return;
+        }
+
+        long offsetMillis = Math.round(((double) (transactionNumber - 1) * arrivalWindowMillis)
+                / (double) (config.totalRequests() - 1));
+        sleepSilently(offsetMillis);
+    }
+
     private static long percentile(List<Long> sortedDurations, double percentile) {
         if (sortedDurations == null || sortedDurations.isEmpty()) {
             return 0L;
@@ -701,7 +753,8 @@ public final class TcpLoadGenerator {
             String zoneName,
             int hotSeatCount,
             int conflictPercentage,
-            FollowUpMode mode) {
+            FollowUpMode mode,
+            int arrivalWindowMillis) {
     }
 
     public record TransactionRecord(
@@ -751,6 +804,17 @@ public final class TcpLoadGenerator {
     }
 
     private record ZonePool(String zoneName, List<String> allSeatIds, List<String> hotSeats) {
+    }
+
+    @FunctionalInterface
+    public interface LoadProgressListener {
+
+        void onMessage(String message);
+
+        static LoadProgressListener none() {
+            return message -> {
+            };
+        }
     }
 
     public enum FollowUpMode {
