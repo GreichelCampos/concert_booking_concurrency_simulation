@@ -1,5 +1,6 @@
 package cr.ac.una.concurrentconcertbookingsystem.simulation;
 
+import cr.ac.una.concurrentconcertbookingsystem.model.LogEntry;
 import cr.ac.una.concurrentconcertbookingsystem.model.Reservation;
 import cr.ac.una.concurrentconcertbookingsystem.model.Seat;
 import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
@@ -19,7 +20,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.Callable;
@@ -28,6 +31,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -39,11 +43,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class TcpLoadGenerator {
 
-    private static final int DEFAULT_WORKERS = 32;
     private static final String DEFAULT_ZONE = "ALEATORIA";
     private static final int DEFAULT_HOT_SEATS = 5;
     private static final int DEFAULT_CONFLICT_PERCENTAGE = 70;
-    private static final int DEFAULT_ARRIVAL_WINDOW_MILLIS = 30_000;
+    private static final int DEFAULT_ARRIVAL_WINDOW_MILLIS = 0;
     private static final int DEFAULT_FOLLOW_UP_DELAY_MILLIS = 350;
     private static final int MAX_FOLLOW_UP_DELAY_MILLIS = 1_100;
     private static final DateTimeFormatter REPORT_TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern(
@@ -71,7 +74,7 @@ public final class TcpLoadGenerator {
                 host,
                 port,
                 100,
-                DEFAULT_WORKERS,
+                100,
                 DEFAULT_ZONE,
                 DEFAULT_HOT_SEATS,
                 DEFAULT_CONFLICT_PERCENTAGE,
@@ -105,7 +108,8 @@ public final class TcpLoadGenerator {
         builder.append("[LOAD-GENERATOR] Resumen").append(System.lineSeparator());
         builder.append("[LOAD-GENERATOR] transacciones=").append(report.config().totalRequests())
                 .append(" solicitudesTcp=").append(report.summary().totalTcpRequests())
-                .append(" workers=").append(report.config().workerThreads())
+                .append(" clientesConcurrentes=").append(report.config().totalRequests())
+                .append(" hilos=").append(report.config().workerThreads())
                 .append(" zona=").append(report.zoneName())
                 .append(System.lineSeparator());
         builder.append("[LOAD-GENERATOR] reservasExitosas=").append(report.summary().toggleSuccess())
@@ -113,6 +117,7 @@ public final class TcpLoadGenerator {
                 .append(" reservadas=").append(report.summary().reserved())
                 .append(" canceladas=").append(report.summary().cancelled())
                 .append(" compradas=").append(report.summary().purchased())
+                .append(" expiradas=").append(report.audit().expirations())
                 .append(" errores=").append(report.summary().errors())
                 .append(System.lineSeparator());
         builder.append("[LOAD-GENERATOR] totalMilisegundos=").append(report.summary().suiteDurationMillis())
@@ -121,6 +126,15 @@ public final class TcpLoadGenerator {
                 .append(" p50=").append(report.summary().p50())
                 .append(" p95=").append(report.summary().p95())
                 .append(" max=").append(report.summary().max())
+                .append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] safety ceroDobleVenta=").append(report.audit().zeroDoubleSales())
+                .append(" violacionesDobleVenta=").append(report.audit().doubleSaleViolations())
+                .append(" zonasConDerivaSemaforo=").append(report.audit().zonesWithSemaphoreDrift())
+                .append(System.lineSeparator());
+        builder.append("[LOAD-GENERATOR] estadoFinal disponibles=").append(report.audit().finalAvailableSeats())
+                .append(" reservados=").append(report.audit().finalReservedSeats())
+                .append(" vendidos=").append(report.audit().finalSoldSeats())
+                .append(" semaforosCoherentes=").append(report.audit().zeroSemaphoreDrift())
                 .append(System.lineSeparator());
         builder.append("[LOAD-GENERATOR] Reporte CSV generado en: ").append(report.reportFile().toAbsolutePath());
         return builder.toString();
@@ -141,7 +155,11 @@ public final class TcpLoadGenerator {
                 .flatMap(zonePool -> zonePool.hotSeats().stream().map(seatId -> zonePool.zoneName() + ":" + seatId))
                 .toList();
 
-        ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
+        validateConcurrencyConfiguration(config);
+        ExecutorService pool = Executors.newFixedThreadPool(
+                config.workerThreads(),
+                namedFactory("load-generator-worker-")
+        );
         CountDownLatch readyLatch = new CountDownLatch(config.totalRequests());
         CountDownLatch startLatch = new CountDownLatch(1);
         List<Future<TransactionRecord>> futures = new ArrayList<>(config.totalRequests());
@@ -153,8 +171,8 @@ public final class TcpLoadGenerator {
 
         try {
             listener.onMessage("[LOAD-GENERATOR] Preparando " + config.totalRequests()
-                    + " clientes virtuales con ventana de ingreso de "
-                    + (config.arrivalWindowMillis() / 1000) + " segundos.");
+                    + " clientes concurrentes con ventana de ingreso de "
+                    + (config.arrivalWindowMillis() / 1000.0) + " segundos.");
             for (int index = 0; index < config.totalRequests(); index++) {
                 futures.add(pool.submit(createTask(
                         config,
@@ -173,7 +191,9 @@ public final class TcpLoadGenerator {
                 throw new IllegalStateException("No fue posible preparar los workers iniciales del generador a tiempo.");
             }
 
-            listener.onMessage("[LOAD-GENERATOR] Todos los clientes estan listos. Iniciando ingreso gradual...");
+            listener.onMessage(config.arrivalWindowMillis() == 0
+                    ? "[LOAD-GENERATOR] Todos los clientes estan listos. Iniciando salida simultanea real..."
+                    : "[LOAD-GENERATOR] Todos los clientes estan listos. Iniciando ingreso gradual...");
             startLatch.countDown();
 
             List<TransactionRecord> records = new ArrayList<>(config.totalRequests());
@@ -184,13 +204,15 @@ public final class TcpLoadGenerator {
             long suiteDurationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - suiteStartNanos);
             Instant suiteFinishedAt = Instant.now();
             LoadTestSummary summary = buildSummary(config, records, suiteDurationMillis, resolveSummaryZoneName(config, zonePools));
-            Path reportFile = writeCsvReport(config, records, suiteStartedAt, suiteFinishedAt, suiteDurationMillis);
+            LoadAudit audit = buildAudit(bootstrapClient, suiteStartedAt, suiteFinishedAt);
+            Path reportFile = writeCsvReport(config, records, audit, suiteStartedAt, suiteFinishedAt, suiteDurationMillis);
             LoadTestReport report = new LoadTestReport(
                     config,
                     resolveSummaryZoneName(config, zonePools),
                     new ArrayList<>(hotSeats),
                     records,
                     summary,
+                    audit,
                     suiteStartedAt,
                     suiteFinishedAt,
                     reportFile
@@ -353,8 +375,84 @@ public final class TcpLoadGenerator {
         );
     }
 
+    private static LoadAudit buildAudit(ConcertBookingClient client,
+            Instant suiteStartedAt,
+            Instant suiteFinishedAt) {
+        List<LogEntry> logs = client.getLogs().stream()
+                .filter(entry -> entry.getClient().startsWith("load-user-"))
+                .filter(entry -> isWithinWindow(entry.getTimestamp(), suiteStartedAt, suiteFinishedAt))
+                .toList();
+
+        Map<String, Integer> purchasedSeats = new LinkedHashMap<>();
+        long expirations = 0L;
+        for (LogEntry entry : logs) {
+            if ("RESERVATION_RELEASE".equals(entry.getOperation()) && "EXPIRED".equals(entry.getResult())) {
+                expirations++;
+            }
+
+            if ("CONFIRM_PURCHASE".equals(entry.getOperation()) && "PURCHASED".equals(entry.getResult())) {
+                String seatKey = entry.getZone() + ":" + entry.getSeatId();
+                purchasedSeats.merge(seatKey, 1, Integer::sum);
+            }
+        }
+
+        long doubleSaleViolations = purchasedSeats.values().stream()
+                .filter(count -> count > 1)
+                .count();
+
+        List<ZoneAudit> zones = client.getZones().stream()
+                .map(zone -> new ZoneAudit(
+                zone.getName(),
+                zone.getTotalSeats(),
+                zone.getAvailableSeats(),
+                zone.getReservedSeats(),
+                zone.getSoldSeats(),
+                zone.getSemaphoreAvailablePermits(),
+                zone.isAvailabilitySemaphoreConsistent()
+        ))
+                .sorted(Comparator.comparing(ZoneAudit::zoneName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+
+        long zonesWithSemaphoreDrift = zones.stream()
+                .filter(zone -> !zone.semaphoreConsistent())
+                .count();
+        long finalAvailableSeats = zones.stream().mapToLong(ZoneAudit::availableSeats).sum();
+        long finalReservedSeats = zones.stream().mapToLong(ZoneAudit::reservedSeats).sum();
+        long finalSoldSeats = zones.stream().mapToLong(ZoneAudit::soldSeats).sum();
+
+        return new LoadAudit(
+                expirations,
+                doubleSaleViolations,
+                zonesWithSemaphoreDrift,
+                finalAvailableSeats,
+                finalReservedSeats,
+                finalSoldSeats,
+                zones,
+                doubleSaleViolations == 0L,
+                zonesWithSemaphoreDrift == 0L
+        );
+    }
+
+    private static void validateConcurrencyConfiguration(LoadGeneratorConfig config) {
+        if (config.workerThreads() < config.totalRequests()) {
+            throw new IllegalArgumentException("Para una prueba concurrente real, la cantidad de hilos debe ser "
+                    + "mayor o igual a la cantidad de transacciones. Valor actual: hilos="
+                    + config.workerThreads() + ", transacciones=" + config.totalRequests() + ".");
+        }
+    }
+
+    private static ThreadFactory namedFactory(String prefix) {
+        AtomicInteger sequence = new AtomicInteger(1);
+        return runnable -> {
+            Thread thread = new Thread(runnable, prefix + sequence.getAndIncrement());
+            thread.setDaemon(true);
+            return thread;
+        };
+    }
+
     private static Path writeCsvReport(LoadGeneratorConfig config,
             List<TransactionRecord> records,
+            LoadAudit audit,
             Instant suiteStartedAt,
             Instant suiteFinishedAt,
             long suiteDurationMillis) throws IOException {
@@ -403,6 +501,28 @@ public final class TcpLoadGenerator {
                 record.detailMessage()
         )));
 
+        lines.add("");
+        lines.add("audit_metric,value");
+        lines.add(csvRow("expirations", String.valueOf(audit.expirations())));
+        lines.add(csvRow("double_sale_violations", String.valueOf(audit.doubleSaleViolations())));
+        lines.add(csvRow("zones_with_semaphore_drift", String.valueOf(audit.zonesWithSemaphoreDrift())));
+        lines.add(csvRow("final_available_seats", String.valueOf(audit.finalAvailableSeats())));
+        lines.add(csvRow("final_reserved_seats", String.valueOf(audit.finalReservedSeats())));
+        lines.add(csvRow("final_sold_seats", String.valueOf(audit.finalSoldSeats())));
+        lines.add(csvRow("zero_double_sales", String.valueOf(audit.zeroDoubleSales())));
+        lines.add(csvRow("zero_semaphore_drift", String.valueOf(audit.zeroSemaphoreDrift())));
+        lines.add("");
+        lines.add("zone_name,total_seats,available_seats,reserved_seats,sold_seats,semaphore_permits,semaphore_consistent");
+        audit.zones().forEach(zone -> lines.add(csvRow(
+                zone.zoneName(),
+                String.valueOf(zone.totalSeats()),
+                String.valueOf(zone.availableSeats()),
+                String.valueOf(zone.reservedSeats()),
+                String.valueOf(zone.soldSeats()),
+                String.valueOf(zone.semaphorePermits()),
+                String.valueOf(zone.semaphoreConsistent())
+        )));
+
         Files.write(reportFile, lines, StandardCharsets.UTF_8);
         return reportFile;
     }
@@ -432,6 +552,11 @@ public final class TcpLoadGenerator {
                 0,
                 100);
         FollowUpMode mode = askMode(reader);
+        int arrivalWindowMillis = askInt(reader,
+                "Ventana de ingreso en ms [0 para simultaneo real, 30000 para demostracion visible] ["
+                + DEFAULT_ARRIVAL_WINDOW_MILLIS + "]: ",
+                DEFAULT_ARRIVAL_WINDOW_MILLIS,
+                0);
 
         return new LoadGeneratorConfig(
                 host,
@@ -442,7 +567,7 @@ public final class TcpLoadGenerator {
                 hotSeatCount,
                 conflictPercentage,
                 mode,
-                DEFAULT_ARRIVAL_WINDOW_MILLIS
+                arrivalWindowMillis
         );
     }
 
@@ -455,6 +580,7 @@ public final class TcpLoadGenerator {
         int hotSeatCount = DEFAULT_HOT_SEATS;
         int conflictPercentage = DEFAULT_CONFLICT_PERCENTAGE;
         FollowUpMode mode = FollowUpMode.TOGGLE_AND_CANCEL;
+        int arrivalWindowMillis = DEFAULT_ARRIVAL_WINDOW_MILLIS;
 
         for (int index = 0; index < args.length; index++) {
             String arg = args[index];
@@ -483,6 +609,10 @@ public final class TcpLoadGenerator {
                 case "--mode":
                     mode = FollowUpMode.fromInput(requireValue(args, ++index, arg));
                     break;
+                case "--arrival-window-millis":
+                    arrivalWindowMillis = parseRangeInt(requireValue(args, ++index, arg),
+                            "arrival-window-millis", 0, Integer.MAX_VALUE);
+                    break;
                 default:
                     throw new IllegalArgumentException("Argumento no reconocido: " + arg);
             }
@@ -501,7 +631,7 @@ public final class TcpLoadGenerator {
                 hotSeatCount,
                 conflictPercentage,
                 mode,
-                DEFAULT_ARRIVAL_WINDOW_MILLIS
+                arrivalWindowMillis
         );
     }
 
@@ -665,7 +795,7 @@ public final class TcpLoadGenerator {
     }
 
     private static int recommendedWorkers(int totalRequests) {
-        return Math.max(1, Math.min(totalRequests, DEFAULT_WORKERS));
+        return Math.max(1, totalRequests);
     }
 
     private static void waitForScheduledArrival(LoadGeneratorConfig config, int transactionNumber) {
@@ -687,6 +817,20 @@ public final class TcpLoadGenerator {
         int index = (int) Math.ceil(percentile * sortedDurations.size()) - 1;
         index = Math.max(0, Math.min(index, sortedDurations.size() - 1));
         return sortedDurations.get(index);
+    }
+
+    private static boolean isWithinWindow(String timestamp, Instant suiteStartedAt, Instant suiteFinishedAt) {
+        if (timestamp == null || timestamp.isBlank()) {
+            return false;
+        }
+
+        try {
+            Instant instant = Instant.parse(timestamp);
+            return !instant.isBefore(suiteStartedAt.minusSeconds(1))
+                    && !instant.isAfter(suiteFinishedAt.plusSeconds(5));
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 
     private static void sleepSilently(long millis) {
@@ -738,6 +882,11 @@ public final class TcpLoadGenerator {
         System.out.println("  java ... TcpLoadGenerator --requests 500 [--workers 32] [--zone General]");
         System.out.println("       [--host 192.168.1.50] [--port 5050] [--hot-seats 5]");
         System.out.println("       [--conflict-percentage 70] [--mode toggle_and_cancel]");
+        System.out.println("       [--arrival-window-millis 0]");
+        System.out.println();
+        System.out.println("Notas:");
+        System.out.println("  Use --arrival-window-millis 0 para una salida realmente simultanea.");
+        System.out.println("  Para defensa formal, configure hilos >= transacciones.");
         System.out.println();
         System.out.println("Modos:");
         System.out.println("  toggle_only         Hace solo el intento de reservar el asiento.");
@@ -798,9 +947,32 @@ public final class TcpLoadGenerator {
             List<String> hotSeats,
             List<TransactionRecord> records,
             LoadTestSummary summary,
+            LoadAudit audit,
             Instant startedAt,
             Instant finishedAt,
             Path reportFile) {
+    }
+
+    public record LoadAudit(
+            long expirations,
+            long doubleSaleViolations,
+            long zonesWithSemaphoreDrift,
+            long finalAvailableSeats,
+            long finalReservedSeats,
+            long finalSoldSeats,
+            List<ZoneAudit> zones,
+            boolean zeroDoubleSales,
+            boolean zeroSemaphoreDrift) {
+    }
+
+    public record ZoneAudit(
+            String zoneName,
+            int totalSeats,
+            int availableSeats,
+            int reservedSeats,
+            int soldSeats,
+            int semaphorePermits,
+            boolean semaphoreConsistent) {
     }
 
     private record ZonePool(String zoneName, List<String> allSeatIds, List<String> hotSeats) {

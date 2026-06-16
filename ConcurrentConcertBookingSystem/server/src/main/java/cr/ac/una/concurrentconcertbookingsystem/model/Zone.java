@@ -113,6 +113,11 @@ public class Zone implements Serializable {
         return availableSeatsSemaphore.availablePermits();
     }
 
+    public boolean isAvailabilitySemaphoreConsistent() {
+        initializeConcurrencyControl();
+        return availableSeatsSemaphore.availablePermits() == countSeatsByStatus(SeatStatus.AVAILABLE);
+    }
+
     public Seat findSeatById(String seatId) {
         SeatCoordinate coordinate = parseSeatId(seatId);
 

@@ -182,6 +182,7 @@ public class ReservationManager implements AutoCloseable {
                 List<Reservation> previousReservationSnapshot = snapshotReservationsUnsafe();
 
                 try {
+                    acquireAvailabilityPermits(zone, seatsToReserve.size());
                     String timestamp = now();
                     for (Seat seat : lockedSeats) {
                         if (!seatsToReserve.contains(seat.getSeatId())) {
@@ -268,6 +269,7 @@ public class ReservationManager implements AutoCloseable {
                         if (!seat.releaseReservation(activeReservationId, timestamp)) {
                             throw new IllegalStateException("No fue posible liberar el asiento " + normalizedSeatId + ".");
                         }
+                        releaseAvailabilityPermits(zone, 1);
 
                         activeReservation.removeSeat(zone.getName(), normalizedSeatId);
                         if (activeReservation.hasAnySeatSelected()) {
@@ -318,6 +320,7 @@ public class ReservationManager implements AutoCloseable {
                     Reservation workingReservation = activeReservation == null
                             ? Reservation.temporary(nextReservationId(), username, new LinkedHashMap<>(), ttlMillis, clock)
                             : activeReservation;
+                    acquireAvailabilityPermits(zone, 1);
                     String timestamp = now();
                     SeatStatus previousStatus = seat.getStatus();
 
@@ -645,6 +648,7 @@ public class ReservationManager implements AutoCloseable {
                             previousStatus, SeatStatus.AVAILABLE, mapReservationStatusToResult(newStatus),
                             buildSeatReleaseMessage(newStatus, reservation.getReservationId()));
                 }
+                releaseAvailabilityPermits(context.zone, reservation.getSeatsForZone(context.zone.getName()).size());
             }
 
             reservation.setStatus(newStatus);
@@ -849,7 +853,7 @@ public class ReservationManager implements AutoCloseable {
     private void persistCurrentState(List<Zone> updatedZones) {
         Map<String, Zone> uniqueZones = new LinkedHashMap<>();
         for (Zone zone : updatedZones) {
-            zone.rebuildAvailabilitySemaphore();
+            alignSemaphoreWithZoneState(zone);
             uniqueZones.put(normalizeZoneKey(zone.getName()), zone);
         }
 
@@ -920,6 +924,77 @@ public class ReservationManager implements AutoCloseable {
         }
 
         zone.rebuildAvailabilitySemaphore();
+    }
+
+    private void acquireAvailabilityPermits(Zone zone, int seats) {
+        if (zone == null || seats <= 0) {
+            return;
+        }
+
+        try {
+            if (zone.tryAcquireAvailableSeats(seats, 0L, TimeUnit.MILLISECONDS)) {
+                return;
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("La reserva fue interrumpida al esperar los permisos de la zona.", ex);
+        }
+
+        zone.rebuildAvailabilitySemaphore();
+        try {
+            if (zone.tryAcquireAvailableSeats(seats, 0L, TimeUnit.MILLISECONDS)) {
+                concurrentLog.append(concurrentLog.createEntry(
+                        "SYSTEM",
+                        "SEMAPHORE_RESYNC",
+                        zone.getName(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "INFO",
+                        "Se reconstruyo el semaforo de la zona antes de continuar con la operacion."
+                ));
+                return;
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("La reserva fue interrumpida al esperar los permisos de la zona.", ex);
+        }
+
+        throw new IllegalStateException("La zona " + zone.getName()
+                + " no tiene suficientes permisos disponibles en su semaforo.");
+    }
+
+    private void releaseAvailabilityPermits(Zone zone, int seats) {
+        if (zone == null || seats <= 0) {
+            return;
+        }
+
+        zone.releaseAvailableSeats(seats);
+        alignSemaphoreWithZoneState(zone);
+    }
+
+    private void alignSemaphoreWithZoneState(Zone zone) {
+        if (zone == null || zone.isAvailabilitySemaphoreConsistent()) {
+            return;
+        }
+
+        int permitsBeforeResync = zone.getSemaphoreAvailablePermits();
+        int availableSeats = zone.getAvailableSeats();
+        zone.rebuildAvailabilitySemaphore();
+        concurrentLog.append(concurrentLog.createEntry(
+                "SYSTEM",
+                "SEMAPHORE_RESYNC",
+                zone.getName(),
+                null,
+                null,
+                null,
+                String.valueOf(permitsBeforeResync),
+                String.valueOf(availableSeats),
+                "INFO",
+                "Se resincronizo el semaforo de la zona con la matriz de asientos."
+        ));
     }
 
     private void scheduleExpiration(Reservation reservation) {

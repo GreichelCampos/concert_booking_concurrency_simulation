@@ -271,7 +271,9 @@ public class ConcurrentReservationSimulation {
         return zone.getName()
                 + " -> disponibles=" + zone.getAvailableSeats()
                 + ", reservados=" + zone.getReservedSeats()
-                + ", vendidos=" + zone.getSoldSeats();
+                + ", vendidos=" + zone.getSoldSeats()
+                + ", semaforo=" + zone.getSemaphoreAvailablePermits()
+                + ", semaforoCoherente=" + zone.isAvailabilitySemaphoreConsistent();
     }
 
     private static String buildSeatStatusSummary(Zone zone, List<String> seatIds) {

@@ -33,6 +33,8 @@ public class ServerApp extends Application {
     private boolean serverStartedByThisProcess;
 
     private TextField requestsField;
+    private TextField workersField;
+    private TextField arrivalWindowField;
     private TextArea outputArea;
     private Label statusLabel;
     private Button runLoadButton;
@@ -93,16 +95,26 @@ public class ServerApp extends Application {
         formTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
 
         requestsField = new TextField("100");
+        workersField = new TextField("100");
+        arrivalWindowField = new TextField("0");
         Label quantityLabel = new Label("Cantidad de usuarios / transacciones:");
+        Label workersLabel = new Label("Cantidad de hilos:");
+        Label arrivalWindowLabel = new Label("Ventana de ingreso (ms):");
         requestsField.setMaxWidth(180);
+        workersField.setMaxWidth(180);
+        arrivalWindowField.setMaxWidth(180);
 
         Label behaviorLabel = new Label(
                 "La prueba genera automaticamente usuarios, zonas, asientos y acciones.\n"
-                + "Cada usuario entra de forma gradual durante 30 segundos para que la concurrencia se vea en vivo.");
+                + "Use ventana=0 para una salida simultanea real en defensa. Use 30000 para una demostracion visual.");
         behaviorLabel.setWrapText(true);
 
         HBox formRow = new HBox(12, quantityLabel, requestsField);
         formRow.setAlignment(Pos.CENTER_LEFT);
+        HBox workerRow = new HBox(12, workersLabel, workersField);
+        workerRow.setAlignment(Pos.CENTER_LEFT);
+        HBox arrivalRow = new HBox(12, arrivalWindowLabel, arrivalWindowField);
+        arrivalRow.setAlignment(Pos.CENTER_LEFT);
 
         runLoadButton = new Button("Ejecutar prueba de carga");
         runLoadButton.setDefaultButton(true);
@@ -114,7 +126,7 @@ public class ServerApp extends Application {
         HBox buttonBar = new HBox(12, runLoadButton, stopButton);
         buttonBar.setAlignment(Pos.CENTER_LEFT);
 
-        statusLabel = new Label("Listo para ejecutar una prueba visible de 30 segundos.");
+        statusLabel = new Label("Listo para ejecutar una prueba simultanea formal o una demostracion visible.");
         statusLabel.setWrapText(true);
 
         outputArea = new TextArea();
@@ -128,6 +140,8 @@ public class ServerApp extends Application {
                 new Separator(),
                 formTitle,
                 formRow,
+                workerRow,
+                arrivalRow,
                 behaviorLabel,
                 buttonBar,
                 statusLabel,
@@ -151,7 +165,7 @@ public class ServerApp extends Application {
         stopButton.setDisable(true);
         statusLabel.setText("Ejecutando prueba visible de concurrencia...");
         outputArea.setText("Preparando prueba de carga aleatoria...\n");
-        appendOutput("La simulacion distribuira las entradas durante 30 segundos.\n");
+        appendOutput("Si la ventana es 0, la salida sera simultanea. Si es mayor a 0, la entrada sera gradual.\n");
 
         Task<LoadTestReport> task = new Task<>() {
             @Override
@@ -185,7 +199,15 @@ public class ServerApp extends Application {
 
     private LoadGeneratorConfig buildConfigFromForm() {
         int requests = parsePositiveInt(requestsField.getText(), "La cantidad de transacciones debe ser positiva.");
-        int workers = Math.max(1, Math.min(requests, 32));
+        int workers = parsePositiveInt(workersField.getText(),
+                "La cantidad de hilos debe ser positiva y mayor o igual a las transacciones.");
+        int arrivalWindowMillis = parseNonNegativeInt(arrivalWindowField.getText(),
+                "La ventana de ingreso debe ser cero o positiva.");
+
+        if (workers < requests) {
+            throw new IllegalArgumentException("Para una prueba concurrente real, la cantidad de hilos debe ser "
+                    + "mayor o igual a la cantidad de transacciones.");
+        }
 
         return new LoadGeneratorConfig(
                 "127.0.0.1",
@@ -196,7 +218,7 @@ public class ServerApp extends Application {
                 5,
                 70,
                 FollowUpMode.RANDOM,
-                30_000
+                arrivalWindowMillis
         );
     }
 
@@ -215,6 +237,18 @@ public class ServerApp extends Application {
         try {
             int parsed = Integer.parseInt(requireText(value, message));
             if (parsed <= 0) {
+                throw new IllegalArgumentException(message);
+            }
+            return parsed;
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException(message, ex);
+        }
+    }
+
+    private int parseNonNegativeInt(String value, String message) {
+        try {
+            int parsed = Integer.parseInt(requireText(value, message));
+            if (parsed < 0) {
                 throw new IllegalArgumentException(message);
             }
             return parsed;

@@ -28,19 +28,31 @@ public class ConcertBookingClient {
     private static final int EXIT_CONNECT_TIMEOUT_MILLIS = 750;
     private static final int EXIT_READ_TIMEOUT_MILLIS = 1_000;
 
-    private static final class Holder {
-
-        private static final ConcertBookingClient INSTANCE = new ConcertBookingClient(
-                TcpConnectionSettings.resolveClientHost(),
-                TcpConnectionSettings.resolvePort()
-        );
-    }
+    private static volatile ConcertBookingClient instance;
 
     private final String host;
     private final int port;
 
     public static ConcertBookingClient getInstance() {
-        return Holder.INSTANCE;
+        String resolvedHost = TcpConnectionSettings.resolveClientHost();
+        int resolvedPort = TcpConnectionSettings.resolvePort();
+        ConcertBookingClient currentInstance = instance;
+
+        if (currentInstance == null
+                || !currentInstance.host.equals(resolvedHost)
+                || currentInstance.port != resolvedPort) {
+            synchronized (ConcertBookingClient.class) {
+                currentInstance = instance;
+                if (currentInstance == null
+                        || !currentInstance.host.equals(resolvedHost)
+                        || currentInstance.port != resolvedPort) {
+                    currentInstance = new ConcertBookingClient(resolvedHost, resolvedPort);
+                    instance = currentInstance;
+                }
+            }
+        }
+
+        return currentInstance;
     }
 
     public ConcertBookingClient(String host, int port) {
