@@ -104,7 +104,9 @@ public class FlowController {
 
     public void goMain() {
         try {
-            mainStage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), idioma)));
+            Scene scene = new Scene(FXMLLoader.load(App.class.getResource("view/PrincipalView.fxml"), idioma));
+            scene.setFill(Color.web("#fdf6fb"));
+            mainStage.setScene(scene);
             MFXThemeManager.addOn(mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
             configureMainStage();
             mainStage.show();
@@ -121,7 +123,9 @@ public class FlowController {
             Controller controller = loader.getController();
             controller.setStage(mainStage);
             controller.initialize();
-            mainStage.setScene(new Scene(root));
+            Scene scene = new Scene(root);
+            scene.setFill(Color.web("#fdf6fb"));
+            mainStage.setScene(scene);
             MFXThemeManager.addOn(mainStage.getScene(), Themes.DEFAULT, Themes.LEGACY);
             configureMainStage();
             mainStage.show();

@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -20,6 +22,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.text.Text;
+import javafx.util.Duration;
 
 /**
  * Controlador de la bitacora del evento.
@@ -27,6 +30,8 @@ import javafx.scene.text.Text;
  * reservas, compras y vencimientos.
  */
 public class EventLogController extends Controller implements Initializable {
+
+    private static final double BITACORA_REFRESH_INTERVAL_SECONDS = 2.0;
 
     @FXML
     private TableView<LogEntry> tbBitacora;
@@ -57,6 +62,9 @@ public class EventLogController extends Controller implements Initializable {
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
     private final Mensaje mensaje = new Mensaje();
+    private Timeline bitacoraRefreshTimeline;
+    private boolean refreshInProgress;
+    private boolean initialized;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -80,24 +88,82 @@ public class EventLogController extends Controller implements Initializable {
         colMensaje.setCellFactory(column -> createWrappingCell(colMensaje));
         tbBitacora.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         tbBitacora.setFixedCellSize(-1);
+        tbBitacora.sceneProperty().addListener((observable, oldScene, newScene) -> {
+            if (newScene == null) {
+                detenerAutoRefreshBitacora();
+                return;
+            }
+
+            iniciarAutoRefreshBitacora();
+            refrescarBitacora(false);
+        });
     }
 
     @Override
     public void initialize() {
+        if (initialized) {
+            iniciarAutoRefreshBitacora();
+            refrescarBitacora(false);
+            return;
+        }
+
+        initialized = true;
         tbBitacora.setItems(FXCollections.observableArrayList());
-        // La bitacora puede crecer, por eso se carga sin bloquear la interfaz.
-        CompletableFuture
-                .supplyAsync(tcpClient::getLogs)
-                .whenComplete((logs, throwable) -> Platform.runLater(() -> loadLogsResult(logs, throwable)));
+        refrescarBitacora(true);
+        iniciarAutoRefreshBitacora();
     }
 
-    private void loadLogsResult(List<LogEntry> logs, Throwable throwable) {
+    private void iniciarAutoRefreshBitacora() {
+        if (bitacoraRefreshTimeline != null) {
+            return;
+        }
+
+        bitacoraRefreshTimeline = new Timeline(
+                new KeyFrame(Duration.seconds(BITACORA_REFRESH_INTERVAL_SECONDS), event -> {
+                    if (!isViewAttached()) {
+                        detenerAutoRefreshBitacora();
+                        return;
+                    }
+                    refrescarBitacora(false);
+                })
+        );
+        bitacoraRefreshTimeline.setCycleCount(Timeline.INDEFINITE);
+        bitacoraRefreshTimeline.play();
+    }
+
+    private void detenerAutoRefreshBitacora() {
+        if (bitacoraRefreshTimeline != null) {
+            bitacoraRefreshTimeline.stop();
+            bitacoraRefreshTimeline = null;
+        }
+    }
+
+    private void refrescarBitacora(boolean showErrorDialog) {
+        if (refreshInProgress || !isViewAttached()) {
+            return;
+        }
+
+        refreshInProgress = true;
+        CompletableFuture
+                .supplyAsync(tcpClient::getLogs)
+                .whenComplete((logs, throwable) -> Platform.runLater(() -> {
+                    refreshInProgress = false;
+                    loadLogsResult(logs, throwable, showErrorDialog);
+                }));
+    }
+
+    private void loadLogsResult(List<LogEntry> logs, Throwable throwable, boolean showErrorDialog) {
         if (throwable == null && logs != null) {
             tbBitacora.setItems(FXCollections.observableArrayList(logs));
+            System.out.println("Bitacora actualizada automaticamente");
             return;
         }
 
         tbBitacora.setItems(FXCollections.observableArrayList());
+        if (!showErrorDialog) {
+            return;
+        }
+
         Throwable cause = throwable == null || throwable.getCause() == null ? throwable : throwable.getCause();
         String message = cause == null ? "No fue posible cargar la bitacora." : cause.getMessage();
         mensaje.showModal(Alert.AlertType.ERROR, "Bitacora", getStage(), message);
@@ -196,5 +262,9 @@ public class EventLogController extends Controller implements Initializable {
 
     private String normalizeKey(String value) {
         return value == null ? "" : value.trim().replace('-', '_').replace(' ', '_').toUpperCase(Locale.ROOT);
+    }
+
+    private boolean isViewAttached() {
+        return tbBitacora != null && tbBitacora.getScene() != null;
     }
 }

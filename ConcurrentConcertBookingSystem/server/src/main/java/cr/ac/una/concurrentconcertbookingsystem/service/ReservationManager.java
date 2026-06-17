@@ -60,9 +60,21 @@ public class ReservationManager implements AutoCloseable {
         }
     }
 
+    private static final class StartupSeatAssignment {
+
+        private final String username;
+        private final String reservationId;
+
+        private StartupSeatAssignment(String username, String reservationId) {
+            this.username = username;
+            this.reservationId = reservationId;
+        }
+    }
+
     private final Map<String, Zone> zonesByKey = new HashMap<>();
     private final Map<String, Reservation> reservationsById = new HashMap<>();
     private final Map<String, ScheduledFuture<?>> expirationTasks = new ConcurrentHashMap<>();
+    private final ReentrantReadWriteLock zoneCatalogLock = new ReentrantReadWriteLock(true);
     private final ReentrantReadWriteLock reservationTableLock = new ReentrantReadWriteLock(true);
     private final ScheduledExecutorService ttlScheduler;
     private final AtomicLong reservationSequence = new AtomicLong();
@@ -73,6 +85,7 @@ public class ReservationManager implements AutoCloseable {
     private final long defaultTtlMillis;
     private final boolean persistenceEnabled;
     private boolean reservationStorageCleanupNeeded;
+    private volatile String zoneFilesSignature;
 
     public static ReservationManager getInstance() {
         return Holder.INSTANCE;
@@ -99,6 +112,7 @@ public class ReservationManager implements AutoCloseable {
         this.defaultTtlMillis = defaultTtlMillis <= 0L ? DEFAULT_TTL_MILLIS : defaultTtlMillis;
         this.persistenceEnabled = persistenceEnabled;
         this.ttlScheduler = Executors.newSingleThreadScheduledExecutor(createTtlThreadFactory());
+        this.zoneFilesSignature = resolveZoneFilesSignature();
 
         loadZones(zones);
         loadReservations(reservations);
@@ -106,10 +120,19 @@ public class ReservationManager implements AutoCloseable {
     }
 
     public ReservationResult reserveSeats(String username, String zoneName, List<String> seatIds) {
-        return reserveSeats(username, zoneName, seatIds, defaultTtlMillis);
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
+            return reserveSeats(username, zoneName, seatIds, defaultTtlMillis);
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public ReservationResult reserveSeats(String username, String zoneName, List<String> seatIds, long ttlMillis) {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         if (username == null || username.isBlank()) {
             return ReservationResult.failure("Debe indicar el usuario de la reserva.");
         }
@@ -218,13 +241,25 @@ public class ReservationManager implements AutoCloseable {
             zone.unlockSeats(lockedSeats);
             zone.unlockZone();
         }
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public ReservationResult toggleSeat(String username, String zoneName, String seatId) {
-        return toggleSeat(username, zoneName, seatId, defaultTtlMillis);
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
+            return toggleSeat(username, zoneName, seatId, defaultTtlMillis);
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public ReservationResult toggleSeat(String username, String zoneName, String seatId, long ttlMillis) {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         if (username == null || username.isBlank()) {
             return ReservationResult.failure("Debe indicar el usuario de la reserva.");
         }
@@ -351,9 +386,15 @@ public class ReservationManager implements AutoCloseable {
             zone.unlockSeats(lockedSeats);
             zone.unlockZone();
         }
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public ReservationResult confirmPurchase(String reservationId, String username) {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         if (reservationId == null || reservationId.isBlank()) {
             return ReservationResult.failure("No hay una reserva activa para confirmar.");
         }
@@ -441,13 +482,25 @@ public class ReservationManager implements AutoCloseable {
         } finally {
             unlockReservationContexts(contexts);
         }
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public ReservationResult cancelReservation(String reservationId, String username) {
-        return releaseReservation(reservationId, username, ReservationStatus.CANCELLED, false);
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
+            return releaseReservation(reservationId, username, ReservationStatus.CANCELLED, false);
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public ReservationResult releaseActiveReservationOnExit(String username) {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         if (username == null || username.isBlank()) {
             return ReservationResult.failure("Debe indicar el usuario del cliente que se cierra.");
         }
@@ -479,18 +532,30 @@ public class ReservationManager implements AutoCloseable {
         return result.successful()
                 ? ReservationResult.success("Reserva temporal liberada por cierre del cliente.", result.reservation())
                 : result;
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public void releaseExpiredReservations() {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         List<Reservation> activeReservations = getActiveReservationsSnapshot();
         for (Reservation reservation : activeReservations) {
             if (reservation.hasExpired(clock)) {
                 releaseReservation(reservation.getReservationId(), reservation.getUsername(), ReservationStatus.EXPIRED, true);
             }
         }
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public Optional<Reservation> findActiveReservationByUsername(String username) {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         if (username == null || username.isBlank()) {
             return Optional.empty();
         }
@@ -502,9 +567,15 @@ public class ReservationManager implements AutoCloseable {
         } finally {
             readLock.unlock();
         }
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public Optional<Reservation> findReservationById(String reservationId) {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         if (reservationId == null || reservationId.isBlank()) {
             return Optional.empty();
         }
@@ -517,9 +588,15 @@ public class ReservationManager implements AutoCloseable {
         } finally {
             readLock.unlock();
         }
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public Optional<Zone> getZoneSnapshot(String zoneName) {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         Zone zone = resolveZone(zoneName);
         if (zone == null) {
             return Optional.empty();
@@ -531,9 +608,15 @@ public class ReservationManager implements AutoCloseable {
         } finally {
             zone.unlockZone();
         }
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public List<Zone> getZoneSnapshots() {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         List<Zone> zones = new ArrayList<>();
         for (Zone zone : zonesByKey.values()) {
             zone.lockZone();
@@ -545,9 +628,15 @@ public class ReservationManager implements AutoCloseable {
         }
         zones.sort(Comparator.comparing(Zone::getName));
         return zones;
+        } finally {
+            catalogReadLock.unlock();
+        }
     }
 
     public List<ZoneSummary> getZoneSummaries() {
+        ReentrantReadWriteLock.ReadLock catalogReadLock = zoneCatalogLock.readLock();
+        catalogReadLock.lock();
+        try {
         List<ZoneSummary> summaries = new ArrayList<>();
         for (Zone zone : zonesByKey.values()) {
             zone.lockZone();
@@ -564,6 +653,58 @@ public class ReservationManager implements AutoCloseable {
         }
         summaries.sort(Comparator.comparing(ZoneSummary::getName));
         return summaries;
+        } finally {
+            catalogReadLock.unlock();
+        }
+    }
+
+    public void refreshZonesFromDiskIfChanged() {
+        if (!persistenceEnabled || zoneFileService == null) {
+            return;
+        }
+
+        String currentSignature = resolveZoneFilesSignature();
+        if (currentSignature.equals(zoneFilesSignature)) {
+            return;
+        }
+
+        ReentrantReadWriteLock.WriteLock catalogWriteLock = zoneCatalogLock.writeLock();
+        catalogWriteLock.lock();
+        try {
+            String refreshedSignature = resolveZoneFilesSignature();
+            if (refreshedSignature.equals(zoneFilesSignature)) {
+                return;
+            }
+
+            List<Zone> reloadedZones = zoneFileService.getZones();
+            zonesByKey.clear();
+            loadZones(reloadedZones);
+            cancelAllExpirationTasks();
+
+            boolean hadActiveReservations = !reservationsById.isEmpty();
+            reservationsById.clear();
+            if (hadActiveReservations) {
+                persistReservationsOnly();
+            }
+
+            zoneFilesSignature = refreshedSignature;
+            concurrentLog.append(concurrentLog.createEntry(
+                    "SYSTEM",
+                    "ZONE_FILES_RELOADED",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "INFO",
+                    hadActiveReservations
+                            ? "Se recargaron las zonas desde JSON y se limpiaron reservas temporales activas para mantener consistencia."
+                            : "Se recargaron las zonas desde JSON despues de detectar cambios en disco."
+            ));
+        } finally {
+            catalogWriteLock.unlock();
+        }
     }
 
     @Override
@@ -694,9 +835,43 @@ public class ReservationManager implements AutoCloseable {
     }
 
     private void clearTransientStateOnStartup() {
-        boolean reservationTableUpdated = reservationStorageCleanupNeeded;
+        boolean stateUpdated = reservationStorageCleanupNeeded;
         List<Zone> updatedZones = new ArrayList<>();
         String timestamp = now();
+        List<Reservation> startupReservations = new ArrayList<>(snapshotReservationsUnsafe());
+        startupReservations.sort(Comparator.comparing(Reservation::getCreatedInstant).reversed());
+
+        Map<String, Reservation> recoveredReservations = new LinkedHashMap<>();
+        Map<String, StartupSeatAssignment> expectedSeats = new HashMap<>();
+        int expiredReservations = 0;
+        int invalidReservations = 0;
+
+        for (Reservation reservation : startupReservations) {
+            if (reservation == null) {
+                continue;
+            }
+
+            if (!reservation.isActive() || reservation.hasExpired(clock)) {
+                expiredReservations++;
+                stateUpdated = true;
+                continue;
+            }
+
+            String username = reservation.getUsername();
+            if (username == null || username.isBlank() || recoveredReservations.containsKey(username)) {
+                invalidReservations++;
+                stateUpdated = true;
+                continue;
+            }
+
+            if (!canRecoverReservation(reservation, expectedSeats)) {
+                invalidReservations++;
+                stateUpdated = true;
+                continue;
+            }
+
+            recoveredReservations.put(username, reservation.copy());
+        }
 
         for (Zone zone : zonesByKey.values()) {
             boolean zoneUpdated = false;
@@ -712,12 +887,34 @@ public class ReservationManager implements AutoCloseable {
                         continue;
                     }
                     for (Seat seat : row) {
-                        if (seat == null || seat.getStatus() != SeatStatus.RESERVED) {
+                        if (seat == null) {
                             continue;
                         }
 
-                        if (seat.releaseReservation(null, timestamp)) {
+                        StartupSeatAssignment assignment = expectedSeats.get(buildSeatKey(zone.getName(), seat.getSeatId()));
+                        if (assignment == null) {
+                            if (seat.getStatus() == SeatStatus.RESERVED && seat.releaseReservation(null, timestamp)) {
+                                zoneUpdated = true;
+                                stateUpdated = true;
+                            }
+                            continue;
+                        }
+
+                        if (seat.getStatus() == SeatStatus.SOLD) {
+                            continue;
+                        }
+
+                        if (seat.getStatus() != SeatStatus.RESERVED
+                                || !assignment.reservationId.equals(seat.getReservationId())
+                                || !assignment.username.equals(seat.getReservedBy())) {
+                            seat.restoreState(new Seat.SeatState(
+                                    SeatStatus.RESERVED,
+                                    assignment.username,
+                                    assignment.reservationId,
+                                    timestamp
+                            ));
                             zoneUpdated = true;
+                            stateUpdated = true;
                         }
                     }
                 }
@@ -733,15 +930,15 @@ public class ReservationManager implements AutoCloseable {
         ReentrantReadWriteLock.WriteLock writeLock = reservationTableLock.writeLock();
         writeLock.lock();
         try {
-            if (!reservationsById.isEmpty()) {
-                reservationsById.clear();
-                reservationTableUpdated = true;
+            reservationsById.clear();
+            for (Reservation recoveredReservation : recoveredReservations.values()) {
+                reservationsById.put(recoveredReservation.getReservationId(), recoveredReservation);
             }
         } finally {
             writeLock.unlock();
         }
 
-        if (!updatedZones.isEmpty() || reservationTableUpdated) {
+        if (stateUpdated || !updatedZones.isEmpty()) {
             persistCurrentState(updatedZones);
             concurrentLog.append(concurrentLog.createEntry(
                     "SYSTEM",
@@ -752,12 +949,72 @@ public class ReservationManager implements AutoCloseable {
                     null,
                     null,
                     null,
-                    "RELEASED",
-                    "Limpieza de arranque: se liberaron bloqueos temporales y reservas activas previas."
+                    "INFO",
+                    "Recuperacion de arranque completada: reservas activas recuperadas="
+                    + recoveredReservations.size()
+                    + ", reservas expiradas liberadas=" + expiredReservations
+                    + ", reservas inconsistentes descartadas=" + invalidReservations + "."
             ));
         }
 
+        for (Reservation recoveredReservation : recoveredReservations.values()) {
+            scheduleExpiration(recoveredReservation);
+        }
+
         reservationStorageCleanupNeeded = false;
+    }
+
+    private boolean canRecoverReservation(Reservation reservation, Map<String, StartupSeatAssignment> expectedSeats) {
+        Map<String, List<String>> seatsByZone = reservation.getSeatsByZone();
+        if (seatsByZone == null || seatsByZone.isEmpty()) {
+            return false;
+        }
+
+        Map<String, StartupSeatAssignment> reservationSeatAssignments = new HashMap<>();
+
+        for (Map.Entry<String, List<String>> entry : seatsByZone.entrySet()) {
+            Zone zone = resolveZone(entry.getKey());
+            if (zone == null) {
+                return false;
+            }
+
+            List<String> normalizedSeatIds;
+            try {
+                normalizedSeatIds = zone.normalizeSeatIds(entry.getValue());
+            } catch (IllegalArgumentException ex) {
+                return false;
+            }
+
+            for (String seatId : normalizedSeatIds) {
+                Seat seat;
+                try {
+                    seat = zone.findSeatById(seatId);
+                } catch (IllegalArgumentException ex) {
+                    return false;
+                }
+
+                if (seat.getStatus() == SeatStatus.SOLD) {
+                    return false;
+                }
+
+                String seatKey = buildSeatKey(zone.getName(), seatId);
+                if (expectedSeats.containsKey(seatKey) || reservationSeatAssignments.containsKey(seatKey)) {
+                    return false;
+                }
+
+                reservationSeatAssignments.put(
+                        seatKey,
+                        new StartupSeatAssignment(reservation.getUsername(), reservation.getReservationId())
+                );
+            }
+        }
+
+        expectedSeats.putAll(reservationSeatAssignments);
+        return true;
+    }
+
+    private String buildSeatKey(String zoneName, String seatId) {
+        return normalizeZoneKey(zoneName) + "|" + (seatId == null ? "" : seatId.trim().toUpperCase(Locale.ROOT));
     }
 
     private Optional<Reservation> findActiveReservationByUsernameUnsafe(String username) {
@@ -865,6 +1122,7 @@ public class ReservationManager implements AutoCloseable {
             zoneFileService.saveZone(zone);
         }
         reservationService.saveAll(snapshotReservationsUnsafe());
+        zoneFilesSignature = resolveZoneFilesSignature();
     }
 
     private void persistReservationsOnly() {
@@ -897,6 +1155,7 @@ public class ReservationManager implements AutoCloseable {
                 zoneFileService.saveZone(snapshot);
             }
             reservationService.saveAll(previousReservations);
+            zoneFilesSignature = resolveZoneFilesSignature();
         } catch (RuntimeException ignored) {
             concurrentLog.append(concurrentLog.createEntry(
                     "SYSTEM",
@@ -1014,6 +1273,11 @@ public class ReservationManager implements AutoCloseable {
         if (task != null) {
             task.cancel(false);
         }
+    }
+
+    private void cancelAllExpirationTasks() {
+        expirationTasks.values().forEach(task -> task.cancel(false));
+        expirationTasks.clear();
     }
 
     private String buildReleaseLogMessage(Reservation reservation, ReservationStatus status) {
@@ -1138,5 +1402,12 @@ public class ReservationManager implements AutoCloseable {
             thread.setDaemon(true);
             return thread;
         };
+    }
+
+    private String resolveZoneFilesSignature() {
+        if (!persistenceEnabled || zoneFileService == null) {
+            return "";
+        }
+        return zoneFileService.buildZoneFilesSignature();
     }
 }

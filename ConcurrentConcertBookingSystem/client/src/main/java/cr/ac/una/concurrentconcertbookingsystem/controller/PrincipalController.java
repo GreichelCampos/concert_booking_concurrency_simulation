@@ -17,6 +17,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.AnchorPane;
 import javafx.util.Duration;
 
 /**
@@ -27,6 +28,10 @@ public class PrincipalController extends Controller implements Initializable {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final double DASHBOARD_REFRESH_INTERVAL_SECONDS = 1.0;
+
+    @FXML
+    private AnchorPane rootPane;
 
     @FXML
     private Button btnHome;
@@ -59,6 +64,7 @@ public class PrincipalController extends Controller implements Initializable {
 
     private final ConcertBookingClient tcpClient = ConcertBookingClient.getInstance();
     private Timeline clockTimeline;
+    private Timeline dashboardRefreshTimeline;
     private boolean refreshInProgress;
     private boolean initialized;
     private boolean navigationInProgress;
@@ -82,14 +88,15 @@ public class PrincipalController extends Controller implements Initializable {
         setActiveMenuButton(btnHome);
         updateDateTime();
         setLoadingZoneLabels();
-        refreshDashboardAsync();
+        refrescarEstadoZonas();
         startClockLoop();
+        iniciarAutoRefreshDashboard();
     }
 
     @FXML
     private void onActionBtnHome(ActionEvent event) {
         setActiveMenuButton(btnHome);
-        refreshDashboardAsync();
+        refrescarEstadoZonas();
         stopClockLoop();
         FlowController.getInstance().goMain();
     }
@@ -134,10 +141,35 @@ public class PrincipalController extends Controller implements Initializable {
         clockTimeline.play();
     }
 
+    private void iniciarAutoRefreshDashboard() {
+        if (dashboardRefreshTimeline != null) {
+            return;
+        }
+
+        dashboardRefreshTimeline = new Timeline(
+                new KeyFrame(Duration.seconds(DASHBOARD_REFRESH_INTERVAL_SECONDS), event -> {
+                    if (!isViewAttached()) {
+                        detenerAutoRefreshDashboard();
+                        return;
+                    }
+                    refrescarEstadoZonas();
+                })
+        );
+        dashboardRefreshTimeline.setCycleCount(Timeline.INDEFINITE);
+        dashboardRefreshTimeline.play();
+    }
+
     private void stopClockLoop() {
         if (clockTimeline != null) {
             clockTimeline.stop();
             clockTimeline = null;
+        }
+    }
+
+    private void detenerAutoRefreshDashboard() {
+        if (dashboardRefreshTimeline != null) {
+            dashboardRefreshTimeline.stop();
+            dashboardRefreshTimeline = null;
         }
     }
 
@@ -147,7 +179,11 @@ public class PrincipalController extends Controller implements Initializable {
         btnEventLog.setDisable(disabled);
     }
 
-    private void refreshDashboardAsync() {
+    private void refrescarEstadoZonas() {
+        if (!isViewAttached()) {
+            return;
+        }
+
         updateDateTime();
 
         if (refreshInProgress) {
@@ -163,6 +199,7 @@ public class PrincipalController extends Controller implements Initializable {
                     refreshInProgress = false;
                     if (throwable == null && zones != null) {
                         loadZoneSummaries(zones);
+                        System.out.println("Dashboard actualizado automaticamente");
                     } else {
                         setUnavailableZoneLabels();
                     }
@@ -247,5 +284,9 @@ public class PrincipalController extends Controller implements Initializable {
                 button.getStyleClass().add("menu-button");
             }
         }
+    }
+
+    private boolean isViewAttached() {
+        return rootPane != null && rootPane.getScene() != null;
     }
 }

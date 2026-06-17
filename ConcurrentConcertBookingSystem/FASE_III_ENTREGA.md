@@ -37,6 +37,12 @@ El sistema permite:
 - Puerto por defecto: `5050`
 - Host por defecto del cliente: `127.0.0.1`
 
+### Aclaracion importante para la revision
+
+- Si cliente y servidor corren en la misma computadora, el cliente puede usar `127.0.0.1`.
+- Esto aplica en cualquier equipo, incluyendo la computadora de la profesora, siempre que servidor y cliente se ejecuten en esa misma maquina.
+- Si el cliente corre en una computadora distinta al servidor, entonces `127.0.0.1` ya no sirve y debe usarse la IP real o el dominio del servidor.
+
 ### Configuracion para despliegue remoto
 El sistema permite cambiar host y puerto sin modificar codigo.
 
@@ -135,6 +141,16 @@ Resultado esperado en consola:
 
 ## 6. Instrucciones de conexion para el cliente
 
+### Caso 1: cliente y servidor en la misma computadora
+Si la revision se hace en una sola computadora, primero se ejecuta el servidor y luego el cliente puede conectarse con:
+
+```text
+Host: 127.0.0.1
+Puerto: 5050
+```
+
+En este caso `127.0.0.1` significa "esta misma computadora".
+
 ### Opcion recomendada: configurar por variable de entorno
 En cada computadora cliente:
 
@@ -155,8 +171,8 @@ java -Dconcert.server.host=IP_O_DOMINIO_DEL_SERVIDOR -Dconcert.server.port=5050 
 ```text
 Instrucciones de conexion
 
-1. Abrir una terminal en la carpeta del cliente.
-2. Configurar la IP o dominio del servidor remoto.
+1. Si servidor y cliente corren en la misma computadora, usar 127.0.0.1.
+2. Si servidor y cliente corren en computadoras distintas, usar la IP o dominio real del servidor.
 3. Configurar el puerto del servidor.
 4. Ejecutar el archivo concert-booking-client-1.0-all.jar.
 5. Iniciar sesion con un usuario existente o escribir uno nuevo para registrarlo.

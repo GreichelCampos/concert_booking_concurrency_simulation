@@ -29,6 +29,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.util.Duration;
 
 /**
@@ -39,6 +40,10 @@ import javafx.util.Duration;
 public class ReservationController extends Controller implements Initializable {
 
     private static final DateTimeFormatter EXPIRATION_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final double RESERVATION_REFRESH_INTERVAL_SECONDS = 1.0;
+
+    @FXML
+    private AnchorPane rootPane;
 
     @FXML
     private Label userLabel;
@@ -69,6 +74,7 @@ public class ReservationController extends Controller implements Initializable {
     private String currentReservationId;
     private Instant currentReservationExpiration;
     private Timeline reservationCountdownTimeline;
+    private Timeline reservationRefreshTimeline;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -84,18 +90,20 @@ public class ReservationController extends Controller implements Initializable {
         configureInitialState();
         loadInitialReservationDataAsync();
         updateButtonsState();
+        startReservationRefreshLoop();
     }
 
     @FXML
     private void handleSelectSeats(ActionEvent event) {
-        if (currentUser() == null) {
+        String currentUser = currentUser();
+        if (currentUser == null) {
             systemMessageLabel.setText("No hay un usuario activo en el sistema.");
             return;
         }
 
         FlowController.getInstance().goViewInWindowModal("SeatSelectionView", getStage(), false);
-        restoreReservationStateFromServer();
-        systemMessageLabel.setText(hasActiveReservation
+        boolean restored = restoreReservationStateFromServer(currentUser);
+        systemMessageLabel.setText(restored
                 ? "Reserva temporal actualizada desde el servidor."
                 : "No hay reserva activa despues de cerrar la seleccion.");
         updateButtonsState();
@@ -124,7 +132,7 @@ public class ReservationController extends Controller implements Initializable {
                         showPurchaseTicket(result.reservationResult().reservation(), currentUser);
                         clearInactiveReservationState("Compra confirmada");
                     } else {
-                        restoreReservationStateFromServer();
+                        restoreReservationStateFromServer(currentUser);
                     }
 
                     logAsyncOperation(result);
@@ -155,7 +163,7 @@ public class ReservationController extends Controller implements Initializable {
                     if (result.reservationResult().successful()) {
                         clearInactiveReservationState("Sin reserva activa");
                     } else {
-                        restoreReservationStateFromServer();
+                        restoreReservationStateFromServer(currentUser);
                     }
 
                     logAsyncOperation(result);
@@ -178,40 +186,50 @@ public class ReservationController extends Controller implements Initializable {
         CompletableFuture
                 .supplyAsync(() -> currentUser == null ? Optional.<Reservation>empty() : tcpClient.getActiveReservation(currentUser))
                 .whenComplete((activeReservation, throwable) -> Platform.runLater(() -> {
+                    if (!isCurrentUser(currentUser)) {
+                        return;
+                    }
+
                     if (throwable != null) {
                         systemMessageLabel.setText("No fue posible consultar el estado inicial del servidor.");
                         updateButtonsState();
                         return;
                     }
 
-                    if (activeReservation != null && activeReservation.isPresent()) {
-                        applyReservationToView(activeReservation.get());
+                    Optional<Reservation> sanitizedReservation = sanitizeReservation(activeReservation, currentUser);
+                    if (sanitizedReservation.isPresent()) {
+                        applyReservationToView(sanitizedReservation.get());
+                        systemMessageLabel.setText("Se cargo tu reserva activa desde el servidor.");
                     } else {
                         clearInactiveReservationState("Sin reserva activa");
+                        systemMessageLabel.setText("No tienes una reserva activa en este momento.");
                     }
-
-                    systemMessageLabel.setText("Listo.");
                     updateButtonsState();
                 }));
     }
 
-    private void restoreReservationStateFromServer() {
-        String currentUser = currentUser();
-        if (currentUser == null) {
+    private boolean restoreReservationStateFromServer(String currentUser) {
+        if (currentUser == null || currentUser.isBlank()) {
             clearInactiveReservationState("Sin reserva activa");
-            return;
+            return false;
         }
 
         try {
-            Optional<Reservation> activeReservation = tcpClient.getActiveReservation(currentUser);
+            Optional<Reservation> activeReservation = sanitizeReservation(
+                    tcpClient.getActiveReservation(currentUser),
+                    currentUser
+            );
             if (activeReservation.isPresent()) {
                 applyReservationToView(activeReservation.get());
+                return true;
             } else {
                 clearInactiveReservationState("Sin reserva activa");
+                return false;
             }
         } catch (IllegalStateException ex) {
             clearInactiveReservationState("Sin reserva activa");
             systemMessageLabel.setText("No fue posible consultar la reserva activa en el servidor.");
+            return false;
         }
     }
 
@@ -344,24 +362,60 @@ public class ReservationController extends Controller implements Initializable {
 
     private void refreshReservationStateAsync() {
         String currentUser = currentUser();
-        if (operationInProgress || currentUser == null) {
+        if (operationInProgress || currentUser == null || !isViewAttached()) {
             return;
         }
+
+        boolean hadActiveReservationBeforeRefresh = hasActiveReservation;
 
         CompletableFuture
                 .supplyAsync(() -> tcpClient.getActiveReservation(currentUser))
                 .whenComplete((activeReservation, throwable) -> Platform.runLater(() -> {
+                    if (!isCurrentUser(currentUser)) {
+                        return;
+                    }
+
                     if (throwable != null) {
                         resetReservationCountdownLabel();
                         systemMessageLabel.setText("La reserva llego a su tiempo limite y no se pudo refrescar el estado.");
-                    } else if (activeReservation != null && activeReservation.isPresent()) {
-                        applyReservationToView(activeReservation.get());
                     } else {
-                        clearInactiveReservationState("Sin reserva activa");
-                        systemMessageLabel.setText("La reserva expiro por tiempo limite.");
+                        Optional<Reservation> sanitizedReservation = sanitizeReservation(activeReservation, currentUser);
+                        if (sanitizedReservation.isPresent()) {
+                            applyReservationToView(sanitizedReservation.get());
+                        } else {
+                            clearInactiveReservationState("Sin reserva activa");
+                            if (hadActiveReservationBeforeRefresh) {
+                                systemMessageLabel.setText("La reserva expiro por tiempo limite.");
+                            }
+                        }
                     }
                     updateButtonsState();
                 }));
+    }
+
+    private void startReservationRefreshLoop() {
+        if (reservationRefreshTimeline != null) {
+            reservationRefreshTimeline.stop();
+        }
+
+        reservationRefreshTimeline = new Timeline(
+                new KeyFrame(Duration.seconds(RESERVATION_REFRESH_INTERVAL_SECONDS), event -> {
+                    if (!isViewAttached()) {
+                        stopReservationRefreshLoop();
+                        return;
+                    }
+                    refreshReservationStateAsync();
+                })
+        );
+        reservationRefreshTimeline.setCycleCount(Timeline.INDEFINITE);
+        reservationRefreshTimeline.play();
+    }
+
+    private void stopReservationRefreshLoop() {
+        if (reservationRefreshTimeline != null) {
+            reservationRefreshTimeline.stop();
+            reservationRefreshTimeline = null;
+        }
     }
 
     private void showPurchaseTicket(Reservation reservation, String currentUser) {
@@ -392,6 +446,35 @@ public class ReservationController extends Controller implements Initializable {
         selectSeatsButton.setDisable(operationInProgress || !userAvailable);
         buyButton.setDisable(operationInProgress || !hasActiveReservation);
         cancelReservationButton.setDisable(operationInProgress || !hasActiveReservation);
+    }
+
+    private boolean isViewAttached() {
+        return rootPane != null && rootPane.getScene() != null;
+    }
+
+    private Optional<Reservation> sanitizeReservation(Optional<Reservation> reservation, String expectedUser) {
+        if (reservation == null || reservation.isEmpty() || expectedUser == null || expectedUser.isBlank()) {
+            return Optional.empty();
+        }
+
+        Reservation activeReservation = reservation.get();
+        if (!expectedUser.equals(activeReservation.getUsername())) {
+            System.out.println("[Reserva UI] Se ignoro una reserva que no pertenece al usuario actual. esperado="
+                    + expectedUser + " recibido=" + activeReservation.getUsername());
+            return Optional.empty();
+        }
+
+        if (activeReservation.getExpiresInstant() != null
+                && activeReservation.getExpiresInstant().isBefore(Instant.now(countdownClock))) {
+            return Optional.empty();
+        }
+
+        return Optional.of(activeReservation);
+    }
+
+    private boolean isCurrentUser(String expectedUser) {
+        String activeUser = currentUser();
+        return expectedUser != null && expectedUser.equals(activeUser);
     }
 
     private record ReservationActionResult(ReservationResult reservationResult, String workerThread) {

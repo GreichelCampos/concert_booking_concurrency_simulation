@@ -228,6 +228,7 @@ public class ConcertBookingServer {
         if (request.getType() != RequestType.CHECK_USER_EXISTS
                 && request.getType() != RequestType.AUTHENTICATE_OR_REGISTER
                 && request.getType() != RequestType.GET_LOGS) {
+            reservationManager.refreshZonesFromDiskIfChanged();
             reservationManager.releaseExpiredReservations();
         }
 

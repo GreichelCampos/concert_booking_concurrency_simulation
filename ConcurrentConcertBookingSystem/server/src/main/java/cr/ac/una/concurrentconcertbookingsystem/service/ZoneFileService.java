@@ -7,6 +7,7 @@ import cr.ac.una.concurrentconcertbookingsystem.model.Zone;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.Arrays;
 import java.util.List;
 
@@ -42,6 +43,15 @@ public class ZoneFileService {
                 readZone(PREFERENTIAL_FILE),
                 readZone(BASIC_FILE)
         );
+    }
+
+    public String buildZoneFilesSignature() {
+        ensureFileExists();
+        return buildFileSignature(VIP_FILE)
+                + '|'
+                + buildFileSignature(PREFERENTIAL_FILE)
+                + '|'
+                + buildFileSignature(BASIC_FILE);
     }
 
     private Path getZoneFile(String zoneName) {
@@ -96,6 +106,16 @@ public class ZoneFileService {
         zone.initializeConcurrencyControl();
         zone.rebuildAvailabilitySemaphore();
         return zone;
+    }
+
+    private String buildFileSignature(Path path) {
+        try {
+            FileTime lastModified = Files.getLastModifiedTime(path);
+            long size = Files.size(path);
+            return path.getFileName() + ":" + lastModified.toMillis() + ":" + size;
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("No se pudo leer la firma del archivo: " + path.getFileName(), ex);
+        }
     }
 
     private Seat[][] createSeatMatrix(int rows, int columns) {
