@@ -34,7 +34,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  */
 public class ReservationManager implements AutoCloseable {
 
-    private static final long DEFAULT_TTL_MILLIS = TimeUnit.MINUTES.toMillis(2);
+   private static final long DEFAULT_TTL_MILLIS = TimeUnit.SECONDS.toMillis(90);
 
     private static final class Holder {
 

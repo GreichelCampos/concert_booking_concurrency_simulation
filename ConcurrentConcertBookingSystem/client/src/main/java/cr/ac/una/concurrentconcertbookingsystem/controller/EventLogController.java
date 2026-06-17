@@ -225,6 +225,7 @@ public class EventLogController extends Controller implements Initializable {
             case "RESERVATION_EMPTIED" -> "Reserva vaciada";
             case "CLIENT_EXIT_RELEASE" -> "Liberacion por cierre de cliente";
             case "CONFIRM_PURCHASE" -> "Confirmacion de compra";
+            case "PURCHASE_CONFIRMED" -> "Compra confirmada";
             case "TCP_ACCEPT_ERROR" -> "Error al aceptar conexion";
             case "TCP_ACCEPTOR_INTERRUPTED" -> "Interrupcion del servidor TCP";
             case "TCP_PROCESS_ERROR" -> "Error al procesar conexion";
